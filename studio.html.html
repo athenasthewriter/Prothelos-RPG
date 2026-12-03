@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Estúdio Prothelos v2.0</title>
+  <title>Estúdio Prothelos v2.1</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { background: #111413; color: #d8dcd3; padding: 18px; max-width: 1240px; margin: 0 auto; }
@@ -11,7 +11,7 @@
       border-bottom: 1px solid #2e3632; padding-bottom: 12px; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
     }
     h1 { font-size: 19px; color: #c7a97b; letter-spacing: 0.6px; }
-    h3 { font-size: 13px; color: #c7a97b; text-transform: uppercase; letter-spacing: 0.5px; margin: 14px 0 8px; border-bottom: 1px solid #262e2a; padding-bottom: 4px; }
+    h3 { font-size: 13px; color: #c7a97b; text-transform: uppercase; letter-spacing: 0.5px; margin: 16px 0 8px; border-bottom: 1px solid #262e2a; padding-bottom: 4px; }
     .subtitle { font-size: 12px; color: #848f87; }
     .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .unsaved-badge {
@@ -46,7 +46,7 @@
     .tab.active { background: #29322d; border-color: #c7a97b; color: #c7a97b; font-weight: bold; }
     .workspace { display: grid; grid-template-columns: 300px 1fr; gap: 14px; align-items: start; }
     .filter-box { background: #131715; border: 1px solid #252d29; padding: 10px; margin-bottom: 10px; border-radius: 3px; display: flex; flex-direction: column; gap: 8px; }
-    .list-scroll { max-height: 620px; overflow-y: auto; }
+    .list-scroll { max-height: 680px; overflow-y: auto; }
     .list-item {
       padding: 9px 10px; background: #131715; border: 1px solid #262e2a; margin-bottom: 6px;
       cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 13px; border-radius: 3px;
@@ -74,9 +74,11 @@
     .row-inline { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
     .check-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin: 8px 0; font-size: 13px; }
     .check-row label { display: flex; gap: 6px; align-items: center; margin: 0; color: #d4dad1; font-size: 12px; cursor: pointer; }
-    .quality-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
-    .quality-table th, .quality-table td { border: 1px solid #2b332f; padding: 5px 8px; text-align: left; }
-    .quality-table th { background: #1e2522; color: #c7a97b; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+    .data-table th, .data-table td { border: 1px solid #2b332f; padding: 6px 8px; text-align: left; }
+    .data-table th { background: #1e2522; color: #c7a97b; font-size: 11px; }
+    .data-table input, .data-table select { padding: 4px 6px; font-size: 12px; }
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
     .actions-row { display: flex; gap: 10px; margin-top: 16px; justify-content: space-between; border-top: 1px solid #2c3530; padding-top: 12px; }
     .hidden { display: none; }
   </style>
@@ -85,8 +87,8 @@
 
 <header>
   <div>
-    <h1>ESTÚDIO PROTHELOS v2.0</h1>
-    <div class="subtitle">Editor de Conteúdo em Nuvem — NPCs, Diálogos Condicionais e Itens</div>
+    <h1>ESTÚDIO PROTHELOS v2.1</h1>
+    <div class="subtitle">Editor de Conteúdo em Nuvem — NPCs, Progressão de Skills, Diálogos e Itens</div>
   </div>
   <div class="header-actions">
     <span id="unsaved-badge" class="unsaved-badge">● Alterações não salvas</span>
@@ -156,7 +158,33 @@
     <div class="trait-grid" id="npc-traits"></div>
     <div class="behavior-box" id="npc-behavior-preview">Selecione traços acima para ver como este NPC se comportará no jogo.</div>
 
-    <h3>3. Artes (Pixel Art .png)</h3>
+    <h3>3. Skills Iniciais e Progressão por Fase (1 a 10)</h3>
+    <div class="grid-2" style="align-items:center;">
+      <div>
+        <label>Fase Inicial do NPC</label>
+        <select id="npc-start-phase" onchange="renderNpcSkills()">
+          <option value="Ciclo 1">1º Ciclo (Aprendiz)</option>
+          <option value="Ciclo 2">2º Ciclo (Esquadrão)</option>
+          <option value="Ciclo 3">3º Ciclo (Torneio)</option>
+          <option value="Sede">Graduado / Sede</option>
+          <option value="Veterano">Veterano / Instrutor</option>
+          <option value="Elite">Elite / Mestre</option>
+        </select>
+      </div>
+      <div class="check-row" style="margin-top:16px;">
+        <label><input type="checkbox" id="npc-auto-progress" onchange="renderNpcSkills()"> Progride automaticamente junto com o jogador a cada fase</label>
+      </div>
+    </div>
+    <div class="preset-row">
+      <span class="subtitle">Modelos rápidos:</span>
+      <button type="button" class="small" onclick="applySkillPreset('aprendiz')">Aprendiz (Nv. 1–2, +1/fase)</button>
+      <button type="button" class="small" onclick="applySkillPreset('guilda')">Foco na Filiação (+2 na principal)</button>
+      <button type="button" class="small" onclick="applySkillPreset('veterano')">Veterano / Instrutor (Nv. 6–8, fixo)</button>
+      <button type="button" class="small" onclick="applySkillPreset('elite')">Elite / Mestre (Nv. 8–10, fixo)</button>
+    </div>
+    <table class="data-table" id="npc-skills-table"></table>
+
+    <h3>4. Artes (Pixel Art .png)</h3>
     <div class="art-row">
       <div class="art-card">
         <label>Retrato (Diálogo)</label>
@@ -178,11 +206,11 @@
       </div>
     </div>
 
-    <h3>4. Rotina por Horários</h3>
+    <h3>5. Rotina por Horários</h3>
     <div id="npc-schedule-list"></div>
     <button class="small" onclick="addScheduleRow()">+ Adicionar Horário</button>
 
-    <h3>5. Diálogos por Condição e Prioridade</h3>
+    <h3>6. Diálogos por Condição e Prioridade</h3>
     <div class="subtitle" style="margin-bottom:8px;">O jogo sempre escolhe o bloco de maior prioridade cujas condições forem verdadeiras no momento.</div>
     <div id="npc-dialogue-list"></div>
     <button class="small" onclick="addDialogueBlock()">+ Adicionar Bloco de Diálogo</button>
@@ -270,7 +298,7 @@
     <div id="quality-section" class="hidden">
       <h3>3. Escala de Qualidade (Impacto em Preço e Durabilidade)</h3>
       <div class="subtitle">A skill do jogador e o desempenho no minigame determinam a qualidade ao fabricar.</div>
-      <table class="quality-table" id="quality-preview"></table>
+      <table class="data-table" id="quality-preview"></table>
     </div>
 
     <div id="craft-section" class="hidden">
@@ -313,7 +341,7 @@
 </div>
 
 <script>
-// ==================== LISTAS CANÔNICAS (ORDEM ALFABÉTICA) ====================
+// ==================== LISTAS CANÔNICAS ====================
 const AFFILIATIONS = [
   "Academia (Administração)",
   "Academia (Aprendiz)",
@@ -342,6 +370,16 @@ const ITEM_CATEGORIES = [
   "Ferramenta", "Material", "Medicina / Alquimia", "Peixe / Coleta", "Relíquia / Especial"
 ].sort((a, b) => a.localeCompare(b, "pt-BR"));
 
+const SKILLS_META = [
+  { id: "combate", name: "Combate", guild: "Guilda Rubrum" },
+  { id: "tatica", name: "Tática e Defesa", guild: "Guilda Cyaneus" },
+  { id: "biologia", name: "Sobrevivência e Biologia", guild: "Guilda Viridis" },
+  { id: "oficio", name: "Ofício e Rastreamento", guild: "Guilda Aurantius" },
+  { id: "engenharia", name: "Engenharia", guild: "Guilda Brunneus" },
+  { id: "logistica", name: "Logística e Navegação", guild: "Guilda Flavum" },
+  { id: "sentido", name: "Sentido e Diplomacia", guild: "Guilda Purpura" }
+];
+
 const PERSONALITY_TRAITS = [
   { id: "analitico", label: "Analítico", effect: "Prioriza observar fraquezas antes de atacar; bônus em Caixa-Preta." },
   { id: "cauteloso", label: "Cauteloso", effect: "Mantém distância segura e recua se a vida baixar; reduz risco de ferimento." },
@@ -356,14 +394,10 @@ const PERSONALITY_TRAITS = [
 ];
 
 const HEART_MILESTONES = [
-  { val: 0, label: "0+ ❤ (Inicial)" },
-  { val: 2, label: "2+ ❤ (Conhecido)" },
-  { val: 4, label: "4+ ❤ (Próximo)" },
-  { val: 6, label: "6+ ❤ (Confiança)" },
-  { val: 8, label: "8+ ❤ (Íntimo)" },
-  { val: 10, label: "10+ ❤ (Vínculo Pleno)" },
-  { val: 15, label: "15+ ❤ (Namoro / Família)" },
-  { val: 20, label: "20 ❤ (União)" }
+  { val: 0, label: "0+ ❤ (Inicial)" }, { val: 2, label: "2+ ❤ (Conhecido)" },
+  { val: 4, label: "4+ ❤ (Próximo)" }, { val: 6, label: "6+ ❤ (Confiança)" },
+  { val: 8, label: "8+ ❤ (Íntimo)" }, { val: 10, label: "10+ ❤ (Vínculo Pleno)" },
+  { val: 15, label: "15+ ❤ (Namoro / Família)" }, { val: 20, label: "20 ❤ (União)" }
 ];
 
 const DIALOGUE_CONTEXTS = [
@@ -378,6 +412,7 @@ let selectedItemIdx = -1;
 let pendingImages = {};
 let isDirty = false;
 let currentTraits = [];
+let currentSkills = {};
 let currentSchedule = [];
 let currentDialogues = [];
 let currentRecipe = [];
@@ -424,7 +459,15 @@ function initStaticUI() {
   ).join("");
 }
 
-// ==================== MIGRAÇÃO SUAVE (v1 -> v2) ====================
+function defaultSkillsObj(isApprentice = true) {
+  const obj = {};
+  SKILLS_META.forEach(s => {
+    obj[s.id] = { base: isApprentice ? 1 : 5, growth: isApprentice ? 1 : 0 };
+  });
+  return obj;
+}
+
+// ==================== MIGRAÇÃO SUAVE ====================
 function normalizeNpc(n) {
   const schedule = Array.isArray(n.schedule) ? n.schedule : [
     { time: "07:00", location: "Pátio", x: n.routine?.manha?.[0] ?? 220, y: n.routine?.manha?.[1] ?? 180, pace: "Parado" },
@@ -436,6 +479,20 @@ function normalizeNpc(n) {
   ];
   const affMap = { "Academia": "Academia (Aprendiz)", "Rubrum": "Guilda Rubrum", "Cyaneus": "Guilda Cyaneus", "Viridis": "Guilda Viridis", "Aurantius": "Guilda Aurantius", "Brunneus": "Guilda Brunneus", "Flavum": "Guilda Flavum", "Purpura": "Guilda Purpura", "Substrato": "Substrato / Civil" };
   const affiliation = n.affiliation || affMap[n.guild] || "Academia (Aprendiz)";
+  const isApprentice = affiliation.includes("Aprendiz");
+
+  const skills = defaultSkillsObj(isApprentice);
+  if (n.skills) {
+    SKILLS_META.forEach(s => {
+      if (n.skills[s.id]) {
+        skills[s.id] = {
+          base: Math.min(10, Math.max(1, Number(n.skills[s.id].base) || 1)),
+          growth: Math.min(2, Math.max(0, Number(n.skills[s.id].growth) || 0))
+        };
+      }
+    });
+  }
+
   return {
     id: n.id || "npc_sem_id",
     name: n.name || "Sem Nome",
@@ -448,12 +505,14 @@ function normalizeNpc(n) {
     isFamily: !!n.isFamily,
     color: n.color || "#6c8a7a",
     traits: Array.isArray(n.traits) ? n.traits : [],
+    startPhase: n.startPhase || (isApprentice ? "Ciclo 1" : "Veterano"),
+    autoProgress: n.autoProgress ?? isApprentice,
+    skills,
     portrait: n.portrait || "",
     sprite: n.sprite || "",
     moveSprite: n.moveSprite || "",
     schedule,
     dialogueBlocks,
-    // Mantém compatibilidade com o motor atual
     routine: {
       manha: [schedule[0]?.x ?? 220, schedule[0]?.y ?? 180],
       tarde: [schedule[1]?.x ?? 320, schedule[1]?.y ?? 220],
@@ -559,13 +618,13 @@ async function saveAllToGitHub() {
   try {
     for (const [path, b64] of Object.entries(pendingImages)) {
       setStatus(`Enviando imagem: ${path}...`);
-      await ghPutFile(path, b64, `Estúdio v2: upload ${path}`);
+      await ghPutFile(path, b64, `Estúdio v2.1: upload ${path}`);
     }
     pendingImages = {};
     setStatus("Salvando dados/npcs.json...");
-    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v2: atualizar NPCs");
+    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v2.1: atualizar NPCs");
     setStatus("Salvando dados/itens.json...");
-    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v2: atualizar Itens");
+    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v2.1: atualizar Itens");
     markDirty(false);
     setStatus("✔ Tudo salvo no GitHub com sucesso!");
   } catch (e) {
@@ -622,6 +681,11 @@ function selectNpc(i) {
 
   currentTraits = [...(n.traits || [])];
   renderTraits();
+
+  document.getElementById("npc-start-phase").value = n.startPhase || "Ciclo 1";
+  document.getElementById("npc-auto-progress").checked = !!n.autoProgress;
+  currentSkills = structuredClone(n.skills || defaultSkillsObj(true));
+  renderNpcSkills();
 
   showPreview("prev-npc-portrait", "lbl-npc-portrait", n.portrait);
   showPreview("prev-npc-sprite", "lbl-npc-sprite", n.sprite);
@@ -680,6 +744,80 @@ function renderTraits() {
   }).join("");
 }
 
+// ==================== SKILLS DO NPC ====================
+function renderNpcSkills() {
+  const auto = document.getElementById("npc-auto-progress").checked;
+  const phase = document.getElementById("npc-start-phase").value;
+  const phasesUntilSede = phase === "Ciclo 1" ? 3 : phase === "Ciclo 2" ? 2 : phase === "Ciclo 3" ? 1 : 0;
+
+  let html = `<tr>
+    <th>Skill (Guilda)</th>
+    <th style="width:95px;">Nível Inicial</th>
+    <th style="width:120px;">Ganho / Fase</th>
+    <th>Previsão (+1 Fase → Sede)</th>
+  </tr>`;
+
+  SKILLS_META.forEach(s => {
+    const sk = currentSkills[s.id] || { base: 1, growth: 0 };
+    const next1 = auto ? Math.min(10, sk.base + sk.growth) : sk.base;
+    const atSede = auto ? Math.min(10, sk.base + sk.growth * phasesUntilSede) : sk.base;
+    const prevTxt = !auto
+      ? `Fixo em Nv. ${sk.base}`
+      : phasesUntilSede > 0
+        ? `Nv. ${next1} → <strong>Nv. ${atSede} na Sede</strong>`
+        : `Nv. ${sk.base} (+${sk.growth}/expansão)`;
+
+    html += `<tr>
+      <td><strong>${s.name}</strong> <span class="subtitle">(${s.guild.replace("Guilda ", "")})</span></td>
+      <td><input type="number" min="1" max="10" value="${sk.base}" onchange="setNpcSkill('${s.id}','base',this.value)"></td>
+      <td>
+        <select ${!auto ? "disabled" : ""} onchange="setNpcSkill('${s.id}','growth',this.value)">
+          <option value="0" ${sk.growth===0?'selected':''}>+0 / fase</option>
+          <option value="1" ${sk.growth===1?'selected':''}>+1 / fase</option>
+          <option value="2" ${sk.growth===2?'selected':''}>+2 / fase</option>
+        </select>
+      </td>
+      <td style="color:#b8c4bb;">${prevTxt}</td>
+    </tr>`;
+  });
+  document.getElementById("npc-skills-table").innerHTML = html;
+}
+
+function setNpcSkill(skillId, field, val) {
+  const num = Number(val) || 0;
+  if (field === "base") currentSkills[skillId].base = Math.min(10, Math.max(1, num));
+  if (field === "growth") currentSkills[skillId].growth = Math.min(2, Math.max(0, num));
+  renderNpcSkills();
+}
+
+function applySkillPreset(type) {
+  const aff = document.getElementById("npc-aff").value;
+  if (type === "aprendiz") {
+    document.getElementById("npc-start-phase").value = "Ciclo 1";
+    document.getElementById("npc-auto-progress").checked = true;
+    SKILLS_META.forEach(s => currentSkills[s.id] = { base: 1, growth: 1 });
+  } else if (type === "guilda") {
+    document.getElementById("npc-auto-progress").checked = true;
+    SKILLS_META.forEach(s => {
+      const match = s.guild === aff;
+      currentSkills[s.id] = { base: match ? 2 : 1, growth: match ? 2 : 1 };
+    });
+  } else if (type === "veterano") {
+    document.getElementById("npc-start-phase").value = "Veterano";
+    document.getElementById("npc-auto-progress").checked = false;
+    SKILLS_META.forEach(s => {
+      const match = s.guild === aff;
+      currentSkills[s.id] = { base: match ? 8 : 5, growth: 0 };
+    });
+  } else if (type === "elite") {
+    document.getElementById("npc-start-phase").value = "Elite";
+    document.getElementById("npc-auto-progress").checked = false;
+    SKILLS_META.forEach(s => currentSkills[s.id] = { base: 9, growth: 0 });
+  }
+  renderNpcSkills();
+}
+
+// ==================== ROTINA & DIÁLOGOS ====================
 function renderSchedule() {
   document.getElementById("npc-schedule-list").innerHTML = currentSchedule.map((row, idx) => `
     <div class="sub-card">
@@ -758,10 +896,12 @@ function applyNpcForm() {
   cur.isFamily = document.getElementById("npc-family").checked;
   cur.color = document.getElementById("npc-color").value;
   cur.traits = [...currentTraits];
+  cur.startPhase = document.getElementById("npc-start-phase").value;
+  cur.autoProgress = document.getElementById("npc-auto-progress").checked;
+  cur.skills = structuredClone(currentSkills);
   cur.schedule = structuredClone(currentSchedule).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
   cur.dialogueBlocks = structuredClone(currentDialogues);
 
-  // Atualiza campos de compatibilidade para o motor v0.2
   cur.routine = {
     manha: [cur.schedule[0]?.x ?? 220, cur.schedule[0]?.y ?? 180],
     tarde: [cur.schedule[1]?.x ?? cur.schedule[0]?.x ?? 300, cur.schedule[1]?.y ?? cur.schedule[0]?.y ?? 200],
@@ -871,7 +1011,6 @@ function renderRecipe() {
       <input type="number" min="1" value="${r.qty || 1}" style="width:80px;" onchange="currentRecipe[${idx}].qty=Number(this.value)">
       <button class="danger small" onclick="currentRecipe.splice(${idx},1);renderRecipe()">×</button>
     </div>`).join("");
-  // Restaura seleção
   const selects = document.querySelectorAll("#craft-recipe-list select");
   currentRecipe.forEach((r, idx) => { if (selects[idx]) selects[idx].value = r.itemId || ""; });
 }
