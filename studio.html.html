@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Estúdio Prothelos v1.0</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: #121514; color: #d8dcd3; padding: 20px; max-width: 1100px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #303733; padding-bottom: 14px; margin-bottom: 18px; }
+    h1 { font-size: 20px; color: #c7a97b; letter-spacing: 0.5px; }
+    .subtitle { font-size: 12px; color: #838c85; }
+    .panel { background: #1a1f1d; border: 1px solid #2e3632; padding: 16px; margin-bottom: 16px; border-radius: 4px; }
+    .config-grid { display: grid; grid-template-columns: 1fr 1fr 1.6fr auto; gap: 10px; align-items: end; }
+    label { display: block; font-size: 12px; color: #9ea8a0; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; background: #101312; border: 1px solid #39423d; color: #e2e6dd;
+      padding: 8px; font-size: 13px; border-radius: 3px;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    button {
+      background: #2f3a34; color: #e2e6dd; border: 1px solid #4c5c53;
+      padding: 8px 14px; cursor: pointer; font-size: 13px; border-radius: 3px;
+    }
+    button:hover { background: #3d4c44; }
+    button.primary { background: #6e4537; border-color: #96604d; color: #fff; }
+    button.primary:hover { background: #855342; }
+    button.danger { background: #472525; border-color: #703939; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab { padding: 8px 16px; background: #1a1f1d; border: 1px solid #2e3632; cursor: pointer; font-size: 13px; }
+    .tab.active { background: #2c3530; border-color: #c7a97b; color: #c7a97b; font-weight: bold; }
+    .workspace { display: grid; grid-template-columns: 280px 1fr; gap: 16px; }
+    .list-item {
+      padding: 10px; background: #141816; border: 1px solid #28302c; margin-bottom: 6px;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+    }
+    .list-item:hover, .list-item.selected { border-color: #c7a97b; background: #202623; }
+    .badge { font-size: 11px; padding: 2px 6px; background: #2a332e; color: #aeb8b0; border-radius: 2px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .preview-box {
+      width: 64px; height: 64px; background: #0d100f; border: 1px dashed #4a544e;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .preview-box img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+    #status-bar {
+      padding: 10px 14px; background: #161b19; border-left: 3px solid #c7a97b;
+      font-size: 13px; margin-bottom: 16px; color: #cfd6cb;
+    }
+    .hidden { display: none; }
+    .actions-row { display: flex; gap: 10px; margin-top: 14px; justify-content: space-between; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>ESTÚDIO PROTHELOS v1.0</h1>
+    <div class="subtitle">Editor de Conteúdo em Nuvem (NPCs, Itens e Pixel Art)</div>
+  </div>
+  <div>
+    <button onclick="openGame()">Abrir Jogo</button>
+    <button class="primary" onclick="saveAllToGitHub()">☁ Salvar Tudo no GitHub</button>
+  </div>
+</header>
+
+<div id="status-bar">Configure sua conexão do GitHub abaixo e clique em "Conectar e Carregar".</div>
+
+<div class="panel">
+  <div class="config-grid">
+    <div>
+      <label>Usuário do GitHub</label>
+      <input id="gh-owner" placeholder="ex: maria-silva">
+    </div>
+    <div>
+      <label>Nome do Repositório</label>
+      <input id="gh-repo" value="prothelos-rpg">
+    </div>
+    <div>
+      <label>Token de Acesso (salvo apenas neste navegador)</label>
+      <input id="gh-token" type="password" placeholder="github_pat_...">
+    </div>
+    <button class="primary" onclick="connectAndLoad()">Conectar e Carregar</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" id="tab-npcs" onclick="switchTab('npcs')">NPCs e Personagens</div>
+  <div class="tab" id="tab-itens" onclick="switchTab('itens')">Itens e Equipamentos</div>
+</div>
+
+<!-- ABA NPCS -->
+<div id="view-npcs" class="workspace">
+  <div class="panel">
+    <button class="primary" style="width:100%; margin-bottom:12px;" onclick="newNpc()">+ Novo NPC</button>
+    <div id="npc-list"></div>
+  </div>
+  <div class="panel">
+    <div class="form-grid">
+      <div><label>ID Fixo (sem espaços, ex: npc_tessa)</label><input id="npc-id"></div>
+      <div><label>Nome Visível</label><input id="npc-name"></div>
+    </div>
+    <div class="form-grid">
+      <div>
+        <label>Guilda / Filiação</label>
+        <select id="npc-guild">
+          <option value="Academia">Academia (Aprendiz)</option>
+          <option value="Rubrum">Guilda Rubrum (Combate)</option>
+          <option value="Cyaneus">Guilda Cyaneus (Defesa)</option>
+          <option value="Viridis">Guilda Viridis (Biologia)</option>
+          <option value="Aurantius">Guilda Aurantius (Forja)</option>
+          <option value="Brunneus">Guilda Brunneus (Engenharia)</option>
+          <option value="Flavum">Guilda Flavum (Logística)</option>
+          <option value="Purpura">Guilda Purpura (Sentido)</option>
+          <option value="Substrato">Substrato / Civil</option>
+        </select>
+      </div>
+      <div><label>Papel / Cargo (ex: Colega 1º Ciclo, Instrutor)</label><input id="npc-role"></div>
+    </div>
+
+    <div class="form-grid" style="align-items:center;">
+      <div>
+        <label>Pixel Art do Personagem (.png)</label>
+        <input type="file" id="npc-sprite-file" accept="image/png,image/webp,image/gif" onchange="handleImageUpload(event, 'npc')">
+        <div class="subtitle" id="npc-sprite-name" style="margin-top:4px;">Nenhuma imagem selecionada</div>
+      </div>
+      <div style="display:flex; gap:12px; align-items:center;">
+        <div class="preview-box" id="npc-preview"><span class="subtitle">Arte</span></div>
+        <div style="flex:1;">
+          <label>Cor provisória (se não houver arte)</label>
+          <input type="color" id="npc-color" value="#6c8a7a" style="height:36px; padding:2px;">
+        </div>
+      </div>
+    </div>
+
+    <label style="margin-top:8px;">Posição no Pátio por Turno (X: 60–640 | Y: 60–400)</label>
+    <div class="form-grid-3">
+      <div><label>Manhã (X, Y)</label><input id="npc-pos-manha" placeholder="220, 180"></div>
+      <div><label>Tarde (X, Y)</label><input id="npc-pos-tarde" placeholder="400, 220"></div>
+      <div><label>Noite (X, Y)</label><input id="npc-pos-noite" placeholder="140, 320"></div>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label>Diálogos (escreva uma fala por linha)</label>
+      <textarea id="npc-dialogues" placeholder="Fala 1...&#10;Fala 2..."></textarea>
+    </div>
+
+    <div class="actions-row">
+      <button class="danger" onclick="deleteNpc()">Excluir NPC</button>
+      <button class="primary" onclick="applyNpcForm()">Confirmar Edição na Lista</button>
+    </div>
+  </div>
+</div>
+
+<!-- ABA ITENS -->
+<div id="view-itens" class="workspace hidden">
+  <div class="panel">
+    <button class="primary" style="width:100%; margin-bottom:12px;" onclick="newItem()">+ Novo Item</button>
+    <div id="item-list"></div>
+  </div>
+  <div class="panel">
+    <div class="form-grid">
+      <div><label>ID Fixo (ex: item_lamina_treino)</label><input id="item-id"></div>
+      <div><label>Nome do Item</label><input id="item-name"></div>
+    </div>
+    <div class="form-grid-3">
+      <div>
+        <label>Categoria</label>
+        <select id="item-cat">
+          <option value="Arma">Arma</option>
+          <option value="Consumível">Consumível</option>
+          <option value="Material">Material</option>
+          <option value="Ferramenta">Ferramenta</option>
+          <option value="Peixe/Coleta">Peixe / Coleta</option>
+        </select>
+      </div>
+      <div><label>Valor (Moedas)</label><input id="item-price" type="number" value="10"></div>
+      <div><label>Efeito / Nota Técnica</label><input id="item-effect" placeholder="ex: +5 Energia"></div>
+    </div>
+
+    <div class="form-grid" style="align-items:center;">
+      <div>
+        <label>Ícone em Pixel Art (.png)</label>
+        <input type="file" id="item-sprite-file" accept="image/png,image/webp,image/gif" onchange="handleImageUpload(event, 'item')">
+        <div class="subtitle" id="item-sprite-name" style="margin-top:4px;">Nenhum ícone selecionado</div>
+      </div>
+      <div class="preview-box" id="item-preview"><span class="subtitle">Ícone</span></div>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label>Descrição</label>
+      <textarea id="item-desc"></textarea>
+    </div>
+
+    <div class="actions-row">
+      <button class="danger" onclick="deleteItem()">Excluir Item</button>
+      <button class="primary" onclick="applyItemForm()">Confirmar Edição na Lista</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Dados padrão caso o repositório ainda esteja vazio
+const DEFAULT_NPCS = [
+  {
+    id: "npc_tessa", name: "Tessa", guild: "Academia", role: "Colega — 1º Ciclo",
+    color: "#6c8a7a", sprite: "",
+    routine: { manha: [220, 180], tarde: [320, 260], noite: [140, 200] },
+    dialogues: [
+      "O ar está carregado hoje. O pessoal da Flavum avisou que o Vento Leste pode virar antes do fim da semana.",
+      "Na aula de amanhã da Viridis vamos praticar coleta e pesca. Dizem que rende bem quando a gente for para a Sede."
+    ]
+  },
+  {
+    id: "npc_varen", name: "Instrutor Varen", guild: "Rubrum", role: "Instrutor de Combate",
+    color: "#8c4a3e", sprite: "",
+    routine: { manha: [520, 150], tarde: [480, 260], noite: [580, 120] },
+    dialogues: [
+      "O Sentido não é mágica, aprendiz. A dois metros de distância, ele lê a intenção muscular — o resto é disciplina.",
+      "Quando estiver pronto para a prática, use o Círculo de Treino."
+    ]
+  }
+];
+
+const DEFAULT_ITEMS = [
+  {
+    id: "item_lamina_treino", name: "Lâmina de Treino (Cega)", category: "Arma",
+    price: 25, effect: "Usada nas aulas da Rubrum", sprite: "",
+    description: "Espada curta de aço comum forjada na Academia para duelos sem risco fatal."
+  },
+  {
+    id: "item_raiz_nerval", name: "Chá de Raiz-Nerval", category: "Consumível",
+    price: 15, effect: "Alivia sobrecarga do Sentido", sprite: "",
+    description: "Preparo básico da Guilda Viridis para acalmar dores de cabeça após treino intenso."
+  }
+];
+
+let npcs = [];
+let items = [];
+let selectedNpcIdx = -1;
+let selectedItemIdx = -1;
+let pendingImages = {}; // { "imagens/npc_tessa.png": "base64..." }
+
+// Utilitários UTF-8 para Base64 (preserva acentos do português)
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin);
+}
+function base64ToUtf8(b64) {
+  const bin = atob(b64.replace(/\n/g, ""));
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+function setStatus(msg) { document.getElementById("status-bar").innerText = msg; }
+
+function getConfig() {
+  return {
+    owner: document.getElementById("gh-owner").value.trim(),
+    repo: document.getElementById("gh-repo").value.trim(),
+    token: document.getElementById("gh-token").value.trim()
+  };
+}
+
+function loadSavedConfig() {
+  const saved = localStorage.getItem("prothelos_gh_config");
+  if (saved) {
+    const c = JSON.parse(saved);
+    document.getElementById("gh-owner").value = c.owner || "";
+    document.getElementById("gh-repo").value = c.repo || "prothelos-rpg";
+    document.getElementById("gh-token").value = c.token || "";
+  }
+}
+
+async function ghGetFile(path) {
+  const { owner, repo, token } = getConfig();
+  const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?t=${Date.now()}`, {
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Erro ao ler ${path} (${res.status})`);
+  return await res.json();
+}
+
+async function ghPutFile(path, base64Content, message) {
+  const { owner, repo, token } = getConfig();
+  const existing = await ghGetFile(path);
+  const body = { message, content: base64Content };
+  if (existing && existing.sha) body.sha = existing.sha;
+
+  const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(`Erro ao salvar ${path}: ${err.message}`);
+  }
+}
+
+async function connectAndLoad() {
+  const c = getConfig();
+  if (!c.owner || !c.repo || !c.token) {
+    setStatus("Preencha Usuário, Repositório e Token antes de conectar.");
+    return;
+  }
+  localStorage.setItem("prothelos_gh_config", JSON.stringify(c));
+  setStatus("Conectando ao GitHub...");
+
+  try {
+    const npcFile = await ghGetFile("dados/npcs.json");
+    npcs = npcFile ? JSON.parse(base64ToUtf8(npcFile.content)) : structuredClone(DEFAULT_NPCS);
+
+    const itemFile = await ghGetFile("dados/itens.json");
+    items = itemFile ? JSON.parse(base64ToUtf8(itemFile.content)) : structuredClone(DEFAULT_ITEMS);
+
+    renderLists();
+    if (npcs.length) selectNpc(0);
+    if (items.length) selectItem(0);
+
+    setStatus(npcFile
+      ? `Conectado! Carregados ${npcs.length} NPCs e ${items.length} itens do seu GitHub.`
+      : `Conectado! Como o repositório ainda está vazio, carreguei exemplos iniciais. Clique em "Salvar Tudo no GitHub" para gravá-los.`
+    );
+  } catch (e) {
+    setStatus("Falha na conexão: " + e.message + " (verifique o Usuário, Repositório e Token).");
+  }
+}
+
+async function saveAllToGitHub() {
+  const c = getConfig();
+  if (!c.owner || !c.token) { setStatus("Conecte-se ao GitHub primeiro."); return; }
+  setStatus("Salvando arquivos na nuvem...");
+
+  try {
+    // 1. Envia imagens pendentes
+    for (const [path, b64] of Object.entries(pendingImages)) {
+      setStatus(`Enviando imagem: ${path}...`);
+      await ghPutFile(path, b64, `Estúdio: upload ${path}`);
+    }
+    pendingImages = {};
+
+    // 2. Envia JSONs
+    setStatus("Salvando dados/npcs.json...");
+    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio: atualizar NPCs");
+
+    setStatus("Salvando dados/itens.json...");
+    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio: atualizar Itens");
+
+    setStatus("✔ Tudo salvo no GitHub com sucesso! (O link do jogo atualiza em cerca de 1 minuto.)");
+  } catch (e) {
+    setStatus("Erro ao salvar: " + e.message);
+  }
+}
+
+function switchTab(tab) {
+  document.getElementById("tab-npcs").classList.toggle("active", tab === "npcs");
+  document.getElementById("tab-itens").classList.toggle("active", tab === "itens");
+  document.getElementById("view-npcs").classList.toggle("hidden", tab !== "npcs");
+  document.getElementById("view-itens").classList.toggle("hidden", tab !== "itens");
+}
+
+function renderLists() {
+  const npcList = document.getElementById("npc-list");
+  npcList.innerHTML = npcs.map((n, i) => `
+    <div class="list-item ${i === selectedNpcIdx ? 'selected' : ''}" onclick="selectNpc(${i})">
+      <span>${n.name || n.id}</span><span class="badge">${n.guild}</span>
+    </div>`).join("");
+
+  const itemList = document.getElementById("item-list");
+  itemList.innerHTML = items.map((it, i) => `
+    <div class="list-item ${i === selectedItemIdx ? 'selected' : ''}" onclick="selectItem(${i})">
+      <span>${it.name || it.id}</span><span class="badge">${it.category}</span>
+    </div>`).join("");
+}
+
+function selectNpc(i) {
+  selectedNpcIdx = i;
+  const n = npcs[i];
+  document.getElementById("npc-id").value = n.id;
+  document.getElementById("npc-name").value = n.name;
+  document.getElementById("npc-guild").value = n.guild || "Academia";
+  document.getElementById("npc-role").value = n.role || "";
+  document.getElementById("npc-color").value = n.color || "#6c8a7a";
+  document.getElementById("npc-pos-manha").value = (n.routine?.manha || [200, 200]).join(", ");
+  document.getElementById("npc-pos-tarde").value = (n.routine?.tarde || [300, 200]).join(", ");
+  document.getElementById("npc-pos-noite").value = (n.routine?.noite || [150, 250]).join(", ");
+  document.getElementById("npc-dialogues").value = (n.dialogues || []).join("\n");
+  document.getElementById("npc-sprite-name").innerText = n.sprite || "Nenhuma imagem selecionada";
+  showPreview("npc-preview", n.sprite);
+  renderLists();
+}
+
+function newNpc() {
+  npcs.push({
+    id: "npc_novo_" + (npcs.length + 1), name: "Novo Personagem", guild: "Academia",
+    role: "Aprendiz", color: "#7a8c7a", sprite: "",
+    routine: { manha: [240, 200], tarde: [340, 220], noite: [160, 260] },
+    dialogues: ["Olá, aprendiz."]
+  });
+  selectNpc(npcs.length - 1);
+}
+
+function parsePos(str, fallback) {
+  const parts = str.split(",").map(v => parseInt(v.trim(), 10));
+  return (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) ? parts : fallback;
+}
+
+function applyNpcForm() {
+  if (selectedNpcIdx < 0) return;
+  const cur = npcs[selectedNpcIdx];
+  cur.id = document.getElementById("npc-id").value.trim() || cur.id;
+  cur.name = document.getElementById("npc-name").value.trim();
+  cur.guild = document.getElementById("npc-guild").value;
+  cur.role = document.getElementById("npc-role").value.trim();
+  cur.color = document.getElementById("npc-color").value;
+  cur.routine = {
+    manha: parsePos(document.getElementById("npc-pos-manha").value, [200, 200]),
+    tarde: parsePos(document.getElementById("npc-pos-tarde").value, [300, 200]),
+    noite: parsePos(document.getElementById("npc-pos-noite").value, [150, 250])
+  };
+  cur.dialogues = document.getElementById("npc-dialogues").value.split("\n").map(s => s.trim()).filter(Boolean);
+  renderLists();
+  setStatus(`Alterações em "${cur.name}" confirmadas na lista. Clique em "Salvar Tudo no GitHub" para publicar.`);
+}
+
+function deleteNpc() {
+  if (selectedNpcIdx < 0) return;
+  npcs.splice(selectedNpcIdx, 1);
+  selectedNpcIdx = npcs.length ? 0 : -1;
+  renderLists();
+  if (selectedNpcIdx >= 0) selectNpc(0);
+}
+
+function selectItem(i) {
+  selectedItemIdx = i;
+  const it = items[i];
+  document.getElementById("item-id").value = it.id;
+  document.getElementById("item-name").value = it.name;
+  document.getElementById("item-cat").value = it.category || "Material";
+  document.getElementById("item-price").value = it.price || 0;
+  document.getElementById("item-effect").value = it.effect || "";
+  document.getElementById("item-desc").value = it.description || "";
+  document.getElementById("item-sprite-name").innerText = it.sprite || "Nenhum ícone selecionado";
+  showPreview("item-preview", it.sprite);
+  renderLists();
+}
+
+function newItem() {
+  items.push({
+    id: "item_novo_" + (items.length + 1), name: "Novo Item", category: "Material",
+    price: 10, effect: "", sprite: "", description: "Descrição do item."
+  });
+  selectItem(items.length - 1);
+}
+
+function applyItemForm() {
+  if (selectedItemIdx < 0) return;
+  const cur = items[selectedItemIdx];
+  cur.id = document.getElementById("item-id").value.trim() || cur.id;
+  cur.name = document.getElementById("item-name").value.trim();
+  cur.category = document.getElementById("item-cat").value;
+  cur.price = parseInt(document.getElementById("item-price").value, 10) || 0;
+  cur.effect = document.getElementById("item-effect").value.trim();
+  cur.description = document.getElementById("item-desc").value.trim();
+  renderLists();
+  setStatus(`Alterações no item "${cur.name}" confirmadas. Clique em "Salvar Tudo no GitHub" para publicar.`);
+}
+
+function deleteItem() {
+  if (selectedItemIdx < 0) return;
+  items.splice(selectedItemIdx, 1);
+  selectedItemIdx = items.length ? 0 : -1;
+  renderLists();
+  if (selectedItemIdx >= 0) selectItem(0);
+}
+
+function handleImageUpload(e, type) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const target = type === "npc" ? npcs[selectedNpcIdx] : items[selectedItemIdx];
+  if (!target) return;
+
+  const id = (type === "npc" ? document.getElementById("npc-id").value : document.getElementById("item-id").value).trim() || target.id;
+  const path = `imagens/${id}.png`;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    const dataUrl = reader.result;
+    pendingImages[path] = dataUrl.split(",")[1];
+    target.sprite = path;
+    document.getElementById(`${type}-sprite-name`).innerText = `${path} (pronto para envio)`;
+    document.getElementById(`${type}-preview`).innerHTML = `<img src="${dataUrl}">`;
+    setStatus(`Imagem carregada para ${path}. Clique em "Salvar Tudo no GitHub" para enviar.`);
+  };
+  reader.readAsDataURL(file);
+}
+
+function showPreview(elId, spritePath) {
+  const box = document.getElementById(elId);
+  if (!spritePath) { box.innerHTML = `<span class="subtitle">Sem arte</span>`; return; }
+  if (pendingImages[spritePath]) {
+    box.innerHTML = `<img src="data:image/png;base64,${pendingImages[spritePath]}">`;
+    return;
+  }
+  const { owner, repo } = getConfig();
+  const url = `https://${owner}.github.io/${repo}/${spritePath}?t=${Date.now()}`;
+  box.innerHTML = `<img src="${url}" onerror="this.parentElement.innerHTML='<span class=subtitle>Pendente</span>'">`;
+}
+
+function openGame() {
+  const { owner, repo } = getConfig();
+  if (owner && repo) window.open(`https://${owner}.github.io/${repo}/`, "_blank");
+  else window.open("index.html", "_blank");
+}
+
+loadSavedConfig();
+</script>
+</body>
+</html>

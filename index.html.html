@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Prothelos — RPG v0.2 (Academia)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      background: #111413; color: #d6dad1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 100vh; padding: 14px;
+    }
+    #hud {
+      width: 760px; background: #1a1f1d; border: 1px solid #323a35;
+      padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; font-size: 13px;
+    }
+    .hud-left, .hud-right { display: flex; gap: 12px; align-items: center; }
+    .pill { background: #262e29; border: 1px solid #3f4a43; padding: 3px 8px; font-size: 12px; color: #c7a97b; }
+    button {
+      background: #28302b; color: #d6dad1; border: 1px solid #45524a;
+      padding: 5px 10px; cursor: pointer; font-size: 12px; border-radius: 2px;
+    }
+    button:hover { background: #36423b; }
+    #stage { position: relative; width: 760px; height: 480px; border: 2px solid #323a35; }
+    canvas { display: block; background: #232824; }
+    #dialogue-box {
+      position: absolute; bottom: 14px; left: 14px; right: 14px;
+      background: rgba(18, 21, 19, 0.96); border: 1px solid #636c63; padding: 14px 18px; display: none;
+    }
+    #dialogue-name { font-weight: bold; color: #c7a97b; margin-bottom: 4px; font-size: 14px; }
+    #dialogue-role { font-size: 11px; color: #8c968e; margin-bottom: 8px; }
+    #dialogue-text { font-size: 14px; line-height: 1.45; }
+    .modal {
+      position: absolute; top: 30px; left: 80px; right: 80px; bottom: 30px;
+      background: rgba(18, 22, 20, 0.97); border: 1px solid #59635c; padding: 18px;
+      display: none; overflow-y: auto;
+    }
+    .modal h2 { font-size: 16px; color: #c7a97b; margin-bottom: 12px; border-bottom: 1px solid #323a35; padding-bottom: 6px; }
+    .skill-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #242b27; font-size: 13px; }
+    .bar { width: 150px; height: 8px; background: #0f1210; border: 1px solid #3f4a43; }
+    .bar-fill { height: 100%; background: #8c4a3e; }
+    .inv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .inv-card { background: #141816; border: 1px solid #2d3631; padding: 10px; display: flex; gap: 10px; align-items: center; }
+    .inv-icon { width: 36px; height: 36px; background: #0c0f0e; border: 1px solid #39423d; image-rendering: pixelated; object-fit: contain; }
+    #controls { width: 760px; margin-top: 8px; display: flex; justify-content: space-between; font-size: 12px; color: #838c85; }
+  </style>
+</head>
+<body>
+
+<div id="hud">
+  <div class="hud-left">
+    <strong id="hud-date">Primavera — Dia 1 (Seg)</strong>
+    <span class="pill" id="hud-clock">07:00</span>
+    <span id="hud-age" style="font-size:12px; color:#9ba39c;">Idade: 16</span>
+  </div>
+  <div class="hud-right">
+    <button onclick="toggleModal('modal-skills')">Skills [K]</button>
+    <button onclick="toggleModal('modal-inv')">Inventário [I]</button>
+    <button onclick="saveGame()">Salvar</button>
+    <button onclick="resetSave()">Resetar</button>
+  </div>
+</div>
+
+<div id="stage">
+  <canvas id="game" width="760" height="480"></canvas>
+
+  <div id="dialogue-box">
+    <div id="dialogue-name"></div>
+    <div id="dialogue-role"></div>
+    <div id="dialogue-text"></div>
+    <div style="font-size:11px; color:#778079; margin-top:8px; text-align:right;">[E] ou [Espaço] para fechar</div>
+  </div>
+
+  <div id="modal-skills" class="modal">
+    <h2>Skills das Sete Guildas (Nível 1 a 10)</h2>
+    <div id="skills-content"></div>
+    <button style="margin-top:14px;" onclick="closeModals()">Fechar [Esc]</button>
+  </div>
+
+  <div id="modal-inv" class="modal">
+    <h2>Inventário</h2>
+    <div id="inv-content" class="inv-grid"></div>
+    <button style="margin-top:14px;" onclick="closeModals()">Fechar [Esc]</button>
+  </div>
+</div>
+
+<div id="controls">
+  <span><strong>WASD/Setas:</strong> Mover | <strong>E/Espaço:</strong> Interagir | <strong>Shift:</strong> Sentido | <strong>I:</strong> Inventário | <strong>K:</strong> Skills</span>
+  <span id="status-msg">Carregando dados...</span>
+</div>
+
+<script>
+const SEASONS = ["Primavera", "Verão", "Outono", "Inverno"];
+const WEEKDAYS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+const SKILL_META = [
+  { id: "combate", name: "Combate", guild: "Rubrum" },
+  { id: "tatica", name: "Tática e Defesa", guild: "Cyaneus" },
+  { id: "biologia", name: "Sobrevivência e Biologia", guild: "Viridis" },
+  { id: "oficio", name: "Ofício e Rastreamento", guild: "Aurantius" },
+  { id: "engenharia", name: "Engenharia", guild: "Brunneus" },
+  { id: "logistica", name: "Logística e Navegação", guild: "Flavum" },
+  { id: "sentido", name: "Sentido e Diplomacia", guild: "Purpura" }
+];
+
+let WORLD = { npcs: [], items: [] };
+const spriteCache = {};
+
+const WALLS = [
+  { x: 0, y: 0, w: 760, h: 36 }, { x: 0, y: 444, w: 760, h: 36 },
+  { x: 0, y: 0, w: 36, h: 480 }, { x: 724, y: 0, w: 36, h: 480 },
+  { x: 600, y: 340, w: 124, h: 18 }
+];
+
+const ZONES = [
+  { id: "aula", label: "AULA DO DIA [E]", x: 480, y: 210, w: 120, h: 80, color: "#382f28", border: "#7d5e48" },
+  { id: "dormir", label: "ALOJAMENTO [E]", x: 36, y: 190, w: 40, h: 90, color: "#2d332f", border: "#667068" }
+];
+
+let state = {
+  saveVersion: 1,
+  player: { x: 110, y: 220, size: 26, speed: 3 },
+  year: 1, seasonIdx: 0, day: 1, age: 16,
+  minutes: 7 * 60, // 07:00
+  skills: Object.fromEntries(SKILL_META.map(s => [s.id, { lvl: 1, xp: 0 }])),
+  inventory: [] // [{ id, qty }]
+};
+
+let ui = { sense: false, dialogue: null, modal: null, pulse: 0 };
+const keys = {};
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+ctx.imageSmoothingEnabled = false;
+
+async function loadWorldData() {
+  try {
+    const [rNpc, rItem] = await Promise.all([
+      fetch(`dados/npcs.json?t=${Date.now()}`),
+      fetch(`dados/itens.json?t=${Date.now()}`)
+    ]);
+    if (rNpc.ok) WORLD.npcs = await rNpc.json();
+    if (rItem.ok) WORLD.items = await rItem.json();
+
+    // Pré-carrega sprites
+    for (const n of WORLD.npcs) {
+      if (n.sprite) {
+        const img = new Image();
+        img.src = `${n.sprite}?t=${Date.now()}`;
+        spriteCache[n.sprite] = img;
+      }
+    }
+    // Se inventário vazio, dá os itens cadastrados para teste
+    if (state.inventory.length === 0 && WORLD.items.length > 0) {
+      state.inventory = WORLD.items.map(it => ({ id: it.id, qty: 1 }));
+    }
+    document.getElementById("status-msg").innerText = `Mundo carregado (${WORLD.npcs.length} NPCs, ${WORLD.items.length} itens)`;
+  } catch (e) {
+    document.getElementById("status-msg").innerText = "Aguardando dados do Estúdio...";
+  }
+}
+
+function getTurnKey() {
+  const h = Math.floor(state.minutes / 60);
+  if (h < 12) return "manha";
+  if (h < 18) return "tarde";
+  return "noite";
+}
+
+function getNpcPos(npc) {
+  const t = getTurnKey();
+  const pos = npc.routine?.[t] || [250, 200];
+  return { x: pos[0], y: pos[1] };
+}
+
+window.addEventListener("keydown", (e) => {
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+  if (e.key === "Shift") ui.sense = true;
+  if (k === "e" || e.key === " ") { e.preventDefault(); handleInteract(); }
+  if (k === "k") toggleModal("modal-skills");
+  if (k === "i") toggleModal("modal-inv");
+  if (e.key === "Escape") closeModals();
+});
+window.addEventListener("keyup", (e) => {
+  keys[e.key.toLowerCase()] = false;
+  if (e.key === "Shift") ui.sense = false;
+});
+
+function rectHit(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+let lastTime = performance.now();
+let clockAcc = 0;
+
+function update(dt) {
+  ui.pulse += dt * 3;
+  if (ui.dialogue || ui.modal) return; // Relógio e movimento pausam em diálogos/menus
+
+  // Relógio híbrido: ~10 min no jogo a cada 6 segundos reais (~17 min por dia)
+  clockAcc += dt;
+  if (clockAcc >= 6) {
+    clockAcc = 0;
+    state.minutes += 10;
+    if (state.minutes >= 23 * 60) {
+      advanceDay("Você ficou acordado até tarde e retornou ao alojamento.");
+    }
+    updateHUD();
+  }
+
+  let dx = 0, dy = 0;
+  const spd = ui.sense ? state.player.speed * 0.65 : state.player.speed;
+  if (keys["w"] || keys["arrowup"]) dy -= spd;
+  if (keys["s"] || keys["arrowdown"]) dy += spd;
+  if (keys["a"] || keys["arrowleft"]) dx -= spd;
+  if (keys["d"] || keys["arrowright"]) dx += spd;
+
+  const nx = { x: state.player.x + dx, y: state.player.y, w: state.player.size, h: state.player.size };
+  if (!WALLS.some(w => rectHit(nx, w))) state.player.x += dx;
+
+  const ny = { x: state.player.x, y: state.player.y + dy, w: state.player.size, h: state.player.size };
+  if (!WALLS.some(w => rectHit(ny, w))) state.player.y += dy;
+}
+
+function handleInteract() {
+  if (ui.modal) return;
+  if (ui.dialogue) {
+    ui.dialogue = null;
+    document.getElementById("dialogue-box").style.display = "none";
+    return;
+  }
+
+  const px = state.player.x + state.player.size / 2;
+  const py = state.player.y + state.player.size / 2;
+
+  for (const npc of WORLD.npcs) {
+    const pos = getNpcPos(npc);
+    if (Math.hypot(px - (pos.x + 14), py - (pos.y + 14)) < 50) {
+      const lines = npc.dialogues?.length ? npc.dialogues : ["..."];
+      const text = lines[Math.floor(Math.random() * lines.length)];
+      showDialogue(npc.name, `${npc.guild} — ${npc.role || ""}`, text);
+      return;
+    }
+  }
+
+  const pRect = { x: state.player.x, y: state.player.y, w: state.player.size, h: state.player.size };
+  for (const z of ZONES) {
+    const exp = { x: z.x - 14, y: z.y - 14, w: z.w + 28, h: z.h + 28 };
+    if (rectHit(pRect, exp)) {
+      if (z.id === "aula") {
+        if (state.minutes >= 19 * 60) {
+          showDialogue("Academia", "Horário Encerrado", "As aulas do dia já terminaram. Descanse no Alojamento.");
+        } else {
+          state.minutes += 240; // Salta 4 horas
+          const skillOfDay = SKILL_META[(state.day - 1) % 7];
+          gainSkillXp(skillOfDay.id, 45);
+          showDialogue("Aula Concluída", `Guilda ${skillOfDay.guild}`, `Você assistiu à aula de ${skillOfDay.name} (+45 XP). O relógio avançou 4 horas.`);
+          updateHUD();
+        }
+      } else if (z.id === "dormir") {
+        advanceDay("Você descansou até o amanhecer. Um novo dia começa na Ilha da Academia.");
+      }
+      return;
+    }
+  }
+}
+
+function advanceDay(msg) {
+  state.day++;
+  if (state.day > 28) {
+    state.day = 1;
+    state.seasonIdx++;
+    if (state.seasonIdx > 3) {
+      state.seasonIdx = 0;
+      state.year++;
+      state.age++;
+    }
+  }
+  state.minutes = 7 * 60;
+  saveGame();
+  updateHUD();
+  showDialogue("Alojamento", "Descanso", msg);
+}
+
+function gainSkillXp(id, amount) {
+  const s = state.skills[id];
+  s.xp += amount;
+  if (s.xp >= 100 && s.lvl < 10) { s.xp -= 100; s.lvl++; }
+}
+
+function showDialogue(name, role, text) {
+  ui.dialogue = true;
+  document.getElementById("dialogue-name").innerText = name;
+  document.getElementById("dialogue-role").innerText = role;
+  document.getElementById("dialogue-text").innerText = text;
+  document.getElementById("dialogue-box").style.display = "block";
+}
+
+function toggleModal(id) {
+  if (ui.dialogue) return;
+  if (ui.modal === id) { closeModals(); return; }
+  closeModals();
+  ui.modal = id;
+  if (id === "modal-skills") renderSkills();
+  if (id === "modal-inv") renderInventory();
+  document.getElementById(id).style.display = "block";
+}
+
+function closeModals() {
+  ui.modal = null;
+  document.querySelectorAll(".modal").forEach(m => m.style.display = "none");
+}
+
+function renderSkills() {
+  document.getElementById("skills-content").innerHTML = SKILL_META.map(m => {
+    const s = state.skills[m.id];
+    return `<div class="skill-row">
+      <div><strong>${m.name}</strong> <span style="color:#858f87; font-size:11px;">(${m.guild})</span></div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span>Nv. ${s.lvl}</span>
+        <div class="bar"><div class="bar-fill" style="width:${s.xp}%"></div></div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderInventory() {
+  const el = document.getElementById("inv-content");
+  if (!state.inventory.length) { el.innerHTML = "<p>Inventário vazio.</p>"; return; }
+  el.innerHTML = state.inventory.map(slot => {
+    const item = WORLD.items.find(i => i.id === slot.id);
+    if (!item) return "";
+    const imgHtml = item.sprite
+      ? `<img class="inv-icon" src="${item.sprite}?t=${Date.now()}">`
+      : `<div class="inv-icon" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:#777;">Item</div>`;
+    return `<div class="inv-card">
+      ${imgHtml}
+      <div>
+        <div style="font-size:13px; font-weight:bold; color:#c7a97b;">${item.name} (x${slot.qty})</div>
+        <div style="font-size:11px; color:#949e96;">${item.category} • ${item.effect || item.description}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Grade do pátio
+  ctx.strokeStyle = "#2b312c";
+  for (let x = 36; x < 724; x += 38) { ctx.beginPath(); ctx.moveTo(x, 36); ctx.lineTo(x, 444); ctx.stroke(); }
+  for (let y = 36; y < 444; y += 38) { ctx.beginPath(); ctx.moveTo(36, y); ctx.lineTo(724, y); ctx.stroke(); }
+
+  // Zonas
+  for (const z of ZONES) {
+    ctx.fillStyle = z.color; ctx.fillRect(z.x, z.y, z.w, z.h);
+    ctx.strokeStyle = z.border; ctx.strokeRect(z.x, z.y, z.w, z.h);
+    ctx.fillStyle = "#b5aba0"; ctx.font = "11px sans-serif";
+    ctx.fillText(z.label, z.x + 6, z.y - 6);
+  }
+
+  // Paredes
+  ctx.fillStyle = "#161a18";
+  for (const w of WALLS) ctx.fillRect(w.x, w.y, w.w, w.h);
+
+  // NPCs (com Pixel Art real se cadastrada no Estúdio)
+  for (const npc of WORLD.npcs) {
+    const pos = getNpcPos(npc);
+    const img = npc.sprite ? spriteCache[npc.sprite] : null;
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx.drawImage(img, pos.x, pos.y, 32, 32);
+    } else {
+      ctx.fillStyle = npc.color || "#6c8a7a";
+      ctx.fillRect(pos.x, pos.y, 26, 26);
+    }
+    ctx.fillStyle = "#dce0d7"; ctx.font = "11px sans-serif";
+    ctx.fillText(npc.name, pos.x - 2, pos.y - 5);
+  }
+
+  // Jogador
+  ctx.fillStyle = "#c7a97b";
+  ctx.fillRect(state.player.x, state.player.y, state.player.size, state.player.size);
+
+  // Iluminação por horário
+  const h = state.minutes / 60;
+  if (h >= 16 && h < 19) { ctx.fillStyle = "rgba(95, 55, 20, 0.16)"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+  else if (h >= 19) { ctx.fillStyle = "rgba(8, 12, 22, 0.45)"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+
+  // Sentido (Shift)
+  if (ui.sense) {
+    const px = state.player.x + 13, py = state.player.y + 13;
+    const grad = ctx.createRadialGradient(px, py, 65, px, py, 290);
+    grad.addColorStop(0, "rgba(0,0,0,0)"); grad.addColorStop(1, "rgba(7,9,8,0.8)");
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = "rgba(199, 169, 123, 0.6)"; ctx.lineWidth = 1.5;
+    for (const npc of WORLD.npcs) {
+      const pos = getNpcPos(npc);
+      const r = 16 + Math.sin(ui.pulse) * 4;
+      ctx.beginPath(); ctx.arc(pos.x + 13, pos.y + 13, r, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+}
+
+function updateHUD() {
+  const wd = WEEKDAYS[(state.day - 1) % 7];
+  const hh = String(Math.floor(state.minutes / 60)).padStart(2, "0");
+  const mm = String(state.minutes % 60).padStart(2, "0");
+  document.getElementById("hud-date").innerText = `${SEASONS[state.seasonIdx]} — Dia ${state.day} (${wd})`;
+  document.getElementById("hud-clock").innerText = `${hh}:${mm}`;
+  document.getElementById("hud-age").innerText = `Ano ${state.year} • Idade: ${state.age}`;
+}
+
+function saveGame() {
+  localStorage.setItem("prothelos_save_v1", JSON.stringify(state));
+  document.getElementById("status-msg").innerText = "Save local atualizado!";
+}
+function loadSave() {
+  const raw = localStorage.getItem("prothelos_save_v1");
+  if (raw) state = { ...state, ...JSON.parse(raw) };
+  updateHUD();
+}
+function resetSave() { localStorage.removeItem("prothelos_save_v1"); location.reload(); }
+
+function loop(now) {
+  const dt = Math.min((now - lastTime) / 1000, 0.1);
+  lastTime = now;
+  update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+loadSave();
+loadWorldData();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
