@@ -2,83 +2,108 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Estúdio Prothelos v1.0</title>
+  <title>Estúdio Prothelos v2.0</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
-    body { background: #121514; color: #d8dcd3; padding: 20px; max-width: 1100px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #303733; padding-bottom: 14px; margin-bottom: 18px; }
-    h1 { font-size: 20px; color: #c7a97b; letter-spacing: 0.5px; }
-    .subtitle { font-size: 12px; color: #838c85; }
-    .panel { background: #1a1f1d; border: 1px solid #2e3632; padding: 16px; margin-bottom: 16px; border-radius: 4px; }
+    body { background: #111413; color: #d8dcd3; padding: 18px; max-width: 1240px; margin: 0 auto; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #2e3632; padding-bottom: 12px; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
+    }
+    h1 { font-size: 19px; color: #c7a97b; letter-spacing: 0.6px; }
+    h3 { font-size: 13px; color: #c7a97b; text-transform: uppercase; letter-spacing: 0.5px; margin: 14px 0 8px; border-bottom: 1px solid #262e2a; padding-bottom: 4px; }
+    .subtitle { font-size: 12px; color: #848f87; }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .unsaved-badge {
+      display: none; background: #5c3a16; border: 1px solid #c98636; color: #ffd9a8;
+      padding: 5px 10px; font-size: 12px; border-radius: 3px; font-weight: bold;
+    }
+    .unsaved-badge.visible { display: inline-block; }
+    #status-bar {
+      padding: 9px 14px; background: #171c1a; border-left: 3px solid #c7a97b;
+      font-size: 13px; margin-bottom: 14px; color: #cfd6cb;
+    }
+    .panel { background: #191e1c; border: 1px solid #2c3530; padding: 14px; margin-bottom: 14px; border-radius: 4px; }
     .config-grid { display: grid; grid-template-columns: 1fr 1fr 1.6fr auto; gap: 10px; align-items: end; }
-    label { display: block; font-size: 12px; color: #9ea8a0; margin-bottom: 4px; }
+    label { display: block; font-size: 11px; color: #9aa59c; margin-bottom: 4px; }
     input, select, textarea {
-      width: 100%; background: #101312; border: 1px solid #39423d; color: #e2e6dd;
-      padding: 8px; font-size: 13px; border-radius: 3px;
+      width: 100%; background: #0f1311; border: 1px solid #37403b; color: #e2e6dd;
+      padding: 7px 8px; font-size: 13px; border-radius: 3px;
     }
-    textarea { resize: vertical; min-height: 70px; }
+    input[type="checkbox"] { width: auto; accent-color: #c7a97b; }
+    textarea { resize: vertical; min-height: 62px; }
     button {
-      background: #2f3a34; color: #e2e6dd; border: 1px solid #4c5c53;
-      padding: 8px 14px; cursor: pointer; font-size: 13px; border-radius: 3px;
+      background: #28322d; color: #e2e6dd; border: 1px solid #45544c;
+      padding: 7px 12px; cursor: pointer; font-size: 12px; border-radius: 3px;
     }
-    button:hover { background: #3d4c44; }
-    button.primary { background: #6e4537; border-color: #96604d; color: #fff; }
+    button:hover { background: #36443d; }
+    button.primary { background: #6e4537; border-color: #99624e; color: #fff; }
     button.primary:hover { background: #855342; }
-    button.danger { background: #472525; border-color: #703939; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-    .tab { padding: 8px 16px; background: #1a1f1d; border: 1px solid #2e3632; cursor: pointer; font-size: 13px; }
-    .tab.active { background: #2c3530; border-color: #c7a97b; color: #c7a97b; font-weight: bold; }
-    .workspace { display: grid; grid-template-columns: 280px 1fr; gap: 16px; }
+    button.danger { background: #472424; border-color: #703838; color: #f2cccc; }
+    button.small { padding: 4px 8px; font-size: 11px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab { padding: 8px 16px; background: #191e1c; border: 1px solid #2c3530; cursor: pointer; font-size: 13px; border-radius: 3px 3px 0 0; }
+    .tab.active { background: #29322d; border-color: #c7a97b; color: #c7a97b; font-weight: bold; }
+    .workspace { display: grid; grid-template-columns: 300px 1fr; gap: 14px; align-items: start; }
+    .filter-box { background: #131715; border: 1px solid #252d29; padding: 10px; margin-bottom: 10px; border-radius: 3px; display: flex; flex-direction: column; gap: 8px; }
+    .list-scroll { max-height: 620px; overflow-y: auto; }
     .list-item {
-      padding: 10px; background: #141816; border: 1px solid #28302c; margin-bottom: 6px;
-      cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+      padding: 9px 10px; background: #131715; border: 1px solid #262e2a; margin-bottom: 6px;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 13px; border-radius: 3px;
     }
-    .list-item:hover, .list-item.selected { border-color: #c7a97b; background: #202623; }
-    .badge { font-size: 11px; padding: 2px 6px; background: #2a332e; color: #aeb8b0; border-radius: 2px; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .list-item:hover, .list-item.selected { border-color: #c7a97b; background: #212824; }
+    .badge { font-size: 10px; padding: 2px 6px; background: #29332d; color: #b5bfb7; border-radius: 2px; max-width: 125px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .art-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .art-card { background: #131715; border: 1px solid #28302c; padding: 10px; border-radius: 3px; }
     .preview-box {
-      width: 64px; height: 64px; background: #0d100f; border: 1px dashed #4a544e;
-      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      width: 56px; height: 56px; background: #0c0f0e; border: 1px dashed #45504a;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 6px;
     }
     .preview-box img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
-    #status-bar {
-      padding: 10px 14px; background: #161b19; border-left: 3px solid #c7a97b;
-      font-size: 13px; margin-bottom: 16px; color: #cfd6cb;
+    .trait-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .trait-btn {
+      background: #131715; border: 1px solid #353f3a; color: #aab5ac;
+      padding: 5px 10px; font-size: 12px; border-radius: 14px; cursor: pointer;
     }
+    .trait-btn.active { background: #4a3a26; border-color: #c7a97b; color: #f5e2c4; font-weight: bold; }
+    .behavior-box { background: #131715; border-left: 2px solid #7d9685; padding: 8px 10px; font-size: 12px; color: #b6c2b9; margin-bottom: 10px; }
+    .sub-card { background: #131715; border: 1px solid #28302c; padding: 10px; margin-bottom: 8px; border-radius: 3px; }
+    .row-inline { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+    .check-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin: 8px 0; font-size: 13px; }
+    .check-row label { display: flex; gap: 6px; align-items: center; margin: 0; color: #d4dad1; font-size: 12px; cursor: pointer; }
+    .quality-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+    .quality-table th, .quality-table td { border: 1px solid #2b332f; padding: 5px 8px; text-align: left; }
+    .quality-table th { background: #1e2522; color: #c7a97b; }
+    .actions-row { display: flex; gap: 10px; margin-top: 16px; justify-content: space-between; border-top: 1px solid #2c3530; padding-top: 12px; }
     .hidden { display: none; }
-    .actions-row { display: flex; gap: 10px; margin-top: 14px; justify-content: space-between; }
   </style>
 </head>
 <body>
 
 <header>
   <div>
-    <h1>ESTÚDIO PROTHELOS v1.0</h1>
-    <div class="subtitle">Editor de Conteúdo em Nuvem (NPCs, Itens e Pixel Art)</div>
+    <h1>ESTÚDIO PROTHELOS v2.0</h1>
+    <div class="subtitle">Editor de Conteúdo em Nuvem — NPCs, Diálogos Condicionais e Itens</div>
   </div>
-  <div>
-    <button onclick="openGame()">Abrir Jogo</button>
+  <div class="header-actions">
+    <span id="unsaved-badge" class="unsaved-badge">● Alterações não salvas</span>
+    <button onclick="toggleConfigPanel()">⚙ Conexão</button>
+    <button onclick="connectAndLoad()">↻ Recarregar da Nuvem</button>
+    <button onclick="openGame()">▶ Abrir Jogo</button>
     <button class="primary" onclick="saveAllToGitHub()">☁ Salvar Tudo no GitHub</button>
   </div>
 </header>
 
-<div id="status-bar">Configure sua conexão do GitHub abaixo e clique em "Conectar e Carregar".</div>
+<div id="status-bar">Conecte-se ao GitHub para carregar os dados de Prothelos.</div>
 
-<div class="panel">
+<div id="config-panel" class="panel">
   <div class="config-grid">
-    <div>
-      <label>Usuário do GitHub</label>
-      <input id="gh-owner" placeholder="ex: maria-silva">
-    </div>
-    <div>
-      <label>Nome do Repositório</label>
-      <input id="gh-repo" value="prothelos-rpg">
-    </div>
-    <div>
-      <label>Token de Acesso (salvo apenas neste navegador)</label>
-      <input id="gh-token" type="password" placeholder="github_pat_...">
-    </div>
+    <div><label>Usuário do GitHub</label><input id="gh-owner" placeholder="athenasthewriter"></div>
+    <div><label>Repositório</label><input id="gh-repo" value="Prothelos-RPG"></div>
+    <div><label>Token de Acesso (salvo apenas neste navegador)</label><input id="gh-token" type="password" placeholder="github_pat_..."></div>
     <button class="primary" onclick="connectAndLoad()">Conectar e Carregar</button>
   </div>
 </div>
@@ -88,159 +113,276 @@
   <div class="tab" id="tab-itens" onclick="switchTab('itens')">Itens e Equipamentos</div>
 </div>
 
-<!-- ABA NPCS -->
+<!-- ==================== ABA NPCS ==================== -->
 <div id="view-npcs" class="workspace">
   <div class="panel">
-    <button class="primary" style="width:100%; margin-bottom:12px;" onclick="newNpc()">+ Novo NPC</button>
-    <div id="npc-list"></div>
-  </div>
-  <div class="panel">
-    <div class="form-grid">
-      <div><label>ID Fixo (sem espaços, ex: npc_tessa)</label><input id="npc-id"></div>
-      <div><label>Nome Visível</label><input id="npc-name"></div>
+    <button class="primary" style="width:100%; margin-bottom:10px;" onclick="newNpc()">+ Novo NPC</button>
+    <div class="filter-box">
+      <div><label>Filtrar por Filiação</label><select id="f-npc-aff" onchange="renderNpcList()"></select></div>
+      <div><label>Filtrar por Papel</label><select id="f-npc-role" onchange="renderNpcList()"></select></div>
+      <div><label>Filtrar por Região</label><select id="f-npc-region" onchange="renderNpcList()"></select></div>
     </div>
-    <div class="form-grid">
+    <div id="npc-list" class="list-scroll"></div>
+  </div>
+
+  <div class="panel" id="npc-editor">
+    <h3 style="margin-top:0;">1. Identidade e Vínculo</h3>
+    <div class="grid-3">
+      <div><label>ID Fixo (sem espaços)</label><input id="npc-id"></div>
+      <div><label>Nome Visível</label><input id="npc-name"></div>
+      <div><label>Região Atual</label><select id="npc-region"></select></div>
+    </div>
+    <div class="grid-3">
+      <div><label>Filiação</label><select id="npc-aff"></select></div>
+      <div><label>Papel / Cargo (ex: Colega, Instrutor)</label><input id="npc-role"></div>
       <div>
-        <label>Guilda / Filiação</label>
-        <select id="npc-guild">
-          <option value="Academia">Academia (Aprendiz)</option>
-          <option value="Rubrum">Guilda Rubrum (Combate)</option>
-          <option value="Cyaneus">Guilda Cyaneus (Defesa)</option>
-          <option value="Viridis">Guilda Viridis (Biologia)</option>
-          <option value="Aurantius">Guilda Aurantius (Forja)</option>
-          <option value="Brunneus">Guilda Brunneus (Engenharia)</option>
-          <option value="Flavum">Guilda Flavum (Logística)</option>
-          <option value="Purpura">Guilda Purpura (Sentido)</option>
-          <option value="Substrato">Substrato / Civil</option>
+        <label>Tipo no Gameplay</label>
+        <select id="npc-kind">
+          <option value="Colega">Colega (Social / Eventos)</option>
+          <option value="Companheiro">Companheiro (Pode entrar no Esquadrão)</option>
+          <option value="Autoridade">Autoridade / Instrutor / Mentor</option>
+          <option value="Comerciante">Comerciante / Serviço</option>
         </select>
       </div>
-      <div><label>Papel / Cargo (ex: Colega 1º Ciclo, Instrutor)</label><input id="npc-role"></div>
     </div>
 
-    <div class="form-grid" style="align-items:center;">
-      <div>
-        <label>Pixel Art do Personagem (.png)</label>
-        <input type="file" id="npc-sprite-file" accept="image/png,image/webp,image/gif" onchange="handleImageUpload(event, 'npc')">
-        <div class="subtitle" id="npc-sprite-name" style="margin-top:4px;">Nenhuma imagem selecionada</div>
+    <div class="check-row">
+      <label><input type="checkbox" id="npc-romance"> Permite Namoro (15 ❤) e União (20 ❤)</label>
+      <label><input type="checkbox" id="npc-family"> Vínculo Familiar (até 15 ❤)</label>
+      <label>Cor provisória: <input type="color" id="npc-color" value="#6c8a7a" style="width:36px; height:24px; padding:1px;"></label>
+    </div>
+
+    <h3>2. Personalidade (Comportamento In-Game — escolha até 3)</h3>
+    <div class="trait-grid" id="npc-traits"></div>
+    <div class="behavior-box" id="npc-behavior-preview">Selecione traços acima para ver como este NPC se comportará no jogo.</div>
+
+    <h3>3. Artes (Pixel Art .png)</h3>
+    <div class="art-row">
+      <div class="art-card">
+        <label>Retrato (Diálogo)</label>
+        <div class="preview-box" id="prev-npc-portrait"><span class="subtitle">—</span></div>
+        <input type="file" accept="image/png,image/webp" onchange="uploadAsset(event, 'npc', 'portrait')">
+        <div class="subtitle" id="lbl-npc-portrait" style="margin-top:4px;">Sem arquivo</div>
       </div>
-      <div style="display:flex; gap:12px; align-items:center;">
-        <div class="preview-box" id="npc-preview"><span class="subtitle">Arte</span></div>
-        <div style="flex:1;">
-          <label>Cor provisória (se não houver arte)</label>
-          <input type="color" id="npc-color" value="#6c8a7a" style="height:36px; padding:2px;">
-        </div>
+      <div class="art-card">
+        <label>Sprite Parado (Mapa)</label>
+        <div class="preview-box" id="prev-npc-sprite"><span class="subtitle">—</span></div>
+        <input type="file" accept="image/png,image/webp" onchange="uploadAsset(event, 'npc', 'sprite')">
+        <div class="subtitle" id="lbl-npc-sprite" style="margin-top:4px;">Sem arquivo</div>
+      </div>
+      <div class="art-card">
+        <label>Spritesheet Movimento</label>
+        <div class="preview-box" id="prev-npc-move"><span class="subtitle">—</span></div>
+        <input type="file" accept="image/png,image/webp" onchange="uploadAsset(event, 'npc', 'moveSprite')">
+        <div class="subtitle" id="lbl-npc-move" style="margin-top:4px;">Sem arquivo</div>
       </div>
     </div>
 
-    <label style="margin-top:8px;">Posição no Pátio por Turno (X: 60–640 | Y: 60–400)</label>
-    <div class="form-grid-3">
-      <div><label>Manhã (X, Y)</label><input id="npc-pos-manha" placeholder="220, 180"></div>
-      <div><label>Tarde (X, Y)</label><input id="npc-pos-tarde" placeholder="400, 220"></div>
-      <div><label>Noite (X, Y)</label><input id="npc-pos-noite" placeholder="140, 320"></div>
-    </div>
+    <h3>4. Rotina por Horários</h3>
+    <div id="npc-schedule-list"></div>
+    <button class="small" onclick="addScheduleRow()">+ Adicionar Horário</button>
 
-    <div style="margin-bottom:12px;">
-      <label>Diálogos (escreva uma fala por linha)</label>
-      <textarea id="npc-dialogues" placeholder="Fala 1...&#10;Fala 2..."></textarea>
-    </div>
+    <h3>5. Diálogos por Condição e Prioridade</h3>
+    <div class="subtitle" style="margin-bottom:8px;">O jogo sempre escolhe o bloco de maior prioridade cujas condições forem verdadeiras no momento.</div>
+    <div id="npc-dialogue-list"></div>
+    <button class="small" onclick="addDialogueBlock()">+ Adicionar Bloco de Diálogo</button>
 
     <div class="actions-row">
-      <button class="danger" onclick="deleteNpc()">Excluir NPC</button>
-      <button class="primary" onclick="applyNpcForm()">Confirmar Edição na Lista</button>
+      <div style="display:flex; gap:8px;">
+        <button class="danger" onclick="deleteNpc()">Excluir NPC</button>
+        <button onclick="duplicateNpc()">Duplicar NPC</button>
+      </div>
+      <button class="primary" onclick="applyNpcForm()">✔ Aplicar Alterações na Ficha</button>
     </div>
   </div>
 </div>
 
-<!-- ABA ITENS -->
+<!-- ==================== ABA ITENS ==================== -->
 <div id="view-itens" class="workspace hidden">
   <div class="panel">
-    <button class="primary" style="width:100%; margin-bottom:12px;" onclick="newItem()">+ Novo Item</button>
-    <div id="item-list"></div>
+    <button class="primary" style="width:100%; margin-bottom:10px;" onclick="newItem()">+ Novo Item</button>
+    <div class="filter-box">
+      <div><label>Filtrar por Categoria</label><select id="f-item-cat" onchange="renderItemList()"></select></div>
+    </div>
+    <div id="item-list" class="list-scroll"></div>
   </div>
-  <div class="panel">
-    <div class="form-grid">
+
+  <div class="panel" id="item-editor">
+    <h3 style="margin-top:0;">1. Dados Básicos</h3>
+    <div class="grid-3">
       <div><label>ID Fixo (ex: item_lamina_treino)</label><input id="item-id"></div>
       <div><label>Nome do Item</label><input id="item-name"></div>
+      <div><label>Categoria</label><select id="item-cat"></select></div>
     </div>
-    <div class="form-grid-3">
+
+    <div class="grid-4">
+      <div><label>Preço Base (Moedas)</label><input id="item-price" type="number" value="10" oninput="renderQualityPreview()"></div>
+      <div><label>Durabilidade Base (0 = infinito)</label><input id="item-durability" type="number" value="0" oninput="renderQualityPreview()"></div>
       <div>
-        <label>Categoria</label>
-        <select id="item-cat">
-          <option value="Arma">Arma</option>
-          <option value="Consumível">Consumível</option>
-          <option value="Material">Material</option>
-          <option value="Ferramenta">Ferramenta</option>
-          <option value="Peixe/Coleta">Peixe / Coleta</option>
+        <label>Efeito Principal</label>
+        <select id="item-effect-type">
+          <option value="Nenhum">Nenhum / Material</option>
+          <option value="Energia">Recupera Energia</option>
+          <option value="Sentido">Alivia Sobrecarga do Sentido</option>
+          <option value="Vida">Recupera Vida / Medicina</option>
+          <option value="Combate">Dano / Equipamento de Combate</option>
+          <option value="Forja">Material de Forja (Aurantius)</option>
+          <option value="Alquimia">Ingrediente Alquímico (Viridis)</option>
+          <option value="Construção">Material de Construção (Sede)</option>
+          <option value="Ferramenta">Ferramenta de Trabalho/Pesca</option>
         </select>
       </div>
-      <div><label>Valor (Moedas)</label><input id="item-price" type="number" value="10"></div>
-      <div><label>Efeito / Nota Técnica</label><input id="item-effect" placeholder="ex: +5 Energia"></div>
+      <div><label>Valor do Efeito (ex: +20)</label><input id="item-effect-val" placeholder="ex: +15"></div>
     </div>
 
-    <div class="form-grid" style="align-items:center;">
-      <div>
-        <label>Ícone em Pixel Art (.png)</label>
-        <input type="file" id="item-sprite-file" accept="image/png,image/webp,image/gif" onchange="handleImageUpload(event, 'item')">
-        <div class="subtitle" id="item-sprite-name" style="margin-top:4px;">Nenhum ícone selecionado</div>
-      </div>
-      <div class="preview-box" id="item-preview"><span class="subtitle">Ícone</span></div>
+    <div class="check-row">
+      <label><input type="checkbox" id="item-giftable"> Pode ser dado como Presente</label>
+      <label><input type="checkbox" id="item-has-quality" onchange="toggleQualitySection()"> Possui Sistema de Qualidade (Skill → Preço/Durabilidade)</label>
+      <label><input type="checkbox" id="item-craftable" onchange="toggleCraftSection()"> Item Fabricável (Receita + Minigame)</label>
     </div>
 
-    <div style="margin-bottom:12px;">
+    <div id="gift-prefs-box" class="grid-2">
+      <div><label>NPCs que Amam este presente (IDs separados por vírgula)</label><input id="item-gift-love" placeholder="ex: npc_tessa, npc_varen"></div>
+      <div><label>NPCs que Odeiam este presente</label><input id="item-gift-hate" placeholder="ex: npc_fulano"></div>
+    </div>
+
+    <div style="margin-bottom:10px;">
       <label>Descrição</label>
       <textarea id="item-desc"></textarea>
     </div>
 
+    <h3>2. Artes (Ícone e Movimento)</h3>
+    <div class="grid-2">
+      <div class="art-card">
+        <label>Ícone / Sprite Estático (.png)</label>
+        <div class="preview-box" id="prev-item-sprite"><span class="subtitle">—</span></div>
+        <input type="file" accept="image/png,image/webp" onchange="uploadAsset(event, 'item', 'sprite')">
+        <div class="subtitle" id="lbl-item-sprite" style="margin-top:4px;">Sem arquivo</div>
+      </div>
+      <div class="art-card">
+        <label>Spritesheet de Movimento / Uso (opcional .png)</label>
+        <div class="preview-box" id="prev-item-move"><span class="subtitle">—</span></div>
+        <input type="file" accept="image/png,image/webp" onchange="uploadAsset(event, 'item', 'moveSprite')">
+        <div class="subtitle" id="lbl-item-move" style="margin-top:4px;">Sem arquivo</div>
+      </div>
+    </div>
+
+    <div id="quality-section" class="hidden">
+      <h3>3. Escala de Qualidade (Impacto em Preço e Durabilidade)</h3>
+      <div class="subtitle">A skill do jogador e o desempenho no minigame determinam a qualidade ao fabricar.</div>
+      <table class="quality-table" id="quality-preview"></table>
+    </div>
+
+    <div id="craft-section" class="hidden">
+      <h3>4. Condições de Fabricação</h3>
+      <div class="grid-4">
+        <div>
+          <label>Skill Associada</label>
+          <select id="craft-skill">
+            <option value="oficio">Ofício e Rastreamento (Aurantius)</option>
+            <option value="biologia">Sobrevivência e Biologia (Viridis)</option>
+            <option value="engenharia">Engenharia (Brunneus)</option>
+            <option value="combate">Combate (Rubrum)</option>
+            <option value="tatica">Tática e Defesa (Cyaneus)</option>
+            <option value="logistica">Logística e Navegação (Flavum)</option>
+            <option value="sentido">Sentido e Diplomacia (Purpura)</option>
+          </select>
+        </div>
+        <div><label>Nível Mínimo da Skill (1–10)</label><input id="craft-lvl" type="number" min="1" max="10" value="1"></div>
+        <div>
+          <label>Minigame Associado</label>
+          <select id="craft-minigame">
+            <option value="forja">Forja e Reparo (Aurantius)</option>
+            <option value="alquimia">Alquimia / Coleta (Viridis)</option>
+            <option value="engenharia">Montagem / Leitura Estrutural (Brunneus)</option>
+            <option value="nenhum">Nenhum (Fabricação direta)</option>
+          </select>
+        </div>
+        <div><label>Desempenho Mínimo (%)</label><input id="craft-min-score" type="number" min="0" max="100" value="60"></div>
+      </div>
+      <label>Receita (Ingredientes necessários)</label>
+      <div id="craft-recipe-list"></div>
+      <button class="small" onclick="addRecipeRow()">+ Adicionar Ingrediente</button>
+    </div>
+
     <div class="actions-row">
       <button class="danger" onclick="deleteItem()">Excluir Item</button>
-      <button class="primary" onclick="applyItemForm()">Confirmar Edição na Lista</button>
+      <button class="primary" onclick="applyItemForm()">✔ Aplicar Alterações no Item</button>
     </div>
   </div>
 </div>
 
 <script>
-// Dados padrão caso o repositório ainda esteja vazio
-const DEFAULT_NPCS = [
-  {
-    id: "npc_tessa", name: "Tessa", guild: "Academia", role: "Colega — 1º Ciclo",
-    color: "#6c8a7a", sprite: "",
-    routine: { manha: [220, 180], tarde: [320, 260], noite: [140, 200] },
-    dialogues: [
-      "O ar está carregado hoje. O pessoal da Flavum avisou que o Vento Leste pode virar antes do fim da semana.",
-      "Na aula de amanhã da Viridis vamos praticar coleta e pesca. Dizem que rende bem quando a gente for para a Sede."
-    ]
-  },
-  {
-    id: "npc_varen", name: "Instrutor Varen", guild: "Rubrum", role: "Instrutor de Combate",
-    color: "#8c4a3e", sprite: "",
-    routine: { manha: [520, 150], tarde: [480, 260], noite: [580, 120] },
-    dialogues: [
-      "O Sentido não é mágica, aprendiz. A dois metros de distância, ele lê a intenção muscular — o resto é disciplina.",
-      "Quando estiver pronto para a prática, use o Círculo de Treino."
-    ]
-  }
+// ==================== LISTAS CANÔNICAS (ORDEM ALFABÉTICA) ====================
+const AFFILIATIONS = [
+  "Academia (Administração)",
+  "Academia (Aprendiz)",
+  "Academia (Instrutor sem Guilda)",
+  "Agência",
+  "Anciãos / Aposentados",
+  "Arconte",
+  "Conselho",
+  "Elite (Faixa Preta)",
+  "Guarda do Trono",
+  "Guilda Aurantius",
+  "Guilda Brunneus",
+  "Guilda Cyaneus",
+  "Guilda Flavum",
+  "Guilda Purpura",
+  "Guilda Rubrum",
+  "Guilda Viridis",
+  "Órfãos (Faixa Preta)",
+  "Substrato / Civil"
+].sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+const REGIONS = ["Leste", "Norte", "Oeste", "Sede", "Sul"].sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+const ITEM_CATEGORIES = [
+  "Alimento", "Arma", "Armadura / Roupa", "Consumível",
+  "Ferramenta", "Material", "Medicina / Alquimia", "Peixe / Coleta", "Relíquia / Especial"
+].sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+const PERSONALITY_TRAITS = [
+  { id: "analitico", label: "Analítico", effect: "Prioriza observar fraquezas antes de atacar; bônus em Caixa-Preta." },
+  { id: "cauteloso", label: "Cauteloso", effect: "Mantém distância segura e recua se a vida baixar; reduz risco de ferimento." },
+  { id: "competitivo", label: "Competitivo", effect: "Sobe afinidade com vitórias e treinos; pode gerar atrito com outros Competitivos." },
+  { id: "disciplinado", label: "Disciplinado", effect: "Segue ordens da Doutrina à risca; reduz penalidade em esquadrões grandes." },
+  { id: "empatico", label: "Empático", effect: "Prioriza proteger aliados feridos; facilita harmonia no esquadrão." },
+  { id: "impulsivo", label: "Impulsivo", effect: "Avança rápido na vanguarda com mais dano, mas pode ignorar formação." },
+  { id: "leal", label: "Leal", effect: "Ganha bônus forte em corações altos e recusa abandonar aliados." },
+  { id: "pragmatico", label: "Pragmático", effect: "Valoriza eficiência e resultados; prefere presentes úteis a sentimentais." },
+  { id: "rebelde", label: "Rebelde", effect: "Questiona autoridades; pode gerar atrito com Disciplinados, mas brilha em improviso." },
+  { id: "reservado", label: "Reservado", effect: "Demora mais para subir corações iniciais, mas libera diálogos profundos após 6 ❤." }
 ];
 
-const DEFAULT_ITEMS = [
-  {
-    id: "item_lamina_treino", name: "Lâmina de Treino (Cega)", category: "Arma",
-    price: 25, effect: "Usada nas aulas da Rubrum", sprite: "",
-    description: "Espada curta de aço comum forjada na Academia para duelos sem risco fatal."
-  },
-  {
-    id: "item_raiz_nerval", name: "Chá de Raiz-Nerval", category: "Consumível",
-    price: 15, effect: "Alivia sobrecarga do Sentido", sprite: "",
-    description: "Preparo básico da Guilda Viridis para acalmar dores de cabeça após treino intenso."
-  }
+const HEART_MILESTONES = [
+  { val: 0, label: "0+ ❤ (Inicial)" },
+  { val: 2, label: "2+ ❤ (Conhecido)" },
+  { val: 4, label: "4+ ❤ (Próximo)" },
+  { val: 6, label: "6+ ❤ (Confiança)" },
+  { val: 8, label: "8+ ❤ (Íntimo)" },
+  { val: 10, label: "10+ ❤ (Vínculo Pleno)" },
+  { val: 15, label: "15+ ❤ (Namoro / Família)" },
+  { val: 20, label: "20 ❤ (União)" }
+];
+
+const DIALOGUE_CONTEXTS = [
+  "Qualquer", "Manhã", "Tarde", "Noite", "Vento Leste",
+  "Chuva", "Pós-Prova", "Em Missão", "Namoro", "União"
 ];
 
 let npcs = [];
 let items = [];
 let selectedNpcIdx = -1;
 let selectedItemIdx = -1;
-let pendingImages = {}; // { "imagens/npc_tessa.png": "base64..." }
+let pendingImages = {};
+let isDirty = false;
+let currentTraits = [];
+let currentSchedule = [];
+let currentDialogues = [];
+let currentRecipe = [];
 
-// Utilitários UTF-8 para Base64 (preserva acentos do português)
+// ==================== UTILITÁRIOS ====================
 function utf8ToBase64(str) {
   const bytes = new TextEncoder().encode(str);
   let bin = "";
@@ -249,12 +391,101 @@ function utf8ToBase64(str) {
 }
 function base64ToUtf8(b64) {
   const bin = atob(b64.replace(/\n/g, ""));
-  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
+  return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+}
+function setStatus(msg) { document.getElementById("status-bar").innerText = msg; }
+function markDirty(val = true) {
+  isDirty = val;
+  document.getElementById("unsaved-badge").classList.toggle("visible", isDirty);
+}
+window.addEventListener("beforeunload", (e) => {
+  if (isDirty) { e.preventDefault(); e.returnValue = ""; }
+});
+function toggleConfigPanel() { document.getElementById("config-panel").classList.toggle("hidden"); }
+
+function populateSelect(elId, list, includeAll = false) {
+  const el = document.getElementById(elId);
+  const prev = el.value;
+  el.innerHTML = (includeAll ? `<option value="">Todos</option>` : "") +
+    list.map(v => `<option value="${v}">${v}</option>`).join("");
+  if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
 }
 
-function setStatus(msg) { document.getElementById("status-bar").innerText = msg; }
+function initStaticUI() {
+  populateSelect("npc-aff", AFFILIATIONS);
+  populateSelect("f-npc-aff", AFFILIATIONS, true);
+  populateSelect("npc-region", REGIONS);
+  populateSelect("f-npc-region", REGIONS, true);
+  populateSelect("item-cat", ITEM_CATEGORIES);
+  populateSelect("f-item-cat", ITEM_CATEGORIES, true);
 
+  document.getElementById("npc-traits").innerHTML = PERSONALITY_TRAITS.map(t =>
+    `<button type="button" class="trait-btn" id="tr-${t.id}" onclick="toggleTrait('${t.id}')">${t.label}</button>`
+  ).join("");
+}
+
+// ==================== MIGRAÇÃO SUAVE (v1 -> v2) ====================
+function normalizeNpc(n) {
+  const schedule = Array.isArray(n.schedule) ? n.schedule : [
+    { time: "07:00", location: "Pátio", x: n.routine?.manha?.[0] ?? 220, y: n.routine?.manha?.[1] ?? 180, pace: "Parado" },
+    { time: "13:00", location: "Pátio", x: n.routine?.tarde?.[0] ?? 320, y: n.routine?.tarde?.[1] ?? 220, pace: "Caminhando" },
+    { time: "19:00", location: "Alojamento", x: n.routine?.noite?.[0] ?? 150, y: n.routine?.noite?.[1] ?? 260, pace: "Parado" }
+  ];
+  const dialogueBlocks = Array.isArray(n.dialogueBlocks) ? n.dialogueBlocks : [
+    { priority: "Base", minHearts: 0, context: "Qualquer", lines: Array.isArray(n.dialogues) ? n.dialogues : ["Olá."] }
+  ];
+  const affMap = { "Academia": "Academia (Aprendiz)", "Rubrum": "Guilda Rubrum", "Cyaneus": "Guilda Cyaneus", "Viridis": "Guilda Viridis", "Aurantius": "Guilda Aurantius", "Brunneus": "Guilda Brunneus", "Flavum": "Guilda Flavum", "Purpura": "Guilda Purpura", "Substrato": "Substrato / Civil" };
+  const affiliation = n.affiliation || affMap[n.guild] || "Academia (Aprendiz)";
+  return {
+    id: n.id || "npc_sem_id",
+    name: n.name || "Sem Nome",
+    affiliation,
+    guild: affiliation,
+    role: n.role || "Aprendiz",
+    region: n.region || "Sede",
+    kind: n.kind || "Colega",
+    canRomance: !!n.canRomance,
+    isFamily: !!n.isFamily,
+    color: n.color || "#6c8a7a",
+    traits: Array.isArray(n.traits) ? n.traits : [],
+    portrait: n.portrait || "",
+    sprite: n.sprite || "",
+    moveSprite: n.moveSprite || "",
+    schedule,
+    dialogueBlocks,
+    // Mantém compatibilidade com o motor atual
+    routine: {
+      manha: [schedule[0]?.x ?? 220, schedule[0]?.y ?? 180],
+      tarde: [schedule[1]?.x ?? 320, schedule[1]?.y ?? 220],
+      noite: [schedule[2]?.x ?? 150, schedule[2]?.y ?? 260]
+    },
+    dialogues: dialogueBlocks[0]?.lines || ["Olá."]
+  };
+}
+
+function normalizeItem(it) {
+  return {
+    id: it.id || "item_sem_id",
+    name: it.name || "Novo Item",
+    category: ITEM_CATEGORIES.includes(it.category) ? it.category : "Material",
+    price: Number(it.price) || 0,
+    durability: Number(it.durability) || 0,
+    effectType: it.effectType || "Nenhum",
+    effectVal: it.effectVal || it.effect || "",
+    effect: it.effect || "",
+    giftable: it.giftable ?? true,
+    giftLove: it.giftLove || "",
+    giftHate: it.giftHate || "",
+    hasQuality: !!it.hasQuality,
+    craftable: !!it.craftable,
+    craft: it.craft || { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 60, recipe: [] },
+    sprite: it.sprite || "",
+    moveSprite: it.moveSprite || "",
+    description: it.description || ""
+  };
+}
+
+// ==================== GITHUB API ====================
 function getConfig() {
   return {
     owner: document.getElementById("gh-owner").value.trim(),
@@ -262,17 +493,15 @@ function getConfig() {
     token: document.getElementById("gh-token").value.trim()
   };
 }
-
 function loadSavedConfig() {
   const saved = localStorage.getItem("prothelos_gh_config");
   if (saved) {
     const c = JSON.parse(saved);
     document.getElementById("gh-owner").value = c.owner || "";
-    document.getElementById("gh-repo").value = c.repo || "prothelos-rpg";
+    document.getElementById("gh-repo").value = c.repo || "Prothelos-RPG";
     document.getElementById("gh-token").value = c.token || "";
   }
 }
-
 async function ghGetFile(path) {
   const { owner, repo, token } = getConfig();
   const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?t=${Date.now()}`, {
@@ -282,102 +511,100 @@ async function ghGetFile(path) {
   if (!res.ok) throw new Error(`Erro ao ler ${path} (${res.status})`);
   return await res.json();
 }
-
-async function ghPutFile(path, base64Content, message) {
+async function ghPutFile(path, b64, message) {
   const { owner, repo, token } = getConfig();
   const existing = await ghGetFile(path);
-  const body = { message, content: base64Content };
-  if (existing && existing.sha) body.sha = existing.sha;
-
+  const body = { message, content: b64 };
+  if (existing?.sha) body.sha = existing.sha;
   const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
     method: "PUT",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/vnd.github+json",
-      "Content-Type": "application/json"
-    },
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
     body: JSON.stringify(body)
   });
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(`Erro ao salvar ${path}: ${err.message}`);
-  }
+  if (!res.ok) { const e = await res.json(); throw new Error(`${path}: ${e.message}`); }
 }
 
 async function connectAndLoad() {
   const c = getConfig();
-  if (!c.owner || !c.repo || !c.token) {
-    setStatus("Preencha Usuário, Repositório e Token antes de conectar.");
-    return;
-  }
+  if (!c.owner || !c.repo || !c.token) { setStatus("Preencha Usuário, Repositório e Token."); return; }
   localStorage.setItem("prothelos_gh_config", JSON.stringify(c));
-  setStatus("Conectando ao GitHub...");
-
+  setStatus("Carregando dados da nuvem...");
   try {
     const npcFile = await ghGetFile("dados/npcs.json");
-    npcs = npcFile ? JSON.parse(base64ToUtf8(npcFile.content)) : structuredClone(DEFAULT_NPCS);
+    const rawNpcs = npcFile ? JSON.parse(base64ToUtf8(npcFile.content)) : [];
+    npcs = rawNpcs.map(normalizeNpc);
 
     const itemFile = await ghGetFile("dados/itens.json");
-    items = itemFile ? JSON.parse(base64ToUtf8(itemFile.content)) : structuredClone(DEFAULT_ITEMS);
+    const rawItems = itemFile ? JSON.parse(base64ToUtf8(itemFile.content)) : [];
+    items = rawItems.map(normalizeItem);
 
-    renderLists();
+    pendingImages = {};
+    markDirty(false);
+    document.getElementById("config-panel").classList.add("hidden");
+    refreshRoleFilter();
+    renderNpcList();
+    renderItemList();
     if (npcs.length) selectNpc(0);
     if (items.length) selectItem(0);
-
-    setStatus(npcFile
-      ? `Conectado! Carregados ${npcs.length} NPCs e ${items.length} itens do seu GitHub.`
-      : `Conectado! Como o repositório ainda está vazio, carreguei exemplos iniciais. Clique em "Salvar Tudo no GitHub" para gravá-los.`
-    );
+    setStatus(`✔ Conectado! Carregados ${npcs.length} NPCs e ${items.length} itens do GitHub.`);
   } catch (e) {
-    setStatus("Falha na conexão: " + e.message + " (verifique o Usuário, Repositório e Token).");
+    setStatus("Erro ao conectar: " + e.message);
   }
 }
 
 async function saveAllToGitHub() {
   const c = getConfig();
   if (!c.owner || !c.token) { setStatus("Conecte-se ao GitHub primeiro."); return; }
-  setStatus("Salvando arquivos na nuvem...");
-
+  setStatus("Salvando na nuvem...");
   try {
-    // 1. Envia imagens pendentes
     for (const [path, b64] of Object.entries(pendingImages)) {
       setStatus(`Enviando imagem: ${path}...`);
-      await ghPutFile(path, b64, `Estúdio: upload ${path}`);
+      await ghPutFile(path, b64, `Estúdio v2: upload ${path}`);
     }
     pendingImages = {};
-
-    // 2. Envia JSONs
     setStatus("Salvando dados/npcs.json...");
-    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio: atualizar NPCs");
-
+    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v2: atualizar NPCs");
     setStatus("Salvando dados/itens.json...");
-    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio: atualizar Itens");
-
-    setStatus("✔ Tudo salvo no GitHub com sucesso! (O link do jogo atualiza em cerca de 1 minuto.)");
+    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v2: atualizar Itens");
+    markDirty(false);
+    setStatus("✔ Tudo salvo no GitHub com sucesso!");
   } catch (e) {
     setStatus("Erro ao salvar: " + e.message);
   }
 }
 
+// ==================== NAVEGAÇÃO ====================
 function switchTab(tab) {
   document.getElementById("tab-npcs").classList.toggle("active", tab === "npcs");
   document.getElementById("tab-itens").classList.toggle("active", tab === "itens");
   document.getElementById("view-npcs").classList.toggle("hidden", tab !== "npcs");
   document.getElementById("view-itens").classList.toggle("hidden", tab !== "itens");
 }
+function openGame() {
+  const { owner, repo } = getConfig();
+  window.open(owner && repo ? `https://${owner}.github.io/${repo}/` : "index.html", "_blank");
+}
 
-function renderLists() {
-  const npcList = document.getElementById("npc-list");
-  npcList.innerHTML = npcs.map((n, i) => `
+// ==================== NPCS ====================
+function refreshRoleFilter() {
+  const roles = [...new Set(npcs.map(n => n.role).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  populateSelect("f-npc-role", roles, true);
+}
+
+function renderNpcList() {
+  const fAff = document.getElementById("f-npc-aff").value;
+  const fRole = document.getElementById("f-npc-role").value;
+  const fReg = document.getElementById("f-npc-region").value;
+
+  const list = npcs.map((n, i) => ({ n, i })).filter(({ n }) =>
+    (!fAff || n.affiliation === fAff) &&
+    (!fRole || n.role === fRole) &&
+    (!fReg || n.region === fReg)
+  );
+  document.getElementById("npc-list").innerHTML = list.map(({ n, i }) => `
     <div class="list-item ${i === selectedNpcIdx ? 'selected' : ''}" onclick="selectNpc(${i})">
-      <span>${n.name || n.id}</span><span class="badge">${n.guild}</span>
-    </div>`).join("");
-
-  const itemList = document.getElementById("item-list");
-  itemList.innerHTML = items.map((it, i) => `
-    <div class="list-item ${i === selectedItemIdx ? 'selected' : ''}" onclick="selectItem(${i})">
-      <span>${it.name || it.id}</span><span class="badge">${it.category}</span>
-    </div>`).join("");
+      <span>${n.name}</span><span class="badge">${n.affiliation}</span>
+    </div>`).join("") || `<div class="subtitle" style="padding:8px;">Nenhum NPC encontrado.</div>`;
 }
 
 function selectNpc(i) {
@@ -385,31 +612,136 @@ function selectNpc(i) {
   const n = npcs[i];
   document.getElementById("npc-id").value = n.id;
   document.getElementById("npc-name").value = n.name;
-  document.getElementById("npc-guild").value = n.guild || "Academia";
+  document.getElementById("npc-region").value = n.region || "Sede";
+  document.getElementById("npc-aff").value = AFFILIATIONS.includes(n.affiliation) ? n.affiliation : "Academia (Aprendiz)";
   document.getElementById("npc-role").value = n.role || "";
+  document.getElementById("npc-kind").value = n.kind || "Colega";
+  document.getElementById("npc-romance").checked = !!n.canRomance;
+  document.getElementById("npc-family").checked = !!n.isFamily;
   document.getElementById("npc-color").value = n.color || "#6c8a7a";
-  document.getElementById("npc-pos-manha").value = (n.routine?.manha || [200, 200]).join(", ");
-  document.getElementById("npc-pos-tarde").value = (n.routine?.tarde || [300, 200]).join(", ");
-  document.getElementById("npc-pos-noite").value = (n.routine?.noite || [150, 250]).join(", ");
-  document.getElementById("npc-dialogues").value = (n.dialogues || []).join("\n");
-  document.getElementById("npc-sprite-name").innerText = n.sprite || "Nenhuma imagem selecionada";
-  showPreview("npc-preview", n.sprite);
-  renderLists();
+
+  currentTraits = [...(n.traits || [])];
+  renderTraits();
+
+  showPreview("prev-npc-portrait", "lbl-npc-portrait", n.portrait);
+  showPreview("prev-npc-sprite", "lbl-npc-sprite", n.sprite);
+  showPreview("prev-npc-move", "lbl-npc-move", n.moveSprite);
+
+  currentSchedule = structuredClone(n.schedule || []);
+  renderSchedule();
+
+  currentDialogues = structuredClone(n.dialogueBlocks || []);
+  renderDialogues();
+  renderNpcList();
 }
 
 function newNpc() {
-  npcs.push({
-    id: "npc_novo_" + (npcs.length + 1), name: "Novo Personagem", guild: "Academia",
-    role: "Aprendiz", color: "#7a8c7a", sprite: "",
-    routine: { manha: [240, 200], tarde: [340, 220], noite: [160, 260] },
-    dialogues: ["Olá, aprendiz."]
-  });
+  npcs.push(normalizeNpc({ id: "npc_novo_" + (npcs.length + 1), name: "Novo Personagem", region: "Sede" }));
+  markDirty();
+  refreshRoleFilter();
   selectNpc(npcs.length - 1);
 }
 
-function parsePos(str, fallback) {
-  const parts = str.split(",").map(v => parseInt(v.trim(), 10));
-  return (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) ? parts : fallback;
+function duplicateNpc() {
+  if (selectedNpcIdx < 0) return;
+  const copy = structuredClone(npcs[selectedNpcIdx]);
+  copy.id = copy.id + "_copia";
+  copy.name = copy.name + " (Cópia)";
+  npcs.push(copy);
+  markDirty();
+  selectNpc(npcs.length - 1);
+}
+
+function deleteNpc() {
+  if (selectedNpcIdx < 0) return;
+  npcs.splice(selectedNpcIdx, 1);
+  markDirty();
+  selectedNpcIdx = npcs.length ? 0 : -1;
+  refreshRoleFilter();
+  renderNpcList();
+  if (selectedNpcIdx >= 0) selectNpc(0);
+}
+
+function toggleTrait(id) {
+  if (currentTraits.includes(id)) currentTraits = currentTraits.filter(t => t !== id);
+  else if (currentTraits.length < 3) currentTraits.push(id);
+  renderTraits();
+}
+
+function renderTraits() {
+  PERSONALITY_TRAITS.forEach(t => {
+    document.getElementById(`tr-${t.id}`).classList.toggle("active", currentTraits.includes(t.id));
+  });
+  const box = document.getElementById("npc-behavior-preview");
+  if (!currentTraits.length) { box.innerText = "Selecione até 3 traços para definir como o NPC age no jogo."; return; }
+  box.innerHTML = currentTraits.map(id => {
+    const t = PERSONALITY_TRAITS.find(x => x.id === id);
+    return `<div><strong>${t.label}:</strong> ${t.effect}</div>`;
+  }).join("");
+}
+
+function renderSchedule() {
+  document.getElementById("npc-schedule-list").innerHTML = currentSchedule.map((row, idx) => `
+    <div class="sub-card">
+      <div class="grid-4" style="margin-bottom:0;">
+        <div><label>Horário</label><input type="time" value="${row.time || '07:00'}" onchange="currentSchedule[${idx}].time=this.value"></div>
+        <div><label>Local / Sala</label><input value="${row.location || ''}" onchange="currentSchedule[${idx}].location=this.value"></div>
+        <div><label>Posição (X, Y)</label><input value="${row.x ?? 200}, ${row.y ?? 200}" onchange="updateSchedPos(${idx}, this.value)"></div>
+        <div>
+          <label>Ritmo / Estado</label>
+          <div style="display:flex; gap:4px;">
+            <select onchange="currentSchedule[${idx}].pace=this.value">
+              ${["Parado","Caminhando","Patrulha","Trabalhando","Treinando","Indisponível / Missão"].map(p =>
+                `<option value="${p}" ${row.pace===p?'selected':''}>${p}</option>`).join("")}
+            </select>
+            <button class="danger small" onclick="currentSchedule.splice(${idx},1);renderSchedule()">×</button>
+          </div>
+        </div>
+      </div>
+    </div>`).join("");
+}
+function updateSchedPos(idx, val) {
+  const [x, y] = val.split(",").map(v => parseInt(v.trim(), 10));
+  if (!isNaN(x) && !isNaN(y)) { currentSchedule[idx].x = x; currentSchedule[idx].y = y; }
+}
+function addScheduleRow() {
+  currentSchedule.push({ time: "12:00", location: "Pátio", x: 250, y: 200, pace: "Parado" });
+  renderSchedule();
+}
+
+function renderDialogues() {
+  document.getElementById("npc-dialogue-list").innerHTML = currentDialogues.map((b, idx) => `
+    <div class="sub-card">
+      <div class="grid-3">
+        <div>
+          <label>Prioridade</label>
+          <select onchange="currentDialogues[${idx}].priority=this.value">
+            ${["Alta","Média","Base"].map(p => `<option value="${p}" ${b.priority===p?'selected':''}>${p}</option>`).join("")}
+          </select>
+        </div>
+        <div>
+          <label>Relacionamento Mínimo</label>
+          <select onchange="currentDialogues[${idx}].minHearts=Number(this.value)">
+            ${HEART_MILESTONES.map(h => `<option value="${h.val}" ${Number(b.minHearts)===h.val?'selected':''}>${h.label}</option>`).join("")}
+          </select>
+        </div>
+        <div>
+          <label>Contexto / Evento</label>
+          <div style="display:flex; gap:4px;">
+            <select onchange="currentDialogues[${idx}].context=this.value">
+              ${DIALOGUE_CONTEXTS.map(c => `<option value="${c}" ${b.context===c?'selected':''}>${c}</option>`).join("")}
+            </select>
+            <button class="danger small" onclick="currentDialogues.splice(${idx},1);renderDialogues()">×</button>
+          </div>
+        </div>
+      </div>
+      <label>Falas (uma por linha)</label>
+      <textarea onchange="currentDialogues[${idx}].lines=this.value.split('\\n').map(s=>s.trim()).filter(Boolean)">${(b.lines || []).join("\n")}</textarea>
+    </div>`).join("");
+}
+function addDialogueBlock() {
+  currentDialogues.push({ priority: "Média", minHearts: 2, context: "Qualquer", lines: [""] });
+  renderDialogues();
 }
 
 function applyNpcForm() {
@@ -417,25 +749,40 @@ function applyNpcForm() {
   const cur = npcs[selectedNpcIdx];
   cur.id = document.getElementById("npc-id").value.trim() || cur.id;
   cur.name = document.getElementById("npc-name").value.trim();
-  cur.guild = document.getElementById("npc-guild").value;
+  cur.region = document.getElementById("npc-region").value;
+  cur.affiliation = document.getElementById("npc-aff").value;
+  cur.guild = cur.affiliation;
   cur.role = document.getElementById("npc-role").value.trim();
+  cur.kind = document.getElementById("npc-kind").value;
+  cur.canRomance = document.getElementById("npc-romance").checked;
+  cur.isFamily = document.getElementById("npc-family").checked;
   cur.color = document.getElementById("npc-color").value;
+  cur.traits = [...currentTraits];
+  cur.schedule = structuredClone(currentSchedule).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+  cur.dialogueBlocks = structuredClone(currentDialogues);
+
+  // Atualiza campos de compatibilidade para o motor v0.2
   cur.routine = {
-    manha: parsePos(document.getElementById("npc-pos-manha").value, [200, 200]),
-    tarde: parsePos(document.getElementById("npc-pos-tarde").value, [300, 200]),
-    noite: parsePos(document.getElementById("npc-pos-noite").value, [150, 250])
+    manha: [cur.schedule[0]?.x ?? 220, cur.schedule[0]?.y ?? 180],
+    tarde: [cur.schedule[1]?.x ?? cur.schedule[0]?.x ?? 300, cur.schedule[1]?.y ?? cur.schedule[0]?.y ?? 200],
+    noite: [cur.schedule[2]?.x ?? cur.schedule[0]?.x ?? 160, cur.schedule[2]?.y ?? cur.schedule[0]?.y ?? 240]
   };
-  cur.dialogues = document.getElementById("npc-dialogues").value.split("\n").map(s => s.trim()).filter(Boolean);
-  renderLists();
-  setStatus(`Alterações em "${cur.name}" confirmadas na lista. Clique em "Salvar Tudo no GitHub" para publicar.`);
+  cur.dialogues = cur.dialogueBlocks[0]?.lines?.length ? cur.dialogueBlocks[0].lines : ["..."];
+
+  markDirty();
+  refreshRoleFilter();
+  renderNpcList();
+  setStatus(`Ficha de "${cur.name}" atualizada. Clique em "Salvar Tudo no GitHub" para gravar na nuvem.`);
 }
 
-function deleteNpc() {
-  if (selectedNpcIdx < 0) return;
-  npcs.splice(selectedNpcIdx, 1);
-  selectedNpcIdx = npcs.length ? 0 : -1;
-  renderLists();
-  if (selectedNpcIdx >= 0) selectNpc(0);
+// ==================== ITENS ====================
+function renderItemList() {
+  const fCat = document.getElementById("f-item-cat").value;
+  const list = items.map((it, i) => ({ it, i })).filter(({ it }) => !fCat || it.category === fCat);
+  document.getElementById("item-list").innerHTML = list.map(({ it, i }) => `
+    <div class="list-item ${i === selectedItemIdx ? 'selected' : ''}" onclick="selectItem(${i})">
+      <span>${it.name}</span><span class="badge">${it.category}</span>
+    </div>`).join("") || `<div class="subtitle" style="padding:8px;">Nenhum item encontrado.</div>`;
 }
 
 function selectItem(i) {
@@ -443,22 +790,92 @@ function selectItem(i) {
   const it = items[i];
   document.getElementById("item-id").value = it.id;
   document.getElementById("item-name").value = it.name;
-  document.getElementById("item-cat").value = it.category || "Material";
-  document.getElementById("item-price").value = it.price || 0;
-  document.getElementById("item-effect").value = it.effect || "";
+  document.getElementById("item-cat").value = ITEM_CATEGORIES.includes(it.category) ? it.category : "Material";
+  document.getElementById("item-price").value = it.price;
+  document.getElementById("item-durability").value = it.durability;
+  document.getElementById("item-effect-type").value = it.effectType || "Nenhum";
+  document.getElementById("item-effect-val").value = it.effectVal || "";
+  document.getElementById("item-giftable").checked = !!it.giftable;
+  document.getElementById("item-gift-love").value = it.giftLove || "";
+  document.getElementById("item-gift-hate").value = it.giftHate || "";
+  document.getElementById("item-has-quality").checked = !!it.hasQuality;
+  document.getElementById("item-craftable").checked = !!it.craftable;
   document.getElementById("item-desc").value = it.description || "";
-  document.getElementById("item-sprite-name").innerText = it.sprite || "Nenhum ícone selecionado";
-  showPreview("item-preview", it.sprite);
-  renderLists();
+
+  showPreview("prev-item-sprite", "lbl-item-sprite", it.sprite);
+  showPreview("prev-item-move", "lbl-item-move", it.moveSprite);
+
+  document.getElementById("craft-skill").value = it.craft?.skill || "oficio";
+  document.getElementById("craft-lvl").value = it.craft?.minLevel || 1;
+  document.getElementById("craft-minigame").value = it.craft?.minigame || "forja";
+  document.getElementById("craft-min-score").value = it.craft?.minScore ?? 60;
+  currentRecipe = structuredClone(it.craft?.recipe || []);
+
+  toggleQualitySection();
+  toggleCraftSection();
+  renderRecipe();
+  renderItemList();
 }
 
 function newItem() {
-  items.push({
-    id: "item_novo_" + (items.length + 1), name: "Novo Item", category: "Material",
-    price: 10, effect: "", sprite: "", description: "Descrição do item."
-  });
+  items.push(normalizeItem({ id: "item_novo_" + (items.length + 1), name: "Novo Item" }));
+  markDirty();
   selectItem(items.length - 1);
 }
+
+function deleteItem() {
+  if (selectedItemIdx < 0) return;
+  items.splice(selectedItemIdx, 1);
+  markDirty();
+  selectedItemIdx = items.length ? 0 : -1;
+  renderItemList();
+  if (selectedItemIdx >= 0) selectItem(0);
+}
+
+function toggleQualitySection() {
+  const show = document.getElementById("item-has-quality").checked;
+  document.getElementById("quality-section").classList.toggle("hidden", !show);
+  if (show) renderQualityPreview();
+}
+
+function renderQualityPreview() {
+  const baseP = Number(document.getElementById("item-price").value) || 0;
+  const baseD = Number(document.getElementById("item-durability").value) || 0;
+  const tiers = [
+    { name: "Comum", mult: 1.0, req: "Skill 1+" },
+    { name: "Boa", mult: 1.25, req: "Skill 3+ / Minigame 70%+" },
+    { name: "Superior", mult: 1.6, req: "Skill 6+ / Minigame 85%+" },
+    { name: "Obra-Prima", mult: 2.2, req: "Skill 9+ / Minigame 95%+" }
+  ];
+  document.getElementById("quality-preview").innerHTML = `
+    <tr><th>Qualidade</th><th>Condição</th><th>Preço</th><th>Durabilidade</th></tr>` +
+    tiers.map(t => `<tr>
+      <td>${t.name}</td><td>${t.req}</td>
+      <td>${Math.round(baseP * t.mult)} moedas</td>
+      <td>${baseD ? Math.round(baseD * t.mult) : "—"}</td>
+    </tr>`).join("");
+}
+
+function toggleCraftSection() {
+  document.getElementById("craft-section").classList.toggle("hidden", !document.getElementById("item-craftable").checked);
+}
+
+function renderRecipe() {
+  const itemOptions = items.map(it => `<option value="${it.id}">${it.name} (${it.id})</option>`).join("");
+  document.getElementById("craft-recipe-list").innerHTML = currentRecipe.map((r, idx) => `
+    <div class="row-inline">
+      <select style="flex:2;" onchange="currentRecipe[${idx}].itemId=this.value">
+        <option value="">-- Escolha o Ingrediente --</option>
+        ${itemOptions}
+      </select>
+      <input type="number" min="1" value="${r.qty || 1}" style="width:80px;" onchange="currentRecipe[${idx}].qty=Number(this.value)">
+      <button class="danger small" onclick="currentRecipe.splice(${idx},1);renderRecipe()">×</button>
+    </div>`).join("");
+  // Restaura seleção
+  const selects = document.querySelectorAll("#craft-recipe-list select");
+  currentRecipe.forEach((r, idx) => { if (selects[idx]) selects[idx].value = r.itemId || ""; });
+}
+function addRecipeRow() { currentRecipe.push({ itemId: "", qty: 1 }); renderRecipe(); }
 
 function applyItemForm() {
   if (selectedItemIdx < 0) return;
@@ -466,60 +883,64 @@ function applyItemForm() {
   cur.id = document.getElementById("item-id").value.trim() || cur.id;
   cur.name = document.getElementById("item-name").value.trim();
   cur.category = document.getElementById("item-cat").value;
-  cur.price = parseInt(document.getElementById("item-price").value, 10) || 0;
-  cur.effect = document.getElementById("item-effect").value.trim();
+  cur.price = Number(document.getElementById("item-price").value) || 0;
+  cur.durability = Number(document.getElementById("item-durability").value) || 0;
+  cur.effectType = document.getElementById("item-effect-type").value;
+  cur.effectVal = document.getElementById("item-effect-val").value.trim();
+  cur.effect = cur.effectType !== "Nenhum" ? `${cur.effectType} ${cur.effectVal}`.trim() : cur.effectVal;
+  cur.giftable = document.getElementById("item-giftable").checked;
+  cur.giftLove = document.getElementById("item-gift-love").value.trim();
+  cur.giftHate = document.getElementById("item-gift-hate").value.trim();
+  cur.hasQuality = document.getElementById("item-has-quality").checked;
+  cur.craftable = document.getElementById("item-craftable").checked;
   cur.description = document.getElementById("item-desc").value.trim();
-  renderLists();
-  setStatus(`Alterações no item "${cur.name}" confirmadas. Clique em "Salvar Tudo no GitHub" para publicar.`);
+  cur.craft = {
+    skill: document.getElementById("craft-skill").value,
+    minLevel: Number(document.getElementById("craft-lvl").value) || 1,
+    minigame: document.getElementById("craft-minigame").value,
+    minScore: Number(document.getElementById("craft-min-score").value) || 0,
+    recipe: structuredClone(currentRecipe).filter(r => r.itemId)
+  };
+  markDirty();
+  renderItemList();
+  setStatus(`Item "${cur.name}" atualizado. Clique em "Salvar Tudo no GitHub" para gravar na nuvem.`);
 }
 
-function deleteItem() {
-  if (selectedItemIdx < 0) return;
-  items.splice(selectedItemIdx, 1);
-  selectedItemIdx = items.length ? 0 : -1;
-  renderLists();
-  if (selectedItemIdx >= 0) selectItem(0);
-}
-
-function handleImageUpload(e, type) {
+// ==================== UPLOAD DE ARTES ====================
+function uploadAsset(e, group, field) {
   const file = e.target.files[0];
   if (!file) return;
-  const target = type === "npc" ? npcs[selectedNpcIdx] : items[selectedItemIdx];
+  const target = group === "npc" ? npcs[selectedNpcIdx] : items[selectedItemIdx];
   if (!target) return;
 
-  const id = (type === "npc" ? document.getElementById("npc-id").value : document.getElementById("item-id").value).trim() || target.id;
-  const path = `imagens/${id}.png`;
+  const id = (group === "npc" ? document.getElementById("npc-id").value : document.getElementById("item-id").value).trim() || target.id;
+  const suffix = field === "portrait" ? "_retrato" : field === "moveSprite" ? "_mov" : "";
+  const path = `imagens/${id}${suffix}.png`;
 
   const reader = new FileReader();
   reader.onload = () => {
-    const dataUrl = reader.result;
-    pendingImages[path] = dataUrl.split(",")[1];
-    target.sprite = path;
-    document.getElementById(`${type}-sprite-name`).innerText = `${path} (pronto para envio)`;
-    document.getElementById(`${type}-preview`).innerHTML = `<img src="${dataUrl}">`;
-    setStatus(`Imagem carregada para ${path}. Clique em "Salvar Tudo no GitHub" para enviar.`);
+    pendingImages[path] = reader.result.split(",")[1];
+    target[field] = path;
+    markDirty();
+    const key = field === "portrait" ? "portrait" : field === "moveSprite" ? "move" : "sprite";
+    showPreview(`prev-${group}-${key}`, `lbl-${group}-${key}`, path, reader.result);
+    setStatus(`Imagem pronta para envio: ${path}.`);
   };
   reader.readAsDataURL(file);
 }
 
-function showPreview(elId, spritePath) {
-  const box = document.getElementById(elId);
-  if (!spritePath) { box.innerHTML = `<span class="subtitle">Sem arte</span>`; return; }
-  if (pendingImages[spritePath]) {
-    box.innerHTML = `<img src="data:image/png;base64,${pendingImages[spritePath]}">`;
-    return;
-  }
+function showPreview(boxId, lblId, path, dataUrl = null) {
+  const box = document.getElementById(boxId);
+  const lbl = document.getElementById(lblId);
+  lbl.innerText = path || "Sem arquivo";
+  if (!path) { box.innerHTML = `<span class="subtitle">—</span>`; return; }
+  if (dataUrl) { box.innerHTML = `<img src="${dataUrl}">`; return; }
+  if (pendingImages[path]) { box.innerHTML = `<img src="data:image/png;base64,${pendingImages[path]}">`; return; }
   const { owner, repo } = getConfig();
-  const url = `https://${owner}.github.io/${repo}/${spritePath}?t=${Date.now()}`;
-  box.innerHTML = `<img src="${url}" onerror="this.parentElement.innerHTML='<span class=subtitle>Pendente</span>'">`;
+  box.innerHTML = `<img src="https://${owner}.github.io/${repo}/${path}?t=${Date.now()}" onerror="this.parentElement.innerHTML='<span class=subtitle>Pendente</span>'">`;
 }
 
-function openGame() {
-  const { owner, repo } = getConfig();
-  if (owner && repo) window.open(`https://${owner}.github.io/${repo}/`, "_blank");
-  else window.open("index.html", "_blank");
-}
-
+initStaticUI();
 loadSavedConfig();
 </script>
 </body>
