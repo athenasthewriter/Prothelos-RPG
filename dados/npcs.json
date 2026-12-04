@@ -48,7 +48,7 @@
     },
     "portrait": "imagens/npc_instrutor1_retrato.png",
     "sprite": "imagens/npc_instrutor1.png",
-    "spriteMode": "single",
+    "spriteMode": "sheet4x4",
     "schedule": [
       {
         "time": "07:00",
