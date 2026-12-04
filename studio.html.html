@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Estúdio Prothelos v2.2</title>
+  <title>Estúdio Prothelos v2.3</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { background: #111413; color: #d8dcd3; padding: 18px; max-width: 1240px; margin: 0 auto; }
@@ -56,13 +56,13 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .art-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .art-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
     .art-card { background: #131715; border: 1px solid #28302c; padding: 10px; border-radius: 3px; }
     .preview-box {
-      width: 56px; height: 56px; background: #0c0f0e; border: 1px dashed #45504a;
+      width: 64px; height: 64px; background: #0c0f0e; border: 1px dashed #45504a;
       display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 6px;
     }
-    .preview-box img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+    .preview-box img, .preview-box canvas { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
     .trait-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .trait-btn {
       background: #131715; border: 1px solid #353f3a; color: #aab5ac;
@@ -70,6 +70,7 @@
     }
     .trait-btn.active { background: #4a3a26; border-color: #c7a97b; color: #f5e2c4; font-weight: bold; }
     .behavior-box { background: #131715; border-left: 2px solid #7d9685; padding: 8px 10px; font-size: 12px; color: #b6c2b9; margin-bottom: 10px; }
+    .info-note { background: #141a17; border: 1px solid #2b3831; padding: 7px 10px; font-size: 11px; color: #9eb0a5; border-radius: 3px; margin: 6px 0 10px; }
     .sub-card { background: #131715; border: 1px solid #28302c; padding: 10px; margin-bottom: 8px; border-radius: 3px; }
     .row-inline { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
     .check-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin: 8px 0; font-size: 13px; }
@@ -87,8 +88,8 @@
 
 <header>
   <div>
-    <h1>ESTÚDIO PROTHELOS v2.2</h1>
-    <div class="subtitle">Editor de Conteúdo em Nuvem — NPCs, Reputação Evolutiva, Skills e Itens</div>
+    <h1>ESTÚDIO PROTHELOS v2.3</h1>
+    <div class="subtitle">Editor de Conteúdo em Nuvem — NPCs, Spritesheets 4x4, Reputação e Itens</div>
   </div>
   <div class="header-actions">
     <span id="unsaved-badge" class="unsaved-badge">● Alterações não salvas</span>
@@ -130,8 +131,8 @@
   <div class="panel" id="npc-editor">
     <h3 style="margin-top:0;">1. Identidade e Vínculo</h3>
     <div class="grid-3">
-      <div><label>ID Fixo (sem espaços)</label><input id="npc-id"></div>
-      <div><label>Nome Visível</label><input id="npc-name"></div>
+      <div><label>ID Fixo (sem espaços)</label><input id="npc-id" placeholder="ex: npc_tessa"></div>
+      <div><label>Nome Visível</label><input id="npc-name" placeholder="ex: Tessa"></div>
       <div><label>Região Atual</label><select id="npc-region"></select></div>
     </div>
     <div class="grid-3">
@@ -151,8 +152,10 @@
 
     <div class="check-row">
       <label><input type="checkbox" id="npc-romance"> Permite Namoro (15 ❤) e União (20 ❤)</label>
-      <label><input type="checkbox" id="npc-family"> Vínculo Familiar (até 15 ❤)</label>
       <label>Cor provisória: <input type="color" id="npc-color" value="#6c8a7a" style="width:36px; height:24px; padding:1px;"></label>
+    </div>
+    <div class="info-note">
+      <strong>Vínculo Familiar (até 15 ❤):</strong> Ativado automaticamente pelo motor do jogo para membros do seu esquadrão, parceiro(a), filhos e pais.
     </div>
 
     <h3>2. Personalidade (Comportamento In-Game — escolha até 3)</h3>
@@ -185,25 +188,28 @@
     </div>
     <table class="data-table" id="npc-skills-table"></table>
 
-    <h3>4. Artes (Pixel Art .png)</h3>
+    <h3>4. Artes — Retrato e Spritesheet (.png fundo transparente)</h3>
     <div class="art-row">
       <div class="art-card">
-        <label>Retrato (Diálogo)</label>
+        <label>Retrato do Diálogo (imagem única, ex: 64×64)</label>
         <div class="preview-box" id="prev-npc-portrait"><span class="subtitle">—</span></div>
-        <input type="file" accept="image/png,image/webp" onchange="uploadAsset(event, 'npc', 'portrait')">
+        <input type="file" id="file-npc-portrait" accept="image/png,image/webp" onchange="uploadAsset(event, 'npc', 'portrait')">
         <div class="subtitle" id="lbl-npc-portrait" style="margin-top:4px;">Sem arquivo</div>
       </div>
       <div class="art-card">
-        <label>Sprite Parado (Mapa)</label>
-        <div class="preview-box" id="prev-npc-sprite"><span class="subtitle">—</span></div>
-        <input type="file" accept="image/png,image/webp" onchange="uploadAsset(event, 'npc', 'sprite')">
+        <label>Sprite do Mapa (parado ou Spritesheet 4×4)</label>
+        <div style="display:flex; gap:10px; align-items:center; margin-bottom:6px;">
+          <div class="preview-box" id="prev-npc-sprite" style="margin-bottom:0;"><span class="subtitle">—</span></div>
+          <div style="flex:1;">
+            <label>Formato da Imagem</label>
+            <select id="npc-sprite-mode" onchange="refreshSpritePreview()">
+              <option value="single">Imagem Única (parada)</option>
+              <option value="sheet4x4">Spritesheet 4×4 (4 quadros × 4 direções)</option>
+            </select>
+          </div>
+        </div>
+        <input type="file" id="file-npc-sprite" accept="image/png,image/webp" onchange="uploadAsset(event, 'npc', 'sprite')">
         <div class="subtitle" id="lbl-npc-sprite" style="margin-top:4px;">Sem arquivo</div>
-      </div>
-      <div class="art-card">
-        <label>Spritesheet Movimento</label>
-        <div class="preview-box" id="prev-npc-move"><span class="subtitle">—</span></div>
-        <input type="file" accept="image/png,image/webp" onchange="uploadAsset(event, 'npc', 'moveSprite')">
-        <div class="subtitle" id="lbl-npc-move" style="margin-top:4px;">Sem arquivo</div>
       </div>
     </div>
 
@@ -285,13 +291,13 @@
       <div class="art-card">
         <label>Ícone / Sprite Estático (.png)</label>
         <div class="preview-box" id="prev-item-sprite"><span class="subtitle">—</span></div>
-        <input type="file" accept="image/png,image/webp" onchange="uploadAsset(event, 'item', 'sprite')">
+        <input type="file" id="file-item-sprite" accept="image/png,image/webp" onchange="uploadAsset(event, 'item', 'sprite')">
         <div class="subtitle" id="lbl-item-sprite" style="margin-top:4px;">Sem arquivo</div>
       </div>
       <div class="art-card">
         <label>Spritesheet de Movimento / Uso (opcional .png)</label>
         <div class="preview-box" id="prev-item-move"><span class="subtitle">—</span></div>
-        <input type="file" accept="image/png,image/webp" onchange="uploadAsset(event, 'item', 'moveSprite')">
+        <input type="file" id="file-item-move" accept="image/png,image/webp" onchange="uploadAsset(event, 'item', 'moveSprite')">
         <div class="subtitle" id="lbl-item-move" style="margin-top:4px;">Sem arquivo</div>
       </div>
     </div>
@@ -429,6 +435,7 @@ let currentSkills = {};
 let currentSchedule = [];
 let currentDialogues = [];
 let currentRecipe = [];
+let previewAnimTimer = null;
 
 function utf8ToBase64(str) {
   const bytes = new TextEncoder().encode(str);
@@ -469,6 +476,9 @@ function initStaticUI() {
   document.getElementById("npc-traits").innerHTML = PERSONALITY_TRAITS.map(t =>
     `<button type="button" class="trait-btn" id="tr-${t.id}" onclick="toggleTrait('${t.id}')">${t.label}</button>`
   ).join("");
+
+  currentSkills = defaultSkillsObj(true);
+  renderNpcSkills();
 }
 
 function defaultSkillsObj(isApprentice = true) {
@@ -480,12 +490,12 @@ function defaultSkillsObj(isApprentice = true) {
 }
 
 function normalizeNpc(n) {
-  const schedule = Array.isArray(n.schedule) ? n.schedule : [
+  const schedule = Array.isArray(n.schedule) && n.schedule.length ? n.schedule : [
     { time: "07:00", location: "Pátio", x: n.routine?.manha?.[0] ?? 220, y: n.routine?.manha?.[1] ?? 180, pace: "Parado" },
     { time: "13:00", location: "Pátio", x: n.routine?.tarde?.[0] ?? 320, y: n.routine?.tarde?.[1] ?? 220, pace: "Caminhando" },
     { time: "19:00", location: "Alojamento", x: n.routine?.noite?.[0] ?? 150, y: n.routine?.noite?.[1] ?? 260, pace: "Parado" }
   ];
-  const rawBlocks = Array.isArray(n.dialogueBlocks) ? n.dialogueBlocks : [
+  const rawBlocks = Array.isArray(n.dialogueBlocks) && n.dialogueBlocks.length ? n.dialogueBlocks : [
     { priority: "Base", minHearts: 0, context: "Qualquer", repStatus: "Qualquer", lines: Array.isArray(n.dialogues) ? n.dialogues : ["Olá."] }
   ];
   const dialogueBlocks = rawBlocks.map(b => ({
@@ -521,7 +531,6 @@ function normalizeNpc(n) {
     region: n.region || "Sede",
     kind: n.kind || "Colega",
     canRomance: !!n.canRomance,
-    isFamily: !!n.isFamily,
     color: n.color || "#6c8a7a",
     traits: Array.isArray(n.traits) ? n.traits : [],
     startPhase: n.startPhase || (isApprentice ? "Ciclo 1" : "Veterano"),
@@ -529,7 +538,7 @@ function normalizeNpc(n) {
     skills,
     portrait: n.portrait || "",
     sprite: n.sprite || "",
-    moveSprite: n.moveSprite || "",
+    spriteMode: n.spriteMode || "single",
     schedule,
     dialogueBlocks,
     routine: {
@@ -632,19 +641,27 @@ async function connectAndLoad() {
 async function saveAllToGitHub() {
   const c = getConfig();
   if (!c.owner || !c.token) { setStatus("Conecte-se ao GitHub primeiro."); return; }
+  // Se o usuário preencheu o formulário e esqueceu de clicar em "Aplicar", salva a ficha aberta antes
+  if (selectedNpcIdx >= 0 && !document.getElementById("view-npcs").classList.contains("hidden")) {
+    applyNpcForm(true);
+  }
+  if (selectedItemIdx >= 0 && !document.getElementById("view-itens").classList.contains("hidden")) {
+    applyItemForm(true);
+  }
+
   setStatus("Salvando na nuvem...");
   try {
     for (const [path, b64] of Object.entries(pendingImages)) {
       setStatus(`Enviando imagem: ${path}...`);
-      await ghPutFile(path, b64, `Estúdio v2.2: upload ${path}`);
+      await ghPutFile(path, b64, `Estúdio v2.3: upload ${path}`);
     }
     pendingImages = {};
     setStatus("Salvando dados/npcs.json...");
-    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v2.2: atualizar NPCs");
+    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v2.3: atualizar NPCs");
     setStatus("Salvando dados/itens.json...");
-    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v2.2: atualizar Itens");
+    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v2.3: atualizar Itens");
     markDirty(false);
-    setStatus("✔ Tudo salvo no GitHub com sucesso!");
+    setStatus(`✔ Tudo salvo no GitHub! (${npcs.length} NPCs e ${items.length} itens).`);
   } catch (e) {
     setStatus("Erro ao salvar: " + e.message);
   }
@@ -679,7 +696,7 @@ function renderNpcList() {
   document.getElementById("npc-list").innerHTML = list.map(({ n, i }) => `
     <div class="list-item ${i === selectedNpcIdx ? 'selected' : ''}" onclick="selectNpc(${i})">
       <span>${n.name}</span><span class="badge">${n.affiliation}</span>
-    </div>`).join("") || `<div class="subtitle" style="padding:8px;">Nenhum NPC encontrado.</div>`;
+    </div>`).join("") || `<div class="subtitle" style="padding:8px;">Nenhum NPC encontrado neste filtro.</div>`;
 }
 
 function selectNpc(i) {
@@ -692,8 +709,10 @@ function selectNpc(i) {
   document.getElementById("npc-role").value = n.role || "";
   document.getElementById("npc-kind").value = n.kind || "Colega";
   document.getElementById("npc-romance").checked = !!n.canRomance;
-  document.getElementById("npc-family").checked = !!n.isFamily;
   document.getElementById("npc-color").value = n.color || "#6c8a7a";
+  document.getElementById("npc-sprite-mode").value = n.spriteMode || "single";
+  document.getElementById("file-npc-portrait").value = "";
+  document.getElementById("file-npc-sprite").value = "";
 
   currentTraits = [...(n.traits || [])];
   renderTraits();
@@ -704,8 +723,7 @@ function selectNpc(i) {
   renderNpcSkills();
 
   showPreview("prev-npc-portrait", "lbl-npc-portrait", n.portrait);
-  showPreview("prev-npc-sprite", "lbl-npc-sprite", n.sprite);
-  showPreview("prev-npc-move", "lbl-npc-move", n.moveSprite);
+  refreshSpritePreview();
 
   currentSchedule = structuredClone(n.schedule || []);
   renderSchedule();
@@ -716,10 +734,14 @@ function selectNpc(i) {
 }
 
 function newNpc() {
+  document.getElementById("f-npc-aff").value = "";
+  document.getElementById("f-npc-role").value = "";
+  document.getElementById("f-npc-region").value = "";
   npcs.push(normalizeNpc({ id: "npc_novo_" + (npcs.length + 1), name: "Novo Personagem", region: "Sede" }));
   markDirty();
   refreshRoleFilter();
   selectNpc(npcs.length - 1);
+  setStatus("Novo NPC criado! Edite os campos e clique em 'Aplicar Alterações na Ficha'.");
 }
 
 function duplicateNpc() {
@@ -800,6 +822,7 @@ function renderNpcSkills() {
 
 function setNpcSkill(skillId, field, val) {
   const num = Number(val) || 0;
+  if (!currentSkills[skillId]) currentSkills[skillId] = { base: 1, growth: 0 };
   if (field === "base") currentSkills[skillId].base = Math.min(10, Math.max(1, num));
   if (field === "growth") currentSkills[skillId].growth = Math.min(2, Math.max(0, num));
   renderNpcSkills();
@@ -836,9 +859,9 @@ function renderSchedule() {
   document.getElementById("npc-schedule-list").innerHTML = currentSchedule.map((row, idx) => `
     <div class="sub-card">
       <div class="grid-4" style="margin-bottom:0;">
-        <div><label>Horário</label><input type="time" value="${row.time || '07:00'}" onchange="currentSchedule[${idx}].time=this.value"></div>
-        <div><label>Local / Sala</label><input value="${row.location || ''}" onchange="currentSchedule[${idx}].location=this.value"></div>
-        <div><label>Posição (X, Y)</label><input value="${row.x ?? 200}, ${row.y ?? 200}" onchange="updateSchedPos(${idx}, this.value)"></div>
+        <div><label>Horário</label><input type="time" value="${row.time || '07:00'}" oninput="currentSchedule[${idx}].time=this.value"></div>
+        <div><label>Local / Sala</label><input value="${row.location || ''}" oninput="currentSchedule[${idx}].location=this.value"></div>
+        <div><label>Posição (X, Y)</label><input value="${row.x ?? 200}, ${row.y ?? 200}" oninput="updateSchedPos(${idx}, this.value)"></div>
         <div>
           <label>Ritmo / Estado</label>
           <div style="display:flex; gap:4px;">
@@ -894,7 +917,7 @@ function renderDialogues() {
         </div>
       </div>
       <label>Falas (uma por linha)</label>
-      <textarea onchange="currentDialogues[${idx}].lines=this.value.split('\\n').map(s=>s.trim()).filter(Boolean)">${(b.lines || []).join("\n")}</textarea>
+      <textarea oninput="currentDialogues[${idx}].lines=this.value.split('\\n').map(s=>s.trim()).filter(Boolean)">${(b.lines || []).join("\n")}</textarea>
     </div>`).join("");
 }
 function addDialogueBlock() {
@@ -902,24 +925,36 @@ function addDialogueBlock() {
   renderDialogues();
 }
 
-function applyNpcForm() {
-  if (selectedNpcIdx < 0) return;
-  const cur = npcs[selectedNpcIdx];
+function ensureNpcSelected() {
+  if (selectedNpcIdx < 0) {
+    const rawId = document.getElementById("npc-id").value.trim() || ("npc_" + (npcs.length + 1));
+    const rawName = document.getElementById("npc-name").value.trim() || "Novo Personagem";
+    npcs.push(normalizeNpc({ id: rawId, name: rawName, region: document.getElementById("npc-region").value || "Sede" }));
+    selectedNpcIdx = npcs.length - 1;
+  }
+  return npcs[selectedNpcIdx];
+}
+
+function applyNpcForm(silent = false) {
+  const cur = ensureNpcSelected();
   cur.id = document.getElementById("npc-id").value.trim() || cur.id;
-  cur.name = document.getElementById("npc-name").value.trim();
+  cur.name = document.getElementById("npc-name").value.trim() || cur.id;
   cur.region = document.getElementById("npc-region").value;
   cur.affiliation = document.getElementById("npc-aff").value;
   cur.guild = cur.affiliation;
   cur.role = document.getElementById("npc-role").value.trim();
   cur.kind = document.getElementById("npc-kind").value;
   cur.canRomance = document.getElementById("npc-romance").checked;
-  cur.isFamily = document.getElementById("npc-family").checked;
   cur.color = document.getElementById("npc-color").value;
+  cur.spriteMode = document.getElementById("npc-sprite-mode").value;
   cur.traits = [...currentTraits];
   cur.startPhase = document.getElementById("npc-start-phase").value;
   cur.autoProgress = document.getElementById("npc-auto-progress").checked;
   cur.skills = structuredClone(currentSkills);
   cur.schedule = structuredClone(currentSchedule).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+  if (!cur.schedule.length) {
+    cur.schedule = [{ time: "07:00", location: "Pátio", x: 220, y: 180, pace: "Parado" }];
+  }
   cur.dialogueBlocks = structuredClone(currentDialogues);
 
   cur.routine = {
@@ -931,10 +966,22 @@ function applyNpcForm() {
 
   markDirty();
   refreshRoleFilter();
+  // Se o filtro ativo esconder o NPC salvo, limpa o filtro para que ele fique visível
+  const fAff = document.getElementById("f-npc-aff").value;
+  const fRole = document.getElementById("f-npc-role").value;
+  const fReg = document.getElementById("f-npc-region").value;
+  if ((fAff && fAff !== cur.affiliation) || (fRole && fRole !== cur.role) || (fReg && fReg !== cur.region)) {
+    document.getElementById("f-npc-aff").value = "";
+    document.getElementById("f-npc-role").value = "";
+    document.getElementById("f-npc-region").value = "";
+  }
   renderNpcList();
-  setStatus(`Ficha de "${cur.name}" atualizada. Clique em "Salvar Tudo no GitHub" para gravar na nuvem.`);
+  if (!silent) {
+    setStatus(`✔ Ficha de "${cur.name}" salva na lista! Agora clique em "☁ Salvar Tudo no GitHub" no topo para enviar à nuvem.`);
+  }
 }
 
+// ==================== ITENS ====================
 function renderItemList() {
   const fCat = document.getElementById("f-item-cat").value;
   const list = items.map((it, i) => ({ it, i })).filter(({ it }) => !fCat || it.category === fCat);
@@ -960,6 +1007,8 @@ function selectItem(i) {
   document.getElementById("item-has-quality").checked = !!it.hasQuality;
   document.getElementById("item-craftable").checked = !!it.craftable;
   document.getElementById("item-desc").value = it.description || "";
+  document.getElementById("file-item-sprite").value = "";
+  document.getElementById("file-item-move").value = "";
 
   showPreview("prev-item-sprite", "lbl-item-sprite", it.sprite);
   showPreview("prev-item-move", "lbl-item-move", it.moveSprite);
@@ -977,9 +1026,11 @@ function selectItem(i) {
 }
 
 function newItem() {
+  document.getElementById("f-item-cat").value = "";
   items.push(normalizeItem({ id: "item_novo_" + (items.length + 1), name: "Novo Item" }));
   markDirty();
   selectItem(items.length - 1);
+  setStatus("Novo item criado! Preencha os campos e clique em 'Aplicar Alterações no Item'.");
 }
 
 function deleteItem() {
@@ -1027,7 +1078,7 @@ function renderRecipe() {
         <option value="">-- Escolha o Ingrediente --</option>
         ${itemOptions}
       </select>
-      <input type="number" min="1" value="${r.qty || 1}" style="width:80px;" onchange="currentRecipe[${idx}].qty=Number(this.value)">
+      <input type="number" min="1" value="${r.qty || 1}" style="width:80px;" oninput="currentRecipe[${idx}].qty=Number(this.value)">
       <button class="danger small" onclick="currentRecipe.splice(${idx},1);renderRecipe()">×</button>
     </div>`).join("");
   const selects = document.querySelectorAll("#craft-recipe-list select");
@@ -1035,11 +1086,20 @@ function renderRecipe() {
 }
 function addRecipeRow() { currentRecipe.push({ itemId: "", qty: 1 }); renderRecipe(); }
 
-function applyItemForm() {
-  if (selectedItemIdx < 0) return;
-  const cur = items[selectedItemIdx];
+function ensureItemSelected() {
+  if (selectedItemIdx < 0) {
+    const rawId = document.getElementById("item-id").value.trim() || ("item_" + (items.length + 1));
+    const rawName = document.getElementById("item-name").value.trim() || "Novo Item";
+    items.push(normalizeItem({ id: rawId, name: rawName }));
+    selectedItemIdx = items.length - 1;
+  }
+  return items[selectedItemIdx];
+}
+
+function applyItemForm(silent = false) {
+  const cur = ensureItemSelected();
   cur.id = document.getElementById("item-id").value.trim() || cur.id;
-  cur.name = document.getElementById("item-name").value.trim();
+  cur.name = document.getElementById("item-name").value.trim() || cur.id;
   cur.category = document.getElementById("item-cat").value;
   cur.price = Number(document.getElementById("item-price").value) || 0;
   cur.durability = Number(document.getElementById("item-durability").value) || 0;
@@ -1060,15 +1120,20 @@ function applyItemForm() {
     recipe: structuredClone(currentRecipe).filter(r => r.itemId)
   };
   markDirty();
+  if (document.getElementById("f-item-cat").value && document.getElementById("f-item-cat").value !== cur.category) {
+    document.getElementById("f-item-cat").value = "";
+  }
   renderItemList();
-  setStatus(`Item "${cur.name}" atualizado. Clique em "Salvar Tudo no GitHub" para gravar na nuvem.`);
+  if (!silent) {
+    setStatus(`✔ Item "${cur.name}" salvo na lista! Agora clique em "☁ Salvar Tudo no GitHub" para enviar à nuvem.`);
+  }
 }
 
+// ==================== UPLOAD E PRÉVIA ANIMADA ====================
 function uploadAsset(e, group, field) {
   const file = e.target.files[0];
   if (!file) return;
-  const target = group === "npc" ? npcs[selectedNpcIdx] : items[selectedItemIdx];
-  if (!target) return;
+  const target = group === "npc" ? ensureNpcSelected() : ensureItemSelected();
 
   const id = (group === "npc" ? document.getElementById("npc-id").value : document.getElementById("item-id").value).trim() || target.id;
   const suffix = field === "portrait" ? "_retrato" : field === "moveSprite" ? "_mov" : "";
@@ -1079,11 +1144,22 @@ function uploadAsset(e, group, field) {
     pendingImages[path] = reader.result.split(",")[1];
     target[field] = path;
     markDirty();
-    const key = field === "portrait" ? "portrait" : field === "moveSprite" ? "move" : "sprite";
-    showPreview(`prev-${group}-${key}`, `lbl-${group}-${key}`, path, reader.result);
-    setStatus(`Imagem pronta para envio: ${path}.`);
+    if (group === "npc" && field === "sprite") {
+      refreshSpritePreview(reader.result);
+    } else {
+      const key = field === "portrait" ? "portrait" : field === "moveSprite" ? "move" : "sprite";
+      showPreview(`prev-${group}-${key}`, `lbl-${group}-${key}`, path, reader.result);
+    }
+    setStatus(`Imagem carregada: ${path}. Clique em "☁ Salvar Tudo no GitHub" para enviar.`);
   };
   reader.readAsDataURL(file);
+}
+
+function getAssetSrc(path) {
+  if (!path) return "";
+  if (pendingImages[path]) return `data:image/png;base64,${pendingImages[path]}`;
+  const { owner, repo } = getConfig();
+  return `https://${owner}.github.io/${repo}/${path}?t=${Date.now()}`;
 }
 
 function showPreview(boxId, lblId, path, dataUrl = null) {
@@ -1091,10 +1167,50 @@ function showPreview(boxId, lblId, path, dataUrl = null) {
   const lbl = document.getElementById(lblId);
   lbl.innerText = path || "Sem arquivo";
   if (!path) { box.innerHTML = `<span class="subtitle">—</span>`; return; }
-  if (dataUrl) { box.innerHTML = `<img src="${dataUrl}">`; return; }
-  if (pendingImages[path]) { box.innerHTML = `<img src="data:image/png;base64,${pendingImages[path]}">`; return; }
-  const { owner, repo } = getConfig();
-  box.innerHTML = `<img src="https://${owner}.github.io/${repo}/${path}?t=${Date.now()}" onerror="this.parentElement.innerHTML='<span class=subtitle>Pendente</span>'">`;
+  const src = dataUrl || getAssetSrc(path);
+  box.innerHTML = `<img src="${src}" onerror="this.parentElement.innerHTML='<span class=subtitle>Pendente</span>'">`;
+}
+
+function refreshSpritePreview(dataUrl = null) {
+  if (previewAnimTimer) { clearInterval(previewAnimTimer); previewAnimTimer = null; }
+  const npc = selectedNpcIdx >= 0 ? npcs[selectedNpcIdx] : null;
+  const path = npc?.sprite || "";
+  const mode = document.getElementById("npc-sprite-mode").value;
+  if (npc) npc.spriteMode = mode;
+
+  const box = document.getElementById("prev-npc-sprite");
+  const lbl = document.getElementById("lbl-npc-sprite");
+  lbl.innerText = path || "Sem arquivo";
+  if (!path) { box.innerHTML = `<span class="subtitle">—</span>`; return; }
+
+  const src = dataUrl || getAssetSrc(path);
+  if (mode === "single") {
+    box.innerHTML = `<img src="${src}" onerror="this.parentElement.innerHTML='<span class=subtitle>Pendente</span>'">`;
+    return;
+  }
+
+  // Prévia animada para Spritesheet 4x4 (linha 0 = andando para frente)
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas");
+    c.width = 64; c.height = 64;
+    const g = c.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    box.innerHTML = "";
+    box.appendChild(c);
+    let frame = 0;
+    const fw = img.width / 4;
+    const fh = img.height / 4;
+    const drawFrame = () => {
+      g.clearRect(0, 0, 64, 64);
+      g.drawImage(img, frame * fw, 0, fw, fh, 0, 0, 64, 64);
+      frame = (frame + 1) % 4;
+    };
+    drawFrame();
+    previewAnimTimer = setInterval(drawFrame, 200);
+  };
+  img.onerror = () => { box.innerHTML = `<span class="subtitle">Pendente</span>`; };
+  img.src = src;
 }
 
 initStaticUI();

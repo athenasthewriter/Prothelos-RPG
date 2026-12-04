@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Prothelos — RPG v0.3</title>
+  <title>Prothelos — RPG v0.4</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
@@ -24,6 +24,7 @@
     }
     button:hover { background: #36423b; }
     button.primary { background: #6e4537; border-color: #99624e; color: #fff; }
+    button.small { padding: 3px 7px; font-size: 11px; }
     #stage { position: relative; width: 800px; height: 480px; border: 2px solid #303834; }
     canvas { display: block; background: #222723; }
     #dialogue-box {
@@ -111,7 +112,10 @@
   </div>
 
   <div id="modal-rel" class="modal">
-    <h2>Relações, Traços e Skills dos NPCs</h2>
+    <h2>Relações, Esquadrão e Skills dos NPCs</h2>
+    <p style="font-size:11px; color:#8f9a92; margin-bottom:10px;">
+      Membros do seu esquadrão, parceiro(a), filhos e pais desbloqueiam automaticamente o Vínculo Familiar (até 15 ❤). União vai até 20 ❤.
+    </p>
     <div id="rel-content" class="grid-2"></div>
     <button style="margin-top:14px;" onclick="closeModals()">Fechar [Esc]</button>
   </div>
@@ -157,7 +161,7 @@
         <div style="color:#c7a97b; font-weight:bold; margin-bottom:8px;">Carreira e Legado (New Game+)</div>
         <p id="legacy-info" style="line-height:1.45; color:#b8c2ba; margin-bottom:10px;"></p>
         <p style="font-size:11px; color:#8a948c; margin-bottom:10px;">
-          O Modo Legado reinicia a Academia (Idade 16, Ano 1) mantendo 50% das moedas, seus itens especiais e o contador de Legado, permitindo testar outra Guilda ou caminho (Capitão, Órfão, Substrato).
+          O Modo Legado reinicia a Academia (Idade 16, Ano 1) mantendo 50% das moedas, armas/relíquias e o contador de Legado.
         </p>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="primary" onclick="startLegacyRun()">Iniciar Novo Legado (NG+)</button>
@@ -204,7 +208,7 @@ const ZONES = [
 
 function createFreshState(legacyCoins = 100, legacyCount = 1, keptInventory = []) {
   return {
-    saveVersion: 2,
+    saveVersion: 3,
     legacyCount,
     player: { x: 110, y: 220, size: 26, speed: 3 },
     year: 1, seasonIdx: 0, day: 1, age: 16,
@@ -213,6 +217,10 @@ function createFreshState(legacyCoins = 100, legacyCount = 1, keptInventory = []
     reputationStatus: "Aprendiz (Academia)",
     weather: "Limpo",
     coins: legacyCoins,
+    squadIds: [],
+    familyIds: [], // Pais e filhos criados pelo jogo
+    partnerId: null,
+    unionId: null,
     skills: Object.fromEntries(SKILL_META.map(s => [s.id, { lvl: 1, xp: 0 }])),
     hearts: {},
     talkedToday: {},
@@ -284,9 +292,19 @@ function getNpcCurrentSkill(npc, skillId) {
   return Math.min(10, sk.base + sk.growth * steps);
 }
 
+// Vínculo familiar automático para esquadrão, parceiro(a), filhos e pais
+function hasFamilyBond(npc) {
+  return (
+    (state.squadIds || []).includes(npc.id) ||
+    (state.familyIds || []).includes(npc.id) ||
+    state.partnerId === npc.id ||
+    state.unionId === npc.id
+  );
+}
+
 function getMaxHearts(npc) {
-  if (npc.canRomance) return 20;
-  if (npc.isFamily) return 15;
+  if (state.unionId === npc.id) return 20;
+  if (hasFamilyBond(npc)) return 15;
   return 10;
 }
 
@@ -577,17 +595,29 @@ function renderInventory() {
   }).join("");
 }
 
+function toggleSquadMember(npcId) {
+  state.squadIds = state.squadIds || [];
+  if (state.squadIds.includes(npcId)) state.squadIds = state.squadIds.filter(id => id !== npcId);
+  else if (state.squadIds.length < 6) state.squadIds.push(npcId);
+  renderRelations();
+}
+
 function renderRelations() {
   const el = document.getElementById("rel-content");
   el.innerHTML = WORLD.npcs.map(npc => {
     const h = state.hearts[npc.id] || 0;
     const maxH = getMaxHearts(npc);
+    const inSquad = (state.squadIds || []).includes(npc.id);
     const sched = getActiveSchedule(npc);
     const traitsTxt = (npc.traits || []).join(", ") || "—";
     const topSkills = SKILL_META
       .map(m => ({ name: m.name.split(" ")[0], val: getNpcCurrentSkill(npc, m.id) }))
       .sort((a, b) => b.val - a.val).slice(0, 3)
       .map(x => `${x.name} ${x.val}`).join(" • ");
+
+    const squadBtn = npc.kind === "Companheiro"
+      ? `<button class="small ${inSquad ? 'primary' : ''}" onclick="toggleSquadMember('${npc.id}')">${inSquad ? '★ No Esquadrão (15 ❤)' : '+ Recrutar p/ Esquadrão'}</button>`
+      : "";
 
     return `<div class="card">
       <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
@@ -597,7 +627,10 @@ function renderRelations() {
       <div style="font-size:11px; color:#949e96; margin-bottom:4px;">${npc.affiliation || npc.guild} • ${npc.kind || "Colega"}</div>
       <div style="font-size:11px; color:#b8c2ba;"><strong>Traços:</strong> ${traitsTxt}</div>
       <div style="font-size:11px; color:#b8c2ba;"><strong>Skills (${state.phase}):</strong> ${topSkills}</div>
-      <div style="font-size:11px; color:#869189; margin-top:4px;">Agora: ${sched.location || "Pátio"} (${sched.pace || "Parado"})</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+        <span style="font-size:11px; color:#869189;">Agora: ${sched.location || "Pátio"}</span>
+        ${squadBtn}
+      </div>
     </div>`;
   }).join("") || "<p>Nenhum NPC cadastrado.</p>";
 }
@@ -646,13 +679,21 @@ function draw() {
   for (const npc of WORLD.npcs) {
     const sched = getActiveSchedule(npc);
     if (sched.pace === "Indisponível / Missão") continue;
-    const wobble = (sched.pace === "Caminhando" || sched.pace === "Patrulha") ? Math.sin(ui.pulse) * 6 : 0;
+    const isMoving = sched.pace === "Caminhando" || sched.pace === "Patrulha";
+    const wobble = isMoving ? Math.sin(ui.pulse) * 6 : 0;
     const nx = sched.x + wobble;
     const ny = sched.y;
 
     const img = npc.sprite ? spriteCache[npc.sprite] : null;
     if (img && img.complete && img.naturalWidth > 0) {
-      ctx.drawImage(img, nx, ny, 32, 32);
+      if (npc.spriteMode === "sheet4x4") {
+        const fw = img.width / 4;
+        const fh = img.height / 4;
+        const frame = isMoving ? Math.floor(ui.pulse * 2) % 4 : 0;
+        ctx.drawImage(img, frame * fw, 0, fw, fh, nx, ny, 34, 34);
+      } else {
+        ctx.drawImage(img, nx, ny, 32, 32);
+      }
     } else {
       ctx.fillStyle = npc.color || "#6c8a7a";
       ctx.fillRect(nx, ny, 26, 26);
@@ -664,7 +705,6 @@ function draw() {
   ctx.fillStyle = "#c7a97b";
   ctx.fillRect(state.player.x, state.player.y, state.player.size, state.player.size);
 
-  // Iluminação e Clima
   const h = state.minutes / 60;
   if (h >= 16 && h < 19) { ctx.fillStyle = "rgba(95, 55, 20, 0.16)"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
   else if (h >= 19) { ctx.fillStyle = "rgba(8, 12, 22, 0.45)"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
@@ -677,7 +717,6 @@ function draw() {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
 
-  // Sentido (Shift) — alcance encolhe na chuva
   if (ui.sense) {
     const px = state.player.x + 13, py = state.player.y + 13;
     const maxRange = state.weather === "Chuva" ? 130 : 300;
@@ -709,20 +748,21 @@ function updateHUD() {
 }
 
 function saveGame() {
-  localStorage.setItem("prothelos_save_v2", JSON.stringify(state));
+  localStorage.setItem("prothelos_save_v3", JSON.stringify(state));
   document.getElementById("status-msg").innerText = "Save atualizado!";
 }
 function loadSave() {
-  const raw = localStorage.getItem("prothelos_save_v2") || localStorage.getItem("prothelos_save_v1");
+  const raw = localStorage.getItem("prothelos_save_v3") || localStorage.getItem("prothelos_save_v2") || localStorage.getItem("prothelos_save_v1");
   if (raw) {
     const parsed = JSON.parse(raw);
-    state = { ...createFreshState(), ...parsed, saveVersion: 2 };
+    state = { ...createFreshState(), ...parsed, saveVersion: 3 };
   }
   updateHUD();
 }
 function resetSave() {
   localStorage.removeItem("prothelos_save_v1");
   localStorage.removeItem("prothelos_save_v2");
+  localStorage.removeItem("prothelos_save_v3");
   location.reload();
 }
 
