@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Estúdio Prothelos v2.1</title>
+  <title>Estúdio Prothelos v2.2</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { background: #111413; color: #d8dcd3; padding: 18px; max-width: 1240px; margin: 0 auto; }
@@ -87,8 +87,8 @@
 
 <header>
   <div>
-    <h1>ESTÚDIO PROTHELOS v2.1</h1>
-    <div class="subtitle">Editor de Conteúdo em Nuvem — NPCs, Progressão de Skills, Diálogos e Itens</div>
+    <h1>ESTÚDIO PROTHELOS v2.2</h1>
+    <div class="subtitle">Editor de Conteúdo em Nuvem — NPCs, Reputação Evolutiva, Skills e Itens</div>
   </div>
   <div class="header-actions">
     <span id="unsaved-badge" class="unsaved-badge">● Alterações não salvas</span>
@@ -141,7 +141,8 @@
         <label>Tipo no Gameplay</label>
         <select id="npc-kind">
           <option value="Colega">Colega (Social / Eventos)</option>
-          <option value="Companheiro">Companheiro (Pode entrar no Esquadrão)</option>
+          <option value="Companheiro">Companheiro (Recrutável para o Esquadrão)</option>
+          <option value="Capitão Rival">Capitão Rival (Líder de Esquadrão / Não recrutável)</option>
           <option value="Autoridade">Autoridade / Instrutor / Mentor</option>
           <option value="Comerciante">Comerciante / Serviço</option>
         </select>
@@ -210,8 +211,8 @@
     <div id="npc-schedule-list"></div>
     <button class="small" onclick="addScheduleRow()">+ Adicionar Horário</button>
 
-    <h3>6. Diálogos por Condição e Prioridade</h3>
-    <div class="subtitle" style="margin-bottom:8px;">O jogo sempre escolhe o bloco de maior prioridade cujas condições forem verdadeiras no momento.</div>
+    <h3>6. Diálogos por Condição, Reputação e Prioridade</h3>
+    <div class="subtitle" style="margin-bottom:8px;">Blocos com Reputação específica (ex: Órfão Estigma) deixam de aparecer automaticamente quando o jogador evolui para outro status (ex: Elite Reconhecida).</div>
     <div id="npc-dialogue-list"></div>
     <button class="small" onclick="addDialogueBlock()">+ Adicionar Bloco de Diálogo</button>
 
@@ -341,7 +342,6 @@
 </div>
 
 <script>
-// ==================== LISTAS CANÔNICAS ====================
 const AFFILIATIONS = [
   "Academia (Administração)",
   "Academia (Aprendiz)",
@@ -402,7 +402,20 @@ const HEART_MILESTONES = [
 
 const DIALOGUE_CONTEXTS = [
   "Qualquer", "Manhã", "Tarde", "Noite", "Vento Leste",
-  "Chuva", "Pós-Prova", "Em Missão", "Namoro", "União"
+  "Chuva", "Pós-Prova", "Equinócio", "Solstício", "Vigília",
+  "Rito da Forja", "Em Missão", "Namoro", "União"
+];
+
+const REP_STATUSES = [
+  "Qualquer",
+  "Aprendiz (Academia)",
+  "Capitão em Potencial",
+  "Integrante de Esquadrão",
+  "Caçador de Guilda",
+  "Órfão (Estigma)",
+  "Órfão (Respeitado)",
+  "Elite Reconhecida (Arconte)",
+  "Substrato (Civil)"
 ];
 
 let npcs = [];
@@ -417,7 +430,6 @@ let currentSchedule = [];
 let currentDialogues = [];
 let currentRecipe = [];
 
-// ==================== UTILITÁRIOS ====================
 function utf8ToBase64(str) {
   const bytes = new TextEncoder().encode(str);
   let bin = "";
@@ -467,16 +479,23 @@ function defaultSkillsObj(isApprentice = true) {
   return obj;
 }
 
-// ==================== MIGRAÇÃO SUAVE ====================
 function normalizeNpc(n) {
   const schedule = Array.isArray(n.schedule) ? n.schedule : [
     { time: "07:00", location: "Pátio", x: n.routine?.manha?.[0] ?? 220, y: n.routine?.manha?.[1] ?? 180, pace: "Parado" },
     { time: "13:00", location: "Pátio", x: n.routine?.tarde?.[0] ?? 320, y: n.routine?.tarde?.[1] ?? 220, pace: "Caminhando" },
     { time: "19:00", location: "Alojamento", x: n.routine?.noite?.[0] ?? 150, y: n.routine?.noite?.[1] ?? 260, pace: "Parado" }
   ];
-  const dialogueBlocks = Array.isArray(n.dialogueBlocks) ? n.dialogueBlocks : [
-    { priority: "Base", minHearts: 0, context: "Qualquer", lines: Array.isArray(n.dialogues) ? n.dialogues : ["Olá."] }
+  const rawBlocks = Array.isArray(n.dialogueBlocks) ? n.dialogueBlocks : [
+    { priority: "Base", minHearts: 0, context: "Qualquer", repStatus: "Qualquer", lines: Array.isArray(n.dialogues) ? n.dialogues : ["Olá."] }
   ];
+  const dialogueBlocks = rawBlocks.map(b => ({
+    priority: b.priority || "Base",
+    minHearts: Number(b.minHearts) || 0,
+    context: b.context || "Qualquer",
+    repStatus: b.repStatus || "Qualquer",
+    lines: Array.isArray(b.lines) ? b.lines : ["Olá."]
+  }));
+
   const affMap = { "Academia": "Academia (Aprendiz)", "Rubrum": "Guilda Rubrum", "Cyaneus": "Guilda Cyaneus", "Viridis": "Guilda Viridis", "Aurantius": "Guilda Aurantius", "Brunneus": "Guilda Brunneus", "Flavum": "Guilda Flavum", "Purpura": "Guilda Purpura", "Substrato": "Substrato / Civil" };
   const affiliation = n.affiliation || affMap[n.guild] || "Academia (Aprendiz)";
   const isApprentice = affiliation.includes("Aprendiz");
@@ -544,7 +563,6 @@ function normalizeItem(it) {
   };
 }
 
-// ==================== GITHUB API ====================
 function getConfig() {
   return {
     owner: document.getElementById("gh-owner").value.trim(),
@@ -618,13 +636,13 @@ async function saveAllToGitHub() {
   try {
     for (const [path, b64] of Object.entries(pendingImages)) {
       setStatus(`Enviando imagem: ${path}...`);
-      await ghPutFile(path, b64, `Estúdio v2.1: upload ${path}`);
+      await ghPutFile(path, b64, `Estúdio v2.2: upload ${path}`);
     }
     pendingImages = {};
     setStatus("Salvando dados/npcs.json...");
-    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v2.1: atualizar NPCs");
+    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v2.2: atualizar NPCs");
     setStatus("Salvando dados/itens.json...");
-    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v2.1: atualizar Itens");
+    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v2.2: atualizar Itens");
     markDirty(false);
     setStatus("✔ Tudo salvo no GitHub com sucesso!");
   } catch (e) {
@@ -632,7 +650,6 @@ async function saveAllToGitHub() {
   }
 }
 
-// ==================== NAVEGAÇÃO ====================
 function switchTab(tab) {
   document.getElementById("tab-npcs").classList.toggle("active", tab === "npcs");
   document.getElementById("tab-itens").classList.toggle("active", tab === "itens");
@@ -644,7 +661,6 @@ function openGame() {
   window.open(owner && repo ? `https://${owner}.github.io/${repo}/` : "index.html", "_blank");
 }
 
-// ==================== NPCS ====================
 function refreshRoleFilter() {
   const roles = [...new Set(npcs.map(n => n.role).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   populateSelect("f-npc-role", roles, true);
@@ -744,7 +760,6 @@ function renderTraits() {
   }).join("");
 }
 
-// ==================== SKILLS DO NPC ====================
 function renderNpcSkills() {
   const auto = document.getElementById("npc-auto-progress").checked;
   const phase = document.getElementById("npc-start-phase").value;
@@ -817,7 +832,6 @@ function applySkillPreset(type) {
   renderNpcSkills();
 }
 
-// ==================== ROTINA & DIÁLOGOS ====================
 function renderSchedule() {
   document.getElementById("npc-schedule-list").innerHTML = currentSchedule.map((row, idx) => `
     <div class="sub-card">
@@ -850,7 +864,7 @@ function addScheduleRow() {
 function renderDialogues() {
   document.getElementById("npc-dialogue-list").innerHTML = currentDialogues.map((b, idx) => `
     <div class="sub-card">
-      <div class="grid-3">
+      <div class="grid-4">
         <div>
           <label>Prioridade</label>
           <select onchange="currentDialogues[${idx}].priority=this.value">
@@ -858,9 +872,15 @@ function renderDialogues() {
           </select>
         </div>
         <div>
-          <label>Relacionamento Mínimo</label>
+          <label>Relacionamento Mín.</label>
           <select onchange="currentDialogues[${idx}].minHearts=Number(this.value)">
             ${HEART_MILESTONES.map(h => `<option value="${h.val}" ${Number(b.minHearts)===h.val?'selected':''}>${h.label}</option>`).join("")}
+          </select>
+        </div>
+        <div>
+          <label>Reputação / Status</label>
+          <select onchange="currentDialogues[${idx}].repStatus=this.value">
+            ${REP_STATUSES.map(r => `<option value="${r}" ${(b.repStatus||'Qualquer')===r?'selected':''}>${r}</option>`).join("")}
           </select>
         </div>
         <div>
@@ -878,7 +898,7 @@ function renderDialogues() {
     </div>`).join("");
 }
 function addDialogueBlock() {
-  currentDialogues.push({ priority: "Média", minHearts: 2, context: "Qualquer", lines: [""] });
+  currentDialogues.push({ priority: "Média", minHearts: 0, repStatus: "Qualquer", context: "Qualquer", lines: [""] });
   renderDialogues();
 }
 
@@ -915,7 +935,6 @@ function applyNpcForm() {
   setStatus(`Ficha de "${cur.name}" atualizada. Clique em "Salvar Tudo no GitHub" para gravar na nuvem.`);
 }
 
-// ==================== ITENS ====================
 function renderItemList() {
   const fCat = document.getElementById("f-item-cat").value;
   const list = items.map((it, i) => ({ it, i })).filter(({ it }) => !fCat || it.category === fCat);
@@ -1045,7 +1064,6 @@ function applyItemForm() {
   setStatus(`Item "${cur.name}" atualizado. Clique em "Salvar Tudo no GitHub" para gravar na nuvem.`);
 }
 
-// ==================== UPLOAD DE ARTES ====================
 function uploadAsset(e, group, field) {
   const file = e.target.files[0];
   if (!file) return;
