@@ -2,10 +2,10 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Estúdio Prothelos v2.3</title>
+  <title>Estúdio Prothelos v3.0</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
-    body { background: #111413; color: #d8dcd3; padding: 18px; max-width: 1240px; margin: 0 auto; }
+    body { background: #111413; color: #d8dcd3; padding: 18px; max-width: 1280px; margin: 0 auto; }
     header {
       display: flex; justify-content: space-between; align-items: center;
       border-bottom: 1px solid #2e3632; padding-bottom: 12px; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
@@ -39,14 +39,17 @@
     button:hover { background: #36443d; }
     button.primary { background: #6e4537; border-color: #99624e; color: #fff; }
     button.primary:hover { background: #855342; }
+    button.accent { background: #31473b; border-color: #5b826d; color: #e4f2ea; }
+    button.accent:hover { background: #3d594a; }
     button.danger { background: #472424; border-color: #703838; color: #f2cccc; }
     button.small { padding: 4px 8px; font-size: 11px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    button.tool-btn.active { background: #6e4537; border-color: #c7a97b; color: #fff; font-weight: bold; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .tab { padding: 8px 16px; background: #191e1c; border: 1px solid #2c3530; cursor: pointer; font-size: 13px; border-radius: 3px 3px 0 0; }
     .tab.active { background: #29322d; border-color: #c7a97b; color: #c7a97b; font-weight: bold; }
-    .workspace { display: grid; grid-template-columns: 300px 1fr; gap: 14px; align-items: start; }
+    .workspace { display: grid; grid-template-columns: 290px 1fr; gap: 14px; align-items: start; }
     .filter-box { background: #131715; border: 1px solid #252d29; padding: 10px; margin-bottom: 10px; border-radius: 3px; display: flex; flex-direction: column; gap: 8px; }
-    .list-scroll { max-height: 680px; overflow-y: auto; }
+    .list-scroll { max-height: 660px; overflow-y: auto; }
     .list-item {
       padding: 9px 10px; background: #131715; border: 1px solid #262e2a; margin-bottom: 6px;
       cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 13px; border-radius: 3px;
@@ -69,8 +72,14 @@
       padding: 5px 10px; font-size: 12px; border-radius: 14px; cursor: pointer;
     }
     .trait-btn.active { background: #4a3a26; border-color: #c7a97b; color: #f5e2c4; font-weight: bold; }
-    .behavior-box { background: #131715; border-left: 2px solid #7d9685; padding: 8px 10px; font-size: 12px; color: #b6c2b9; margin-bottom: 10px; }
+    .behavior-box { background: #131715; border-left: 2px solid #7d9685; padding: 8px 10px; font-size: 12px; color: #b6c2b9; margin-bottom: 8px; }
+    .suggest-box {
+      background: #141c18; border: 1px solid #31473b; padding: 9px 12px; font-size: 12px;
+      color: #c7d9ce; border-radius: 3px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
     .info-note { background: #141a17; border: 1px solid #2b3831; padding: 7px 10px; font-size: 11px; color: #9eb0a5; border-radius: 3px; margin: 6px 0 10px; }
+    .warn-note { background: #2b1d17; border: 1px solid #754736; padding: 8px 10px; font-size: 12px; color: #f0c9b9; border-radius: 3px; margin: 8px 0; }
     .sub-card { background: #131715; border: 1px solid #28302c; padding: 10px; margin-bottom: 8px; border-radius: 3px; }
     .row-inline { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
     .check-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin: 8px 0; font-size: 13px; }
@@ -80,6 +89,13 @@
     .data-table th { background: #1e2522; color: #c7a97b; font-size: 11px; }
     .data-table input, .data-table select { padding: 4px 6px; font-size: 12px; }
     .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+    .swatch-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .swatch { width: 22px; height: 22px; border-radius: 3px; border: 1px solid #555; cursor: pointer; }
+    .toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    #map-canvas {
+      border: 2px solid #3c4741; background: #1b201d; cursor: crosshair;
+      display: block; max-width: 100%; height: auto;
+    }
     .actions-row { display: flex; gap: 10px; margin-top: 16px; justify-content: space-between; border-top: 1px solid #2c3530; padding-top: 12px; }
     .hidden { display: none; }
   </style>
@@ -88,8 +104,8 @@
 
 <header>
   <div>
-    <h1>ESTÚDIO PROTHELOS v2.3</h1>
-    <div class="subtitle">Editor de Conteúdo em Nuvem — NPCs, Spritesheets 4x4, Reputação e Itens</div>
+    <h1>ESTÚDIO PROTHELOS v3.0</h1>
+    <div class="subtitle">Fase 2 — NPCs, Itens, Protagonista Customizável e Editor Visual de Mapas</div>
   </div>
   <div class="header-actions">
     <span id="unsaved-badge" class="unsaved-badge">● Alterações não salvas</span>
@@ -114,6 +130,8 @@
 <div class="tabs">
   <div class="tab active" id="tab-npcs" onclick="switchTab('npcs')">NPCs e Personagens</div>
   <div class="tab" id="tab-itens" onclick="switchTab('itens')">Itens e Equipamentos</div>
+  <div class="tab" id="tab-protag" onclick="switchTab('protag')">Protagonista (Visual & Faixa)</div>
+  <div class="tab" id="tab-mapas" onclick="switchTab('mapas')">Mapas e Cenários</div>
 </div>
 
 <!-- ==================== ABA NPCS ==================== -->
@@ -136,7 +154,7 @@
       <div><label>Região Atual</label><select id="npc-region"></select></div>
     </div>
     <div class="grid-3">
-      <div><label>Filiação</label><select id="npc-aff"></select></div>
+      <div><label>Filiação</label><select id="npc-aff" onchange="updatePersonalitySuggestion()"></select></div>
       <div><label>Papel / Cargo (ex: Colega, Instrutor)</label><input id="npc-role"></div>
       <div>
         <label>Tipo no Gameplay</label>
@@ -155,18 +173,27 @@
       <label>Cor provisória: <input type="color" id="npc-color" value="#6c8a7a" style="width:36px; height:24px; padding:1px;"></label>
     </div>
     <div class="info-note">
-      <strong>Vínculo Familiar (até 15 ❤):</strong> Ativado automaticamente pelo motor do jogo para membros do seu esquadrão, parceiro(a), filhos e pais.
+      <strong>Vínculo Familiar (até 15 ❤):</strong> Ativado automaticamente no jogo para membros do seu esquadrão, parceiro(a), filhos e pais.
     </div>
 
     <h3>2. Personalidade (Comportamento In-Game — escolha até 3)</h3>
     <div class="trait-grid" id="npc-traits"></div>
     <div class="behavior-box" id="npc-behavior-preview">Selecione traços acima para ver como este NPC se comportará no jogo.</div>
+    <div class="suggest-box">
+      <div id="personality-suggest-text">Selecione traços de personalidade para sugerir uma distribuição inicial coerente.</div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <label style="display:flex; gap:5px; align-items:center; margin:0; cursor:pointer; color:#b8d4c3;">
+          <input type="checkbox" id="auto-apply-traits" checked> Auto-ajustar skills
+        </label>
+        <button type="button" class="accent small" onclick="applyPersonalitySkills()">✨ Aplicar Sugestão</button>
+      </div>
+    </div>
 
     <h3>3. Skills Iniciais e Progressão por Fase (1 a 10)</h3>
     <div class="grid-2" style="align-items:center;">
       <div>
         <label>Fase Inicial do NPC</label>
-        <select id="npc-start-phase" onchange="renderNpcSkills()">
+        <select id="npc-start-phase" onchange="onPhaseChange()">
           <option value="Ciclo 1">1º Ciclo (Aprendiz)</option>
           <option value="Ciclo 2">2º Ciclo (Esquadrão)</option>
           <option value="Ciclo 3">3º Ciclo (Torneio)</option>
@@ -181,17 +208,18 @@
     </div>
     <div class="preset-row">
       <span class="subtitle">Modelos rápidos:</span>
-      <button type="button" class="small" onclick="applySkillPreset('aprendiz')">Aprendiz (Nv. 1–2, +1/fase)</button>
-      <button type="button" class="small" onclick="applySkillPreset('guilda')">Foco na Filiação (+2 na principal)</button>
-      <button type="button" class="small" onclick="applySkillPreset('veterano')">Veterano / Instrutor (Nv. 6–8, fixo)</button>
-      <button type="button" class="small" onclick="applySkillPreset('elite')">Elite / Mestre (Nv. 8–10, fixo)</button>
+      <button type="button" class="accent small" onclick="applyPersonalitySkills()">✨ Baseado na Personalidade</button>
+      <button type="button" class="small" onclick="applySkillPreset('aprendiz')">Aprendiz Neutro</button>
+      <button type="button" class="small" onclick="applySkillPreset('guilda')">Foco na Filiação</button>
+      <button type="button" class="small" onclick="applySkillPreset('veterano')">Veterano / Instrutor</button>
+      <button type="button" class="small" onclick="applySkillPreset('elite')">Elite / Mestre</button>
     </div>
     <table class="data-table" id="npc-skills-table"></table>
 
     <h3>4. Artes — Retrato e Spritesheet (.png fundo transparente)</h3>
     <div class="art-row">
       <div class="art-card">
-        <label>Retrato do Diálogo (imagem única, ex: 64×64)</label>
+        <label>Retrato do Diálogo</label>
         <div class="preview-box" id="prev-npc-portrait"><span class="subtitle">—</span></div>
         <input type="file" id="file-npc-portrait" accept="image/png,image/webp" onchange="uploadAsset(event, 'npc', 'portrait')">
         <div class="subtitle" id="lbl-npc-portrait" style="margin-top:4px;">Sem arquivo</div>
@@ -213,12 +241,11 @@
       </div>
     </div>
 
-    <h3>5. Rotina por Horários</h3>
+    <h3>5. Rotina por Horários (Sala + Coordenada)</h3>
     <div id="npc-schedule-list"></div>
     <button class="small" onclick="addScheduleRow()">+ Adicionar Horário</button>
 
     <h3>6. Diálogos por Condição, Reputação e Prioridade</h3>
-    <div class="subtitle" style="margin-bottom:8px;">Blocos com Reputação específica (ex: Órfão Estigma) deixam de aparecer automaticamente quando o jogador evolui para outro status (ex: Elite Reconhecida).</div>
     <div id="npc-dialogue-list"></div>
     <button class="small" onclick="addDialogueBlock()">+ Adicionar Bloco de Diálogo</button>
 
@@ -245,11 +272,10 @@
   <div class="panel" id="item-editor">
     <h3 style="margin-top:0;">1. Dados Básicos</h3>
     <div class="grid-3">
-      <div><label>ID Fixo (ex: item_lamina_treino)</label><input id="item-id"></div>
+      <div><label>ID Fixo</label><input id="item-id"></div>
       <div><label>Nome do Item</label><input id="item-name"></div>
       <div><label>Categoria</label><select id="item-cat"></select></div>
     </div>
-
     <div class="grid-4">
       <div><label>Preço Base (Moedas)</label><input id="item-price" type="number" value="10" oninput="renderQualityPreview()"></div>
       <div><label>Durabilidade Base (0 = infinito)</label><input id="item-durability" type="number" value="0" oninput="renderQualityPreview()"></div>
@@ -267,24 +293,18 @@
           <option value="Ferramenta">Ferramenta de Trabalho/Pesca</option>
         </select>
       </div>
-      <div><label>Valor do Efeito (ex: +20)</label><input id="item-effect-val" placeholder="ex: +15"></div>
+      <div><label>Valor do Efeito</label><input id="item-effect-val" placeholder="ex: +15"></div>
     </div>
-
     <div class="check-row">
       <label><input type="checkbox" id="item-giftable"> Pode ser dado como Presente</label>
-      <label><input type="checkbox" id="item-has-quality" onchange="toggleQualitySection()"> Possui Sistema de Qualidade (Skill → Preço/Durabilidade)</label>
-      <label><input type="checkbox" id="item-craftable" onchange="toggleCraftSection()"> Item Fabricável (Receita + Minigame)</label>
+      <label><input type="checkbox" id="item-has-quality" onchange="toggleQualitySection()"> Sistema de Qualidade</label>
+      <label><input type="checkbox" id="item-craftable" onchange="toggleCraftSection()"> Item Fabricável</label>
     </div>
-
-    <div id="gift-prefs-box" class="grid-2">
-      <div><label>NPCs que Amam este presente (IDs separados por vírgula)</label><input id="item-gift-love" placeholder="ex: npc_tessa, npc_varen"></div>
-      <div><label>NPCs que Odeiam este presente</label><input id="item-gift-hate" placeholder="ex: npc_fulano"></div>
+    <div class="grid-2">
+      <div><label>NPCs que Amam (IDs separados por vírgula)</label><input id="item-gift-love"></div>
+      <div><label>NPCs que Odeiam</label><input id="item-gift-hate"></div>
     </div>
-
-    <div style="margin-bottom:10px;">
-      <label>Descrição</label>
-      <textarea id="item-desc"></textarea>
-    </div>
+    <div style="margin-bottom:10px;"><label>Descrição</label><textarea id="item-desc"></textarea></div>
 
     <h3>2. Artes (Ícone e Movimento)</h3>
     <div class="grid-2">
@@ -303,11 +323,9 @@
     </div>
 
     <div id="quality-section" class="hidden">
-      <h3>3. Escala de Qualidade (Impacto em Preço e Durabilidade)</h3>
-      <div class="subtitle">A skill do jogador e o desempenho no minigame determinam a qualidade ao fabricar.</div>
+      <h3>3. Escala de Qualidade</h3>
       <table class="data-table" id="quality-preview"></table>
     </div>
-
     <div id="craft-section" class="hidden">
       <h3>4. Condições de Fabricação</h3>
       <div class="grid-4">
@@ -323,19 +341,19 @@
             <option value="sentido">Sentido e Diplomacia (Purpura)</option>
           </select>
         </div>
-        <div><label>Nível Mínimo da Skill (1–10)</label><input id="craft-lvl" type="number" min="1" max="10" value="1"></div>
+        <div><label>Nível Mínimo (1–10)</label><input id="craft-lvl" type="number" min="1" max="10" value="1"></div>
         <div>
-          <label>Minigame Associado</label>
+          <label>Minigame</label>
           <select id="craft-minigame">
-            <option value="forja">Forja e Reparo (Aurantius)</option>
-            <option value="alquimia">Alquimia / Coleta (Viridis)</option>
-            <option value="engenharia">Montagem / Leitura Estrutural (Brunneus)</option>
-            <option value="nenhum">Nenhum (Fabricação direta)</option>
+            <option value="forja">Forja e Reparo</option>
+            <option value="alquimia">Alquimia / Coleta</option>
+            <option value="engenharia">Montagem / Leitura Estrutural</option>
+            <option value="nenhum">Nenhum</option>
           </select>
         </div>
-        <div><label>Desempenho Mínimo (%)</label><input id="craft-min-score" type="number" min="0" max="100" value="60"></div>
+        <div><label>Desempenho Mín. (%)</label><input id="craft-min-score" type="number" min="0" max="100" value="60"></div>
       </div>
-      <label>Receita (Ingredientes necessários)</label>
+      <label>Receita (Ingredientes)</label>
       <div id="craft-recipe-list"></div>
       <button class="small" onclick="addRecipeRow()">+ Adicionar Ingrediente</button>
     </div>
@@ -347,35 +365,364 @@
   </div>
 </div>
 
+<!-- ==================== ABA PROTAGONISTA ==================== -->
+<div id="view-protag" class="workspace hidden">
+  <div class="panel" style="text-align:center;">
+    <h3 style="margin-top:0;">Prévia Animada (4 Direções)</h3>
+    <canvas id="protag-preview-canvas" width="240" height="240" style="background:#0f1311; border:1px solid #353f3a; image-rendering:pixelated; margin:8px auto; display:block;"></canvas>
+    <div style="display:flex; justify-content:center; gap:6px; margin-bottom:10px;">
+      <button class="small" onclick="protagAnimMoving=!protagAnimMoving">⏯ Alternar Parada (Respirando) / Andando</button>
+    </div>
+    <button class="accent" style="width:100%; margin-bottom:8px;" onclick="exportProtagSpritesheet()">⬇ Baixar Spritesheet 4×4 (.png)</button>
+    <div class="subtitle">O motor do jogo monta as camadas automaticamente em tempo real — você não precisa subir imagens se não quiser.</div>
+  </div>
+
+  <div class="panel">
+    <h3 style="margin-top:0;">1. Corpo, Pele e Cabelo</h3>
+    <div class="grid-3">
+      <div><label>Nome Padrão</label><input id="pr-name" oninput="syncProtagFromForm()"></div>
+      <div>
+        <label>Sexo / Silhueta</label>
+        <select id="pr-body" onchange="syncProtagFromForm()">
+          <option value="Feminino">Feminino</option>
+          <option value="Masculino">Masculino</option>
+          <option value="Neutro">Neutro</option>
+        </select>
+      </div>
+      <div>
+        <label>Tom de Pele</label>
+        <input type="color" id="pr-skin" value="#d1ad90" style="height:34px; padding:2px;" oninput="syncProtagFromForm()">
+        <div class="swatch-row">
+          <div class="swatch" style="background:#f0d2b8" onclick="setProtagColor('pr-skin','#f0d2b8')"></div>
+          <div class="swatch" style="background:#d1ad90" onclick="setProtagColor('pr-skin','#d1ad90')"></div>
+          <div class="swatch" style="background:#b0805c" onclick="setProtagColor('pr-skin','#b0805c')"></div>
+          <div class="swatch" style="background:#7a5036" onclick="setProtagColor('pr-skin','#7a5036')"></div>
+          <div class="swatch" style="background:#4a2f21" onclick="setProtagColor('pr-skin','#4a2f21')"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label>Penteado</label>
+        <select id="pr-hair-style" onchange="syncProtagFromForm()">
+          <option value="Curto">Curto</option>
+          <option value="Médio">Médio</option>
+          <option value="Longo">Longo</option>
+          <option value="Rabo de Cavalo">Rabo de Cavalo</option>
+          <option value="Trança">Trança</option>
+          <option value="Raspado">Raspado</option>
+        </select>
+      </div>
+      <div>
+        <label>Cor do Cabelo</label>
+        <input type="color" id="pr-hair-color" value="#3a2b23" style="height:34px; padding:2px;" oninput="syncProtagFromForm()">
+        <div class="swatch-row">
+          <div class="swatch" style="background:#1c1b1b" onclick="setProtagColor('pr-hair-color','#1c1b1b')"></div>
+          <div class="swatch" style="background:#3a2b23" onclick="setProtagColor('pr-hair-color','#3a2b23')"></div>
+          <div class="swatch" style="background:#7d4a2d" onclick="setProtagColor('pr-hair-color','#7d4a2d')"></div>
+          <div class="swatch" style="background:#b5945b" onclick="setProtagColor('pr-hair-color','#b5945b')"></div>
+          <div class="swatch" style="background:#8a3a2b" onclick="setProtagColor('pr-hair-color','#8a3a2b')"></div>
+          <div class="swatch" style="background:#c4c7c2" onclick="setProtagColor('pr-hair-color','#c4c7c2')"></div>
+        </div>
+      </div>
+    </div>
+
+    <h3>2. Vestimenta (Camada Tática)</h3>
+    <div class="grid-2">
+      <div>
+        <label>Roupa Superior</label>
+        <select id="pr-top-style" onchange="syncProtagFromForm()">
+          <option value="Camisa Tática">Camisa Tática (Academia)</option>
+          <option value="Colete de Couro">Colete Tático de Couro</option>
+          <option value="Casaco de Inverno">Casaco de Inverno (Sede)</option>
+        </select>
+        <label style="margin-top:6px;">Cor da Roupa Superior</label>
+        <input type="color" id="pr-top-color" value="#4c564b" style="height:32px; padding:2px;" oninput="syncProtagFromForm()">
+      </div>
+      <div>
+        <label>Roupa Inferior</label>
+        <select id="pr-bot-style" onchange="syncProtagFromForm()">
+          <option value="Calça Tática">Calça Tática</option>
+          <option value="Saia / Túnica Tática">Saia / Túnica Tática</option>
+        </select>
+        <label style="margin-top:6px;">Cor da Roupa Inferior</label>
+        <input type="color" id="pr-bot-color" value="#343734" style="height:32px; padding:2px;" oninput="syncProtagFromForm()">
+      </div>
+    </div>
+
+    <h3>3. A Faixa (Identidade da Guilda — bloqueada se Civil)</h3>
+    <div class="check-row">
+      <label><input type="checkbox" id="pr-sim-civil" onchange="syncProtagFromForm()"> Simular status Substrato (Civil) — bloqueia o uso de Faixa</label>
+    </div>
+    <div id="pr-civil-warn" class="warn-note hidden">
+      Protagonista Civil (Substrato): o uso de Faixa de Caçador está bloqueado por protocolo da Caçada.
+    </div>
+    <div class="grid-2" id="pr-sash-controls">
+      <div>
+        <label>Modo de Uso da Faixa</label>
+        <select id="pr-sash-style" onchange="syncProtagFromForm()">
+          <option value="Enrolada no pescoço (cachecol)">Enrolada no pescoço (cachecol)</option>
+          <option value="Aberta no pescoço">Aberta no pescoço</option>
+          <option value="Amarrada na cintura">Amarrada na cintura</option>
+          <option value="Na cabeça / testa">Na cabeça / testa</option>
+          <option value="Amarrada no braço">Amarrada no braço</option>
+          <option value="Nenhuma">Sem faixa (fora de serviço)</option>
+        </select>
+      </div>
+      <div>
+        <label>Cor da Faixa (Guildas / Órfãos / Academia)</label>
+        <input type="color" id="pr-sash-color" value="#8c4a3e" style="height:34px; padding:2px;" oninput="syncProtagFromForm()">
+        <div class="swatch-row">
+          <div class="swatch" title="Rubrum" style="background:#8c322b" onclick="setProtagColor('pr-sash-color','#8c322b')"></div>
+          <div class="swatch" title="Cyaneus" style="background:#2d5678" onclick="setProtagColor('pr-sash-color','#2d5678')"></div>
+          <div class="swatch" title="Viridis" style="background:#386641" onclick="setProtagColor('pr-sash-color','#386641')"></div>
+          <div class="swatch" title="Aurantius" style="background:#b86228" onclick="setProtagColor('pr-sash-color','#b86228')"></div>
+          <div class="swatch" title="Brunneus" style="background:#6b4c35" onclick="setProtagColor('pr-sash-color','#6b4c35')"></div>
+          <div class="swatch" title="Flavum" style="background:#bfa036" onclick="setProtagColor('pr-sash-color','#bfa036')"></div>
+          <div class="swatch" title="Purpura" style="background:#613b6e" onclick="setProtagColor('pr-sash-color','#613b6e')"></div>
+          <div class="swatch" title="Órfãos / Elite (Preta)" style="background:#222527" onclick="setProtagColor('pr-sash-color','#222527')"></div>
+          <div class="swatch" title="Academia (Cinza)" style="background:#6e7370" onclick="setProtagColor('pr-sash-color','#6e7370')"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ABA MAPAS E CENÁRIOS ==================== -->
+<div id="view-mapas" class="workspace hidden">
+  <div class="panel">
+    <button class="primary" style="width:100%; margin-bottom:10px;" onclick="newMap()">+ Novo Mapa / Sala</button>
+    <div id="map-list" class="list-scroll"></div>
+    <div class="info-note" style="margin-top:10px;">
+      <strong>Grade 20×12 (800×480):</strong> Clique ou arraste no mapa à direita para pintar paredes, água animada, portas ou objetos interativos.
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="grid-4">
+      <div><label>ID do Mapa (sem espaços)</label><input id="map-id" oninput="updateCurrentMapMeta()"></div>
+      <div><label>Nome Visível</label><input id="map-name" oninput="updateCurrentMapMeta()"></div>
+      <div>
+        <label>Ambiente / Partículas</label>
+        <select id="map-ambience" onchange="updateCurrentMapMeta()">
+          <option value="Nenhum">Interior / Calmo</option>
+          <option value="Vento">Vento / Folhas (Externo)</option>
+          <option value="Nevoa">Névoa Vulcânica / Fumarola</option>
+        </select>
+      </div>
+      <div>
+        <label>Cor do Piso Base</label>
+        <input type="color" id="map-floor" value="#242925" style="height:34px; padding:2px;" oninput="updateCurrentMapMeta()">
+      </div>
+    </div>
+
+    <div class="grid-2" style="align-items:end; margin-bottom:10px;">
+      <div>
+        <label>Imagem Estática de Fundo (.png 800×480 — opcional)</label>
+        <input type="file" id="file-map-bg" accept="image/png,image/webp,image/jpeg" onchange="uploadMapBg(event)">
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; justify-content:space-between;">
+        <span class="subtitle" id="lbl-map-bg">Sem imagem (usando piso base)</span>
+        <button class="danger small" onclick="clearMapBg()">Remover Fundo</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="tool-btn active" id="tool-wall" onclick="setMapTool('wall')">🧱 Parede / Bloqueio</button>
+      <button class="tool-btn" id="tool-water" onclick="setMapTool('water')">🌊 Água Animada</button>
+      <button class="tool-btn" id="tool-door" onclick="setMapTool('door')">🚪 Porta / Passagem</button>
+      <button class="tool-btn" id="tool-obj" onclick="setMapTool('obj')">📦 Objeto Interativo</button>
+      <button class="tool-btn" id="tool-erase" onclick="setMapTool('erase')">🧹 Borracha</button>
+    </div>
+
+    <!-- Opções contextuais de Porta ou Objeto -->
+    <div id="map-tool-door-cfg" class="sub-card hidden">
+      <div class="grid-4" style="margin-bottom:0;">
+        <div><label>Rótulo da Porta</label><input id="door-label" value="SAÍDA"></div>
+        <div><label>Mapa Destino</label><select id="door-target-map"></select></div>
+        <div><label>Coluna Destino (1–18)</label><input id="door-tx" type="number" min="1" max="18" value="2"></div>
+        <div><label>Linha Destino (1–10)</label><input id="door-ty" type="number" min="1" max="10" value="5"></div>
+      </div>
+    </div>
+
+    <div id="map-tool-obj-cfg" class="sub-card hidden">
+      <div class="grid-3" style="margin-bottom:0;">
+        <div><label>Nome do Objeto</label><input id="obj-label" value="Cama / Alojamento"></div>
+        <div>
+          <label>Ação ao Interagir [E]</label>
+          <select id="obj-action">
+            <option value="sleep">Dormir / Avançar Dia</option>
+            <option value="class">Aula do Dia (+XP / +4h)</option>
+            <option value="text">Ler Mural / Diálogo</option>
+            <option value="fish">Ponto de Pesca (Viridis)</option>
+            <option value="forge">Bancada de Forja (Aurantius)</option>
+          </select>
+        </div>
+        <div><label>Texto / Descrição</label><input id="obj-text" value="Um aviso afixado no mural da Academia."></div>
+      </div>
+    </div>
+
+    <canvas id="map-canvas" width="800" height="480"></canvas>
+    <div class="actions-row">
+      <button class="danger" onclick="deleteCurrentMap()">Excluir Mapa</button>
+      <span class="subtitle">Todas as alterações no mapa já ficam prontas para "☁ Salvar Tudo no GitHub".</span>
+    </div>
+  </div>
+</div>
+
 <script>
+
+function drawPaperDoll(ctx, cfg, x, y, size, dir, frame, isMoving, breathPhase, isCivil) {
+  // dir: 0=baixo, 1=esquerda, 2=direita, 3=cima | frame: 0..3
+  const p = size / 16; // escala de 1 pixel lógico (16x16)
+  const bobY = isMoving ? ((frame === 1 || frame === 3) ? -p : 0) : (Math.sin(breathPhase) > 0.35 ? p * 0.45 : 0);
+  const legL = isMoving ? (frame === 1 ? -p : frame === 3 ? p * 0.6 : 0) : 0;
+  const legR = isMoving ? (frame === 3 ? -p : frame === 1 ? p * 0.6 : 0) : 0;
+  const armSwing = isMoving ? (frame === 1 ? -p : frame === 3 ? p : 0) : 0;
+
+  const rect = (gx, gy, gw, gh, col) => {
+    ctx.fillStyle = col;
+    ctx.fillRect(Math.round(x + gx * p), Math.round(y + gy * p + bobY), Math.ceil(gw * p), Math.ceil(gh * p));
+  };
+  const rectNoBob = (gx, gy, gw, gh, col) => {
+    ctx.fillStyle = col;
+    ctx.fillRect(Math.round(x + gx * p), Math.round(y + gy * p), Math.ceil(gw * p), Math.ceil(gh * p));
+  };
+
+  const skin = cfg.skinColor || "#d1ad90";
+  const hair = cfg.hairColor || "#3a2b23";
+  const topCol = cfg.topColor || "#4c564b";
+  const botCol = cfg.bottomColor || "#343734";
+  const sashCol = cfg.sashColor || "#8c4a3e";
+  const outline = "#161817";
+  const boot = "#2a231e";
+  const isFem = cfg.bodyType === "Feminino";
+  const isMasc = cfg.bodyType === "Masculino";
+  const shoulderW = isMasc ? 10 : isFem ? 8 : 9;
+  const shoulderX = Math.floor((16 - shoulderW) / 2);
+
+  // Sombra no chão
+  ctx.fillStyle = "rgba(0,0,0,0.28)";
+  ctx.fillRect(Math.round(x + 3 * p), Math.round(y + 14.5 * p), Math.round(10 * p), Math.round(2 * p));
+
+  // 1. Pernas e Calça/Saia (Parte Inferior)
+  if (dir === 0 || dir === 3) {
+    // Pernas
+    rectNoBob(5, 11 + legL / p * 0.4, 2.6, 3, botCol);
+    rectNoBob(8.4, 11 + legR / p * 0.4, 2.6, 3, botCol);
+    // Botas
+    rectNoBob(5, 13.8 + legL / p * 0.4, 2.6, 1.5, boot);
+    rectNoBob(8.4, 13.8 + legR / p * 0.4, 2.6, 1.5, boot);
+    if (cfg.bottomStyle === "Saia / Túnica Tática") {
+      rect(4.5, 10.5, 7, 2.6, botCol);
+    }
+  } else {
+    // Perfil
+    rectNoBob(6 + legL / p * 0.7, 11, 3.2, 3, botCol);
+    rectNoBob(6.8 + legR / p * 0.7, 11, 3.2, 3, botCol);
+    rectNoBob(6 + legL / p * 0.7, 13.8, 3.2, 1.5, boot);
+    rectNoBob(6.8 + legR / p * 0.7, 13.8, 3.2, 1.5, boot);
+    if (cfg.bottomStyle === "Saia / Túnica Tática") {
+      rect(5, 10.5, 6, 2.5, botCol);
+    }
+  }
+
+  // 2. Tronco e Roupa Superior
+  if (dir === 0 || dir === 3) {
+    rect(shoulderX - 0.5, 7.2, shoulderW + 1, 4.3, outline);
+    rect(shoulderX, 7.6, shoulderW, 3.6, topCol);
+    // Braços
+    rect(shoulderX - 1.4, 7.8 + armSwing / p * 0.4, 1.5, 3, topCol);
+    rect(shoulderX + shoulderW - 0.1, 7.8 - armSwing / p * 0.4, 1.5, 3, topCol);
+    rect(shoulderX - 1.4, 10.5 + armSwing / p * 0.4, 1.5, 1, skin);
+    rect(shoulderX + shoulderW - 0.1, 10.5 - armSwing / p * 0.4, 1.5, 1, skin);
+    // Detalhe por estilo de roupa superior
+    if (cfg.topStyle === "Colete de Couro") {
+      rect(shoulderX + 1.5, 7.8, shoulderW - 3, 3.2, "#5e5042");
+    } else if (cfg.topStyle === "Casaco de Inverno") {
+      rect(shoulderX - 0.5, 10.5, shoulderW + 1, 1.5, topCol);
+    }
+  } else {
+    rect(5, 7.2, 6, 4.3, outline);
+    rect(5.4, 7.6, 5.2, 3.6, topCol);
+    if (cfg.topStyle === "Colete de Couro") rect(6, 7.8, 4, 3.2, "#5e5042");
+    rect(6.8 + armSwing / p * 0.6, 8, 2, 2.8, topCol);
+    rect(6.8 + armSwing / p * 0.6, 10.5, 2, 1, skin);
+  }
+
+  // 3. Cabeça e Rosto
+  rect(4, 1.5, 8, 6.2, outline);
+  rect(4.6, 2.1, 6.8, 5, skin);
+  if (dir === 0) {
+    rect(5.8, 4.4, 1.2, 1.3, "#1f2422");
+    rect(9.0, 4.4, 1.2, 1.3, "#1f2422");
+  } else if (dir === 1) {
+    rect(5.3, 4.4, 1.2, 1.3, "#1f2422");
+  } else if (dir === 2) {
+    rect(9.5, 4.4, 1.2, 1.3, "#1f2422");
+  }
+
+  // 4. Cabelo
+  const hs = cfg.hairStyle || "Médio";
+  if (hs !== "Raspado") {
+    rect(4.2, 1.4, 7.6, 2.1, hair);
+    if (dir === 3) {
+      // Costas: cobre a cabeça toda
+      rect(4.3, 2, 7.4, hs === "Longo" ? 6.5 : hs === "Médio" ? 5.2 : 4.2, hair);
+    } else if (dir === 0) {
+      if (hs === "Médio" || hs === "Longo") {
+        const len = hs === "Longo" ? 6.2 : 4.2;
+        rect(4.0, 2.5, 1.3, len, hair);
+        rect(10.7, 2.5, 1.3, len, hair);
+      }
+      if (hs === "Trança") rect(10.6, 3, 1.4, 6.5, hair);
+    } else {
+      const backX = dir === 1 ? 8.8 : 4.2;
+      rect(backX, 2.2, 3.0, hs === "Longo" ? 6.2 : 4.2, hair);
+      if (hs === "Rabo de Cavalo" || hs === "Trança") {
+        const tailX = dir === 1 ? 11.4 : 2.8;
+        rect(tailX, 3.4, 1.6, 4.8, hair);
+      }
+    }
+  } else {
+    rect(4.6, 1.6, 6.8, 1.2, hair);
+  }
+
+  // 5. A FAIXA (Bloqueada se o protagonista for Substrato/Civil)
+  if (!isCivil && cfg.sashStyle && cfg.sashStyle !== "Nenhuma") {
+    const st = cfg.sashStyle;
+    if (st === "Enrolada no pescoço (cachecol)") {
+      rect(4.6, 6.9, 6.8, 1.5, sashCol);
+      if (dir === 0) rect(8.6, 8.2, 1.6, 2.2, sashCol);
+      if (dir === 3) rect(6.2, 8.2, 1.6, 2.4, sashCol);
+    } else if (st === "Aberta no pescoço") {
+      rect(4.8, 7.1, 6.4, 1.0, sashCol);
+      if (dir === 0) { rect(5.2, 8.0, 1.3, 2.6, sashCol); rect(9.5, 8.0, 1.3, 2.6, sashCol); }
+    } else if (st === "Amarrada na cintura") {
+      rect(shoulderX - 0.2, 10.2, shoulderW + 0.4, 1.2, sashCol);
+      rect(shoulderX + shoulderW - 1.5, 11.2, 1.4, 1.8, sashCol);
+    } else if (st === "Na cabeça / testa") {
+      rect(4.2, 2.6, 7.6, 1.0, sashCol);
+      if (dir === 3) rect(9.5, 3.5, 1.4, 2.6, sashCol);
+    } else if (st === "Amarrada no braço") {
+      if (dir === 0 || dir === 3) rect(shoulderX - 1.5, 8.6 + armSwing / p * 0.4, 1.7, 1.1, sashCol);
+      else rect(6.6 + armSwing / p * 0.6, 8.8, 2.2, 1.1, sashCol);
+    }
+  }
+}
+
+
 const AFFILIATIONS = [
-  "Academia (Administração)",
-  "Academia (Aprendiz)",
-  "Academia (Instrutor sem Guilda)",
-  "Agência",
-  "Anciãos / Aposentados",
-  "Arconte",
-  "Conselho",
-  "Elite (Faixa Preta)",
-  "Guarda do Trono",
-  "Guilda Aurantius",
-  "Guilda Brunneus",
-  "Guilda Cyaneus",
-  "Guilda Flavum",
-  "Guilda Purpura",
-  "Guilda Rubrum",
-  "Guilda Viridis",
-  "Órfãos (Faixa Preta)",
-  "Substrato / Civil"
+  "Academia (Administração)","Academia (Aprendiz)","Academia (Instrutor sem Guilda)",
+  "Agência","Anciãos / Aposentados","Arconte","Conselho","Elite (Faixa Preta)",
+  "Guarda do Trono","Guilda Aurantius","Guilda Brunneus","Guilda Cyaneus",
+  "Guilda Flavum","Guilda Purpura","Guilda Rubrum","Guilda Viridis",
+  "Órfãos (Faixa Preta)","Substrato / Civil"
 ].sort((a, b) => a.localeCompare(b, "pt-BR"));
 
-const REGIONS = ["Leste", "Norte", "Oeste", "Sede", "Sul"].sort((a, b) => a.localeCompare(b, "pt-BR"));
-
-const ITEM_CATEGORIES = [
-  "Alimento", "Arma", "Armadura / Roupa", "Consumível",
-  "Ferramenta", "Material", "Medicina / Alquimia", "Peixe / Coleta", "Relíquia / Especial"
-].sort((a, b) => a.localeCompare(b, "pt-BR"));
-
+const REGIONS = ["Leste","Norte","Oeste","Sede","Sul"].sort((a, b) => a.localeCompare(b, "pt-BR"));
+const ITEM_CATEGORIES = ["Alimento","Arma","Armadura / Roupa","Consumível","Ferramenta","Material","Medicina / Alquimia","Peixe / Coleta","Relíquia / Especial"].sort((a, b) => a.localeCompare(b, "pt-BR"));
 const SKILLS_META = [
   { id: "combate", name: "Combate", guild: "Guilda Rubrum" },
   { id: "tatica", name: "Tática e Defesa", guild: "Guilda Cyaneus" },
@@ -385,62 +732,85 @@ const SKILLS_META = [
   { id: "logistica", name: "Logística e Navegação", guild: "Guilda Flavum" },
   { id: "sentido", name: "Sentido e Diplomacia", guild: "Guilda Purpura" }
 ];
-
 const PERSONALITY_TRAITS = [
-  { id: "analitico", label: "Analítico", effect: "Prioriza observar fraquezas antes de atacar; bônus em Caixa-Preta." },
-  { id: "cauteloso", label: "Cauteloso", effect: "Mantém distância segura e recua se a vida baixar; reduz risco de ferimento." },
-  { id: "competitivo", label: "Competitivo", effect: "Sobe afinidade com vitórias e treinos; pode gerar atrito com outros Competitivos." },
-  { id: "disciplinado", label: "Disciplinado", effect: "Segue ordens da Doutrina à risca; reduz penalidade em esquadrões grandes." },
-  { id: "empatico", label: "Empático", effect: "Prioriza proteger aliados feridos; facilita harmonia no esquadrão." },
-  { id: "impulsivo", label: "Impulsivo", effect: "Avança rápido na vanguarda com mais dano, mas pode ignorar formação." },
-  { id: "leal", label: "Leal", effect: "Ganha bônus forte em corações altos e recusa abandonar aliados." },
-  { id: "pragmatico", label: "Pragmático", effect: "Valoriza eficiência e resultados; prefere presentes úteis a sentimentais." },
-  { id: "rebelde", label: "Rebelde", effect: "Questiona autoridades; pode gerar atrito com Disciplinados, mas brilha em improviso." },
-  { id: "reservado", label: "Reservado", effect: "Demora mais para subir corações iniciais, mas libera diálogos profundos após 6 ❤." }
+  { id: "analitico", label: "Analítico", effect: "Prioriza observar fraquezas antes de atacar; bônus em Caixa-Preta.", weights: { sentido: 3, engenharia: 2, biologia: 1 } },
+  { id: "cauteloso", label: "Cauteloso", effect: "Mantém distância segura e recua se a vida baixar; reduz risco de ferimento.", weights: { tatica: 3, biologia: 2, sentido: 1 } },
+  { id: "competitivo", label: "Competitivo", effect: "Sobe afinidade com vitórias e treinos; pode gerar atrito com outros Competitivos.", weights: { combate: 3, tatica: 1, oficio: 2 } },
+  { id: "disciplinado", label: "Disciplinado", effect: "Segue ordens da Doutrina à risca; reduz penalidade em esquadrões grandes.", weights: { tatica: 3, logistica: 2, combate: 1 } },
+  { id: "empatico", label: "Empático", effect: "Prioriza proteger aliados feridos; facilita harmonia no esquadrão.", weights: { biologia: 3, sentido: 2, logistica: 1 } },
+  { id: "impulsivo", label: "Impulsivo", effect: "Avança rápido na vanguarda com mais dano, mas pode ignorar formação.", weights: { combate: 4, oficio: 1, tatica: -1 } },
+  { id: "leal", label: "Leal", effect: "Ganha bônus forte em corações altos e recusa abandonar aliados.", weights: { tatica: 2, combate: 2, biologia: 1 } },
+  { id: "pragmatico", label: "Pragmático", effect: "Valoriza eficiência e resultados; prefere presentes úteis a sentimentais.", weights: { logistica: 3, oficio: 2, engenharia: 2 } },
+  { id: "rebelde", label: "Rebelde", effect: "Questiona autoridades; pode gerar atrito com Disciplinados, mas brilha em improviso.", weights: { oficio: 3, combate: 2, sentido: 1, logistica: -1 } },
+  { id: "reservado", label: "Reservado", effect: "Demora mais para subir corações iniciais, mas libera diálogos profundos após 6 ❤.", weights: { sentido: 3, engenharia: 2, oficio: 1 } }
 ];
-
+const PHASE_BUDGET = {
+  "Ciclo 1":  { base: 1, pool: 4, maxStart: 3, auto: true },
+  "Ciclo 2":  { base: 2, pool: 5, maxStart: 5, auto: true },
+  "Ciclo 3":  { base: 3, pool: 6, maxStart: 6, auto: true },
+  "Sede":     { base: 4, pool: 7, maxStart: 7, auto: true },
+  "Veterano": { base: 5, pool: 9, maxStart: 9, auto: false },
+  "Elite":    { base: 7, pool: 11, maxStart: 10, auto: false }
+};
 const HEART_MILESTONES = [
   { val: 0, label: "0+ ❤ (Inicial)" }, { val: 2, label: "2+ ❤ (Conhecido)" },
   { val: 4, label: "4+ ❤ (Próximo)" }, { val: 6, label: "6+ ❤ (Confiança)" },
   { val: 8, label: "8+ ❤ (Íntimo)" }, { val: 10, label: "10+ ❤ (Vínculo Pleno)" },
   { val: 15, label: "15+ ❤ (Namoro / Família)" }, { val: 20, label: "20 ❤ (União)" }
 ];
+const DIALOGUE_CONTEXTS = ["Qualquer","Manhã","Tarde","Noite","Vento Leste","Chuva","Pós-Prova","Equinócio","Solstício","Vigília","Rito da Forja","Em Missão","Namoro","União"];
+const REP_STATUSES = ["Qualquer","Aprendiz (Academia)","Capitão em Potencial","Integrante de Esquadrão","Caçador de Guilda","Órfão (Estigma)","Órfão (Respeitado)","Elite Reconhecida (Arconte)","Substrato (Civil)"];
 
-const DIALOGUE_CONTEXTS = [
-  "Qualquer", "Manhã", "Tarde", "Noite", "Vento Leste",
-  "Chuva", "Pós-Prova", "Equinócio", "Solstício", "Vigília",
-  "Rito da Forja", "Em Missão", "Namoro", "União"
+const DEFAULT_PROTAG = {
+  name: "Aprendiz", bodyType: "Feminino", skinColor: "#d1ad90",
+  hairStyle: "Trança", hairColor: "#3a2b23",
+  topStyle: "Camisa Tática", topColor: "#4c564b",
+  bottomStyle: "Calça Tática", bottomColor: "#343734",
+  sashStyle: "Enrolada no pescoço (cachecol)", sashColor: "#6e7370"
+};
+
+function makeBorderWalls() {
+  const w = [];
+  for (let x = 0; x < 20; x++) { w.push([x, 0], [x, 11]); }
+  for (let y = 1; y < 11; y++) { w.push([0, y], [19, y]); }
+  return w;
+}
+
+const DEFAULT_MAPS = [
+  {
+    id: "patio_academia", name: "Pátio da Academia", ambience: "Vento", floorColor: "#242925", bgImage: "",
+    walls: [...makeBorderWalls(), [15, 8], [16, 8], [17, 8]],
+    water: [[16, 2], [17, 2], [18, 2], [16, 3], [17, 3], [18, 3]],
+    doors: [{ x: 1, y: 5, label: "ALOJAMENTO", targetMap: "alojamento", tx: 17, ty: 5 }],
+    objects: [
+      { x: 13, y: 5, label: "Círculo de Aula", action: "class", text: "Local das aulas práticas da Academia." },
+      { x: 15, y: 3, label: "Lagoa de Treino", action: "fish", text: "Águas frias usadas nas aulas da Viridis." },
+      { x: 8, y: 1, label: "Mural da Academia", action: "text", text: "Aviso: O Crisol acontece logo após o Equinócio de Setembro." }
+    ]
+  },
+  {
+    id: "alojamento", name: "Alojamento (1º Ciclo)", ambience: "Nenhum", floorColor: "#272320", bgImage: "",
+    walls: makeBorderWalls(),
+    water: [],
+    doors: [{ x: 18, y: 5, label: "PÁTIO", targetMap: "patio_academia", tx: 2, ty: 5 }],
+    objects: [
+      { x: 3, y: 2, label: "Cama", action: "sleep", text: "Descansar até o amanhecer." },
+      { x: 8, y: 2, label: "Bancada Pessoal", action: "forge", text: "Espaço para manutenção básica do equipamento." }
+    ]
+  }
 ];
 
-const REP_STATUSES = [
-  "Qualquer",
-  "Aprendiz (Academia)",
-  "Capitão em Potencial",
-  "Integrante de Esquadrão",
-  "Caçador de Guilda",
-  "Órfão (Estigma)",
-  "Órfão (Respeitado)",
-  "Elite Reconhecida (Arconte)",
-  "Substrato (Civil)"
-];
-
-let npcs = [];
-let items = [];
-let selectedNpcIdx = -1;
-let selectedItemIdx = -1;
-let pendingImages = {};
-let isDirty = false;
-let currentTraits = [];
-let currentSkills = {};
-let currentSchedule = [];
-let currentDialogues = [];
-let currentRecipe = [];
-let previewAnimTimer = null;
+let npcs = [], items = [], maps = structuredClone(DEFAULT_MAPS), protagonist = structuredClone(DEFAULT_PROTAG);
+let selectedNpcIdx = -1, selectedItemIdx = -1, selectedMapIdx = 0;
+let pendingImages = {}, isDirty = false;
+let currentTraits = [], currentSkills = {}, currentSchedule = [], currentDialogues = [], currentRecipe = [];
+let previewAnimTimer = null, protagAnimMoving = true, protagTick = 0;
+let currentMapTool = "wall", isPaintingMap = false;
+const mapBgCache = {};
 
 function utf8ToBase64(str) {
   const bytes = new TextEncoder().encode(str);
-  let bin = "";
-  bytes.forEach(b => bin += String.fromCharCode(b));
+  let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
   return btoa(bin);
 }
 function base64ToUtf8(b64) {
@@ -448,20 +818,14 @@ function base64ToUtf8(b64) {
   return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
 }
 function setStatus(msg) { document.getElementById("status-bar").innerText = msg; }
-function markDirty(val = true) {
-  isDirty = val;
-  document.getElementById("unsaved-badge").classList.toggle("visible", isDirty);
-}
-window.addEventListener("beforeunload", (e) => {
-  if (isDirty) { e.preventDefault(); e.returnValue = ""; }
-});
+function markDirty(val = true) { isDirty = val; document.getElementById("unsaved-badge").classList.toggle("visible", isDirty); }
+window.addEventListener("beforeunload", (e) => { if (isDirty) { e.preventDefault(); e.returnValue = ""; } });
 function toggleConfigPanel() { document.getElementById("config-panel").classList.toggle("hidden"); }
 
 function populateSelect(elId, list, includeAll = false) {
   const el = document.getElementById(elId);
   const prev = el.value;
-  el.innerHTML = (includeAll ? `<option value="">Todos</option>` : "") +
-    list.map(v => `<option value="${v}">${v}</option>`).join("");
+  el.innerHTML = (includeAll ? `<option value="">Todos</option>` : "") + list.map(v => `<option value="${v}">${v}</option>`).join("");
   if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
 }
 
@@ -472,112 +836,129 @@ function initStaticUI() {
   populateSelect("f-npc-region", REGIONS, true);
   populateSelect("item-cat", ITEM_CATEGORIES);
   populateSelect("f-item-cat", ITEM_CATEGORIES, true);
-
   document.getElementById("npc-traits").innerHTML = PERSONALITY_TRAITS.map(t =>
     `<button type="button" class="trait-btn" id="tr-${t.id}" onclick="toggleTrait('${t.id}')">${t.label}</button>`
   ).join("");
-
   currentSkills = defaultSkillsObj(true);
   renderNpcSkills();
+  loadProtagToForm();
+  renderMapList();
+  selectMap(0);
 }
 
 function defaultSkillsObj(isApprentice = true) {
   const obj = {};
-  SKILLS_META.forEach(s => {
-    obj[s.id] = { base: isApprentice ? 1 : 5, growth: isApprentice ? 1 : 0 };
-  });
+  SKILLS_META.forEach(s => obj[s.id] = { base: isApprentice ? 1 : 5, growth: isApprentice ? 1 : 0 });
   return obj;
 }
 
+// ==================== SUGESTÃO DE SKILLS ====================
+function computeSuggestedSkills() {
+  const phase = document.getElementById("npc-start-phase").value || "Ciclo 1";
+  const aff = document.getElementById("npc-aff").value || "";
+  const cfg = PHASE_BUDGET[phase] || PHASE_BUDGET["Ciclo 1"];
+  const scores = {};
+  SKILLS_META.forEach(s => scores[s.id] = 0);
+  currentTraits.forEach(tid => {
+    const t = PERSONALITY_TRAITS.find(x => x.id === tid);
+    if (t) Object.entries(t.weights).forEach(([sk, w]) => scores[sk] = (scores[sk] || 0) + w);
+  });
+  SKILLS_META.forEach(s => { if (s.guild === aff) scores[s.id] += 2; });
+  const ranked = [...SKILLS_META].sort((a, b) => scores[b.id] - scores[a.id]);
+  const result = {};
+  SKILLS_META.forEach(s => result[s.id] = { base: cfg.base, growth: cfg.auto ? 1 : 0 });
+  let remaining = cfg.pool, pass = 0;
+  while (remaining > 0 && pass < 10) {
+    let spent = false;
+    for (let i = 0; i < ranked.length && remaining > 0; i++) {
+      const sk = ranked[i].id;
+      if ((scores[sk] <= 0 && pass === 0) || scores[sk] < 0) continue;
+      if (result[sk].base < cfg.maxStart) { result[sk].base++; remaining--; spent = true; }
+    }
+    if (!spent) break;
+    pass++;
+  }
+  if (cfg.auto && currentTraits.length > 0) {
+    if (ranked[0] && scores[ranked[0].id] > 0) result[ranked[0].id].growth = 2;
+    if (ranked[1] && scores[ranked[1].id] >= 2) result[ranked[1].id].growth = 2;
+    ranked.forEach(s => { if (scores[s.id] < 0) result[s.id].growth = 0; });
+  }
+  return { skills: result, ranked, cfg };
+}
+
+function updatePersonalitySuggestion() {
+  const boxTxt = document.getElementById("personality-suggest-text");
+  if (!currentTraits.length) { boxTxt.innerHTML = "Selecione até 3 traços para receber uma distribuição inicial coerente."; return; }
+  const { skills, ranked } = computeSuggestedSkills();
+  const top3 = ranked.slice(0, 3).map(s => `<strong>${s.name.split(" ")[0]}</strong> (Nv.${skills[s.id].base})`).join(", ");
+  boxTxt.innerHTML = `Sugestão coerente (${document.getElementById("npc-start-phase").value}): foco em ${top3}.`;
+  if (document.getElementById("auto-apply-traits").checked) applyPersonalitySkills(true);
+}
+
+function applyPersonalitySkills(silent = false) {
+  const { skills, cfg } = computeSuggestedSkills();
+  currentSkills = skills;
+  document.getElementById("npc-auto-progress").checked = cfg.auto;
+  renderNpcSkills();
+  if (!silent) setStatus("✔ Distribuição coerente de skills aplicada!");
+}
+
+function onPhaseChange() {
+  const cfg = PHASE_BUDGET[document.getElementById("npc-start-phase").value] || PHASE_BUDGET["Ciclo 1"];
+  document.getElementById("npc-auto-progress").checked = cfg.auto;
+  updatePersonalitySuggestion();
+  renderNpcSkills();
+}
+
+// ==================== NORMALIZAÇÃO ====================
 function normalizeNpc(n) {
   const schedule = Array.isArray(n.schedule) && n.schedule.length ? n.schedule : [
-    { time: "07:00", location: "Pátio", x: n.routine?.manha?.[0] ?? 220, y: n.routine?.manha?.[1] ?? 180, pace: "Parado" },
-    { time: "13:00", location: "Pátio", x: n.routine?.tarde?.[0] ?? 320, y: n.routine?.tarde?.[1] ?? 220, pace: "Caminhando" },
-    { time: "19:00", location: "Alojamento", x: n.routine?.noite?.[0] ?? 150, y: n.routine?.noite?.[1] ?? 260, pace: "Parado" }
+    { time: "07:00", location: "patio_academia", x: n.routine?.manha?.[0] ?? 240, y: n.routine?.manha?.[1] ?? 200, pace: "Parado" }
   ];
   const rawBlocks = Array.isArray(n.dialogueBlocks) && n.dialogueBlocks.length ? n.dialogueBlocks : [
     { priority: "Base", minHearts: 0, context: "Qualquer", repStatus: "Qualquer", lines: Array.isArray(n.dialogues) ? n.dialogues : ["Olá."] }
   ];
   const dialogueBlocks = rawBlocks.map(b => ({
-    priority: b.priority || "Base",
-    minHearts: Number(b.minHearts) || 0,
-    context: b.context || "Qualquer",
-    repStatus: b.repStatus || "Qualquer",
+    priority: b.priority || "Base", minHearts: Number(b.minHearts) || 0,
+    context: b.context || "Qualquer", repStatus: b.repStatus || "Qualquer",
     lines: Array.isArray(b.lines) ? b.lines : ["Olá."]
   }));
-
   const affMap = { "Academia": "Academia (Aprendiz)", "Rubrum": "Guilda Rubrum", "Cyaneus": "Guilda Cyaneus", "Viridis": "Guilda Viridis", "Aurantius": "Guilda Aurantius", "Brunneus": "Guilda Brunneus", "Flavum": "Guilda Flavum", "Purpura": "Guilda Purpura", "Substrato": "Substrato / Civil" };
   const affiliation = n.affiliation || affMap[n.guild] || "Academia (Aprendiz)";
   const isApprentice = affiliation.includes("Aprendiz");
-
   const skills = defaultSkillsObj(isApprentice);
-  if (n.skills) {
-    SKILLS_META.forEach(s => {
-      if (n.skills[s.id]) {
-        skills[s.id] = {
-          base: Math.min(10, Math.max(1, Number(n.skills[s.id].base) || 1)),
-          growth: Math.min(2, Math.max(0, Number(n.skills[s.id].growth) || 0))
-        };
-      }
-    });
-  }
-
+  if (n.skills) SKILLS_META.forEach(s => { if (n.skills[s.id]) skills[s.id] = { base: Math.min(10, Math.max(1, Number(n.skills[s.id].base) || 1)), growth: Math.min(2, Math.max(0, Number(n.skills[s.id].growth) || 0)) }; });
   return {
-    id: n.id || "npc_sem_id",
-    name: n.name || "Sem Nome",
-    affiliation,
-    guild: affiliation,
-    role: n.role || "Aprendiz",
-    region: n.region || "Sede",
-    kind: n.kind || "Colega",
-    canRomance: !!n.canRomance,
-    color: n.color || "#6c8a7a",
+    id: n.id || "npc_sem_id", name: n.name || "Sem Nome", affiliation, guild: affiliation,
+    role: n.role || "Aprendiz", region: n.region || "Sede", kind: n.kind || "Colega",
+    canRomance: !!n.canRomance, color: n.color || "#6c8a7a",
     traits: Array.isArray(n.traits) ? n.traits : [],
     startPhase: n.startPhase || (isApprentice ? "Ciclo 1" : "Veterano"),
-    autoProgress: n.autoProgress ?? isApprentice,
-    skills,
-    portrait: n.portrait || "",
-    sprite: n.sprite || "",
-    spriteMode: n.spriteMode || "single",
-    schedule,
-    dialogueBlocks,
-    routine: {
-      manha: [schedule[0]?.x ?? 220, schedule[0]?.y ?? 180],
-      tarde: [schedule[1]?.x ?? 320, schedule[1]?.y ?? 220],
-      noite: [schedule[2]?.x ?? 150, schedule[2]?.y ?? 260]
-    },
+    autoProgress: n.autoProgress ?? isApprentice, skills,
+    portrait: n.portrait || "", sprite: n.sprite || "", spriteMode: n.spriteMode || "single",
+    schedule, dialogueBlocks,
+    routine: { manha: [schedule[0]?.x ?? 240, schedule[0]?.y ?? 200], tarde: [schedule[1]?.x ?? 320, schedule[1]?.y ?? 220], noite: [schedule[2]?.x ?? 160, schedule[2]?.y ?? 260] },
     dialogues: dialogueBlocks[0]?.lines || ["Olá."]
   };
 }
 
 function normalizeItem(it) {
   return {
-    id: it.id || "item_sem_id",
-    name: it.name || "Novo Item",
+    id: it.id || "item_sem_id", name: it.name || "Novo Item",
     category: ITEM_CATEGORIES.includes(it.category) ? it.category : "Material",
-    price: Number(it.price) || 0,
-    durability: Number(it.durability) || 0,
-    effectType: it.effectType || "Nenhum",
-    effectVal: it.effectVal || it.effect || "",
-    effect: it.effect || "",
-    giftable: it.giftable ?? true,
-    giftLove: it.giftLove || "",
-    giftHate: it.giftHate || "",
-    hasQuality: !!it.hasQuality,
-    craftable: !!it.craftable,
+    price: Number(it.price) || 0, durability: Number(it.durability) || 0,
+    effectType: it.effectType || "Nenhum", effectVal: it.effectVal || it.effect || "",
+    effect: it.effect || "", giftable: it.giftable ?? true,
+    giftLove: it.giftLove || "", giftHate: it.giftHate || "",
+    hasQuality: !!it.hasQuality, craftable: !!it.craftable,
     craft: it.craft || { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 60, recipe: [] },
-    sprite: it.sprite || "",
-    moveSprite: it.moveSprite || "",
-    description: it.description || ""
+    sprite: it.sprite || "", moveSprite: it.moveSprite || "", description: it.description || ""
   };
 }
 
+// ==================== GITHUB API ====================
 function getConfig() {
-  return {
-    owner: document.getElementById("gh-owner").value.trim(),
-    repo: document.getElementById("gh-repo").value.trim(),
-    token: document.getElementById("gh-token").value.trim()
-  };
+  return { owner: document.getElementById("gh-owner").value.trim(), repo: document.getElementById("gh-repo").value.trim(), token: document.getElementById("gh-token").value.trim() };
 }
 function loadSavedConfig() {
   const saved = localStorage.getItem("prothelos_gh_config");
@@ -616,13 +997,16 @@ async function connectAndLoad() {
   localStorage.setItem("prothelos_gh_config", JSON.stringify(c));
   setStatus("Carregando dados da nuvem...");
   try {
-    const npcFile = await ghGetFile("dados/npcs.json");
-    const rawNpcs = npcFile ? JSON.parse(base64ToUtf8(npcFile.content)) : [];
-    npcs = rawNpcs.map(normalizeNpc);
-
-    const itemFile = await ghGetFile("dados/itens.json");
-    const rawItems = itemFile ? JSON.parse(base64ToUtf8(itemFile.content)) : [];
-    items = rawItems.map(normalizeItem);
+    const [npcFile, itemFile, mapFile, protagFile] = await Promise.all([
+      ghGetFile("dados/npcs.json"),
+      ghGetFile("dados/itens.json"),
+      ghGetFile("dados/mapas.json"),
+      ghGetFile("dados/protagonista.json")
+    ]);
+    npcs = npcFile ? JSON.parse(base64ToUtf8(npcFile.content)).map(normalizeNpc) : [];
+    items = itemFile ? JSON.parse(base64ToUtf8(itemFile.content)).map(normalizeItem) : [];
+    maps = mapFile ? JSON.parse(base64ToUtf8(mapFile.content)) : structuredClone(DEFAULT_MAPS);
+    protagonist = protagFile ? { ...DEFAULT_PROTAG, ...JSON.parse(base64ToUtf8(protagFile.content)) } : structuredClone(DEFAULT_PROTAG);
 
     pendingImages = {};
     markDirty(false);
@@ -630,9 +1014,12 @@ async function connectAndLoad() {
     refreshRoleFilter();
     renderNpcList();
     renderItemList();
+    loadProtagToForm();
+    renderMapList();
     if (npcs.length) selectNpc(0);
     if (items.length) selectItem(0);
-    setStatus(`✔ Conectado! Carregados ${npcs.length} NPCs e ${items.length} itens do GitHub.`);
+    if (maps.length) selectMap(0);
+    setStatus(`✔ Conectado! ${npcs.length} NPCs, ${items.length} itens e ${maps.length} mapas carregados.`);
   } catch (e) {
     setStatus("Erro ao conectar: " + e.message);
   }
@@ -641,64 +1028,50 @@ async function connectAndLoad() {
 async function saveAllToGitHub() {
   const c = getConfig();
   if (!c.owner || !c.token) { setStatus("Conecte-se ao GitHub primeiro."); return; }
-  // Se o usuário preencheu o formulário e esqueceu de clicar em "Aplicar", salva a ficha aberta antes
-  if (selectedNpcIdx >= 0 && !document.getElementById("view-npcs").classList.contains("hidden")) {
-    applyNpcForm(true);
-  }
-  if (selectedItemIdx >= 0 && !document.getElementById("view-itens").classList.contains("hidden")) {
-    applyItemForm(true);
-  }
+  if (!document.getElementById("view-npcs").classList.contains("hidden") && (selectedNpcIdx >= 0 || document.getElementById("npc-name").value.trim())) applyNpcForm(true);
+  if (!document.getElementById("view-itens").classList.contains("hidden") && (selectedItemIdx >= 0 || document.getElementById("item-name").value.trim())) applyItemForm(true);
 
-  setStatus("Salvando na nuvem...");
+  setStatus("Salvando tudo na nuvem...");
   try {
     for (const [path, b64] of Object.entries(pendingImages)) {
       setStatus(`Enviando imagem: ${path}...`);
-      await ghPutFile(path, b64, `Estúdio v2.3: upload ${path}`);
+      await ghPutFile(path, b64, `Estúdio v3.0: upload ${path}`);
     }
     pendingImages = {};
-    setStatus("Salvando dados/npcs.json...");
-    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v2.3: atualizar NPCs");
-    setStatus("Salvando dados/itens.json...");
-    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v2.3: atualizar Itens");
+    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v3.0: NPCs");
+    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v3.0: Itens");
+    await ghPutFile("dados/protagonista.json", utf8ToBase64(JSON.stringify(protagonist, null, 2)), "Estúdio v3.0: Protagonista");
+    await ghPutFile("dados/mapas.json", utf8ToBase64(JSON.stringify(maps, null, 2)), "Estúdio v3.0: Mapas");
     markDirty(false);
-    setStatus(`✔ Tudo salvo no GitHub! (${npcs.length} NPCs e ${items.length} itens).`);
+    setStatus(`✔ Tudo salvo no GitHub! (${npcs.length} NPCs, ${items.length} itens, ${maps.length} mapas e Protagonista).`);
   } catch (e) {
     setStatus("Erro ao salvar: " + e.message);
   }
 }
 
 function switchTab(tab) {
-  document.getElementById("tab-npcs").classList.toggle("active", tab === "npcs");
-  document.getElementById("tab-itens").classList.toggle("active", tab === "itens");
-  document.getElementById("view-npcs").classList.toggle("hidden", tab !== "npcs");
-  document.getElementById("view-itens").classList.toggle("hidden", tab !== "itens");
+  ["npcs","itens","protag","mapas"].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
+    document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+  });
+  if (tab === "mapas") { renderMapList(); drawMapEditor(); }
+  if (tab === "npcs") renderSchedule();
 }
 function openGame() {
   const { owner, repo } = getConfig();
-  window.open(owner && repo ? `https://${owner}.github.io/${repo}/` : "index.html", "_blank");
+  window.open(owner && repo ? `https://${owner}.github.io/${repo}/?t=${Date.now()}` : "index.html", "_blank");
 }
 
+// ==================== NPCS ====================
 function refreshRoleFilter() {
   const roles = [...new Set(npcs.map(n => n.role).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   populateSelect("f-npc-role", roles, true);
 }
-
 function renderNpcList() {
-  const fAff = document.getElementById("f-npc-aff").value;
-  const fRole = document.getElementById("f-npc-role").value;
-  const fReg = document.getElementById("f-npc-region").value;
-
-  const list = npcs.map((n, i) => ({ n, i })).filter(({ n }) =>
-    (!fAff || n.affiliation === fAff) &&
-    (!fRole || n.role === fRole) &&
-    (!fReg || n.region === fReg)
-  );
-  document.getElementById("npc-list").innerHTML = list.map(({ n, i }) => `
-    <div class="list-item ${i === selectedNpcIdx ? 'selected' : ''}" onclick="selectNpc(${i})">
-      <span>${n.name}</span><span class="badge">${n.affiliation}</span>
-    </div>`).join("") || `<div class="subtitle" style="padding:8px;">Nenhum NPC encontrado neste filtro.</div>`;
+  const fAff = document.getElementById("f-npc-aff").value, fRole = document.getElementById("f-npc-role").value, fReg = document.getElementById("f-npc-region").value;
+  const list = npcs.map((n, i) => ({ n, i })).filter(({ n }) => (!fAff || n.affiliation === fAff) && (!fRole || n.role === fRole) && (!fReg || n.region === fReg));
+  document.getElementById("npc-list").innerHTML = list.map(({ n, i }) => `<div class="list-item ${i === selectedNpcIdx ? 'selected' : ''}" onclick="selectNpc(${i})"><span>${n.name}</span><span class="badge">${n.affiliation}</span></div>`).join("") || `<div class="subtitle" style="padding:8px;">Nenhum NPC encontrado.</div>`;
 }
-
 function selectNpc(i) {
   selectedNpcIdx = i;
   const n = npcs[i];
@@ -714,173 +1087,116 @@ function selectNpc(i) {
   document.getElementById("file-npc-portrait").value = "";
   document.getElementById("file-npc-sprite").value = "";
 
+  const prevAuto = document.getElementById("auto-apply-traits").checked;
+  document.getElementById("auto-apply-traits").checked = false;
   currentTraits = [...(n.traits || [])];
-  renderTraits();
-
   document.getElementById("npc-start-phase").value = n.startPhase || "Ciclo 1";
   document.getElementById("npc-auto-progress").checked = !!n.autoProgress;
   currentSkills = structuredClone(n.skills || defaultSkillsObj(true));
+  renderTraits();
   renderNpcSkills();
+  document.getElementById("auto-apply-traits").checked = prevAuto;
 
   showPreview("prev-npc-portrait", "lbl-npc-portrait", n.portrait);
   refreshSpritePreview();
-
   currentSchedule = structuredClone(n.schedule || []);
   renderSchedule();
-
   currentDialogues = structuredClone(n.dialogueBlocks || []);
   renderDialogues();
   renderNpcList();
 }
-
 function newNpc() {
-  document.getElementById("f-npc-aff").value = "";
-  document.getElementById("f-npc-role").value = "";
-  document.getElementById("f-npc-region").value = "";
+  document.getElementById("f-npc-aff").value = ""; document.getElementById("f-npc-role").value = ""; document.getElementById("f-npc-region").value = "";
   npcs.push(normalizeNpc({ id: "npc_novo_" + (npcs.length + 1), name: "Novo Personagem", region: "Sede" }));
-  markDirty();
-  refreshRoleFilter();
-  selectNpc(npcs.length - 1);
-  setStatus("Novo NPC criado! Edite os campos e clique em 'Aplicar Alterações na Ficha'.");
+  markDirty(); refreshRoleFilter(); selectNpc(npcs.length - 1);
 }
-
 function duplicateNpc() {
   if (selectedNpcIdx < 0) return;
-  const copy = structuredClone(npcs[selectedNpcIdx]);
-  copy.id = copy.id + "_copia";
-  copy.name = copy.name + " (Cópia)";
-  npcs.push(copy);
-  markDirty();
-  selectNpc(npcs.length - 1);
+  const copy = structuredClone(npcs[selectedNpcIdx]); copy.id += "_copia"; copy.name += " (Cópia)";
+  npcs.push(copy); markDirty(); selectNpc(npcs.length - 1);
 }
-
 function deleteNpc() {
   if (selectedNpcIdx < 0) return;
-  npcs.splice(selectedNpcIdx, 1);
-  markDirty();
-  selectedNpcIdx = npcs.length ? 0 : -1;
-  refreshRoleFilter();
-  renderNpcList();
+  npcs.splice(selectedNpcIdx, 1); markDirty();
+  selectedNpcIdx = npcs.length ? 0 : -1; refreshRoleFilter(); renderNpcList();
   if (selectedNpcIdx >= 0) selectNpc(0);
 }
-
 function toggleTrait(id) {
   if (currentTraits.includes(id)) currentTraits = currentTraits.filter(t => t !== id);
   else if (currentTraits.length < 3) currentTraits.push(id);
   renderTraits();
 }
-
 function renderTraits() {
-  PERSONALITY_TRAITS.forEach(t => {
-    document.getElementById(`tr-${t.id}`).classList.toggle("active", currentTraits.includes(t.id));
-  });
+  PERSONALITY_TRAITS.forEach(t => document.getElementById(`tr-${t.id}`).classList.toggle("active", currentTraits.includes(t.id)));
   const box = document.getElementById("npc-behavior-preview");
-  if (!currentTraits.length) { box.innerText = "Selecione até 3 traços para definir como o NPC age no jogo."; return; }
-  box.innerHTML = currentTraits.map(id => {
-    const t = PERSONALITY_TRAITS.find(x => x.id === id);
-    return `<div><strong>${t.label}:</strong> ${t.effect}</div>`;
-  }).join("");
+  box.innerHTML = currentTraits.length ? currentTraits.map(id => { const t = PERSONALITY_TRAITS.find(x => x.id === id); return `<div><strong>${t.label}:</strong> ${t.effect}</div>`; }).join("") : "Selecione até 3 traços para definir como o NPC age no jogo.";
+  updatePersonalitySuggestion();
 }
-
 function renderNpcSkills() {
   const auto = document.getElementById("npc-auto-progress").checked;
   const phase = document.getElementById("npc-start-phase").value;
   const phasesUntilSede = phase === "Ciclo 1" ? 3 : phase === "Ciclo 2" ? 2 : phase === "Ciclo 3" ? 1 : 0;
-
-  let html = `<tr>
-    <th>Skill (Guilda)</th>
-    <th style="width:95px;">Nível Inicial</th>
-    <th style="width:120px;">Ganho / Fase</th>
-    <th>Previsão (+1 Fase → Sede)</th>
-  </tr>`;
-
+  let html = `<tr><th>Skill (Guilda)</th><th style="width:95px;">Inicial</th><th style="width:120px;">Ganho/Fase</th><th>Previsão</th></tr>`;
   SKILLS_META.forEach(s => {
     const sk = currentSkills[s.id] || { base: 1, growth: 0 };
     const next1 = auto ? Math.min(10, sk.base + sk.growth) : sk.base;
     const atSede = auto ? Math.min(10, sk.base + sk.growth * phasesUntilSede) : sk.base;
-    const prevTxt = !auto
-      ? `Fixo em Nv. ${sk.base}`
-      : phasesUntilSede > 0
-        ? `Nv. ${next1} → <strong>Nv. ${atSede} na Sede</strong>`
-        : `Nv. ${sk.base} (+${sk.growth}/expansão)`;
-
-    html += `<tr>
-      <td><strong>${s.name}</strong> <span class="subtitle">(${s.guild.replace("Guilda ", "")})</span></td>
+    const prevTxt = !auto ? `Fixo em Nv. ${sk.base}` : phasesUntilSede > 0 ? `Nv. ${next1} → <strong>Nv. ${atSede} na Sede</strong>` : `Nv. ${sk.base}`;
+    html += `<tr><td><strong>${s.name}</strong> <span class="subtitle">(${s.guild.replace("Guilda ","")})</span></td>
       <td><input type="number" min="1" max="10" value="${sk.base}" onchange="setNpcSkill('${s.id}','base',this.value)"></td>
-      <td>
-        <select ${!auto ? "disabled" : ""} onchange="setNpcSkill('${s.id}','growth',this.value)">
-          <option value="0" ${sk.growth===0?'selected':''}>+0 / fase</option>
-          <option value="1" ${sk.growth===1?'selected':''}>+1 / fase</option>
-          <option value="2" ${sk.growth===2?'selected':''}>+2 / fase</option>
-        </select>
-      </td>
-      <td style="color:#b8c4bb;">${prevTxt}</td>
-    </tr>`;
+      <td><select ${!auto?"disabled":""} onchange="setNpcSkill('${s.id}','growth',this.value)">
+        <option value="0" ${sk.growth===0?'selected':''}>+0/fase</option><option value="1" ${sk.growth===1?'selected':''}>+1/fase</option><option value="2" ${sk.growth===2?'selected':''}>+2/fase</option>
+      </select></td><td style="color:#b8c4bb;">${prevTxt}</td></tr>`;
   });
   document.getElementById("npc-skills-table").innerHTML = html;
 }
-
-function setNpcSkill(skillId, field, val) {
-  const num = Number(val) || 0;
-  if (!currentSkills[skillId]) currentSkills[skillId] = { base: 1, growth: 0 };
-  if (field === "base") currentSkills[skillId].base = Math.min(10, Math.max(1, num));
-  if (field === "growth") currentSkills[skillId].growth = Math.min(2, Math.max(0, num));
+function setNpcSkill(id, f, v) {
+  if (!currentSkills[id]) currentSkills[id] = { base: 1, growth: 0 };
+  currentSkills[id][f] = f === "base" ? Math.min(10, Math.max(1, Number(v)||1)) : Math.min(2, Math.max(0, Number(v)||0));
   renderNpcSkills();
 }
-
 function applySkillPreset(type) {
   const aff = document.getElementById("npc-aff").value;
-  if (type === "aprendiz") {
-    document.getElementById("npc-start-phase").value = "Ciclo 1";
-    document.getElementById("npc-auto-progress").checked = true;
-    SKILLS_META.forEach(s => currentSkills[s.id] = { base: 1, growth: 1 });
-  } else if (type === "guilda") {
-    document.getElementById("npc-auto-progress").checked = true;
-    SKILLS_META.forEach(s => {
-      const match = s.guild === aff;
-      currentSkills[s.id] = { base: match ? 2 : 1, growth: match ? 2 : 1 };
-    });
-  } else if (type === "veterano") {
-    document.getElementById("npc-start-phase").value = "Veterano";
-    document.getElementById("npc-auto-progress").checked = false;
-    SKILLS_META.forEach(s => {
-      const match = s.guild === aff;
-      currentSkills[s.id] = { base: match ? 8 : 5, growth: 0 };
-    });
-  } else if (type === "elite") {
-    document.getElementById("npc-start-phase").value = "Elite";
-    document.getElementById("npc-auto-progress").checked = false;
-    SKILLS_META.forEach(s => currentSkills[s.id] = { base: 9, growth: 0 });
-  }
+  if (type === "aprendiz") { document.getElementById("npc-start-phase").value = "Ciclo 1"; document.getElementById("npc-auto-progress").checked = true; SKILLS_META.forEach(s => currentSkills[s.id] = { base: 1, growth: 1 }); }
+  else if (type === "guilda") { document.getElementById("npc-auto-progress").checked = true; SKILLS_META.forEach(s => { const m = s.guild === aff; currentSkills[s.id] = { base: m ? 2 : 1, growth: m ? 2 : 1 }; }); }
+  else if (type === "veterano") { document.getElementById("npc-start-phase").value = "Veterano"; document.getElementById("npc-auto-progress").checked = false; SKILLS_META.forEach(s => { const m = s.guild === aff; currentSkills[s.id] = { base: m ? 8 : 5, growth: 0 }; }); }
+  else if (type === "elite") { document.getElementById("npc-start-phase").value = "Elite"; document.getElementById("npc-auto-progress").checked = false; SKILLS_META.forEach(s => currentSkills[s.id] = { base: 9, growth: 0 }); }
   renderNpcSkills();
 }
 
 function renderSchedule() {
+  const mapOpts = maps.map(m => `<option value="${m.id}">${m.name} (${m.id})</option>`).join("");
   document.getElementById("npc-schedule-list").innerHTML = currentSchedule.map((row, idx) => `
     <div class="sub-card">
       <div class="grid-4" style="margin-bottom:0;">
         <div><label>Horário</label><input type="time" value="${row.time || '07:00'}" oninput="currentSchedule[${idx}].time=this.value"></div>
-        <div><label>Local / Sala</label><input value="${row.location || ''}" oninput="currentSchedule[${idx}].location=this.value"></div>
-        <div><label>Posição (X, Y)</label><input value="${row.x ?? 200}, ${row.y ?? 200}" oninput="updateSchedPos(${idx}, this.value)"></div>
+        <div><label>Mapa / Sala</label><select onchange="currentSchedule[${idx}].location=this.value">${mapOpts}</select></div>
+        <div><label>Posição (X, Y px)</label><input value="${row.x ?? 240}, ${row.y ?? 200}" oninput="updateSchedPos(${idx}, this.value)"></div>
         <div>
           <label>Ritmo / Estado</label>
           <div style="display:flex; gap:4px;">
             <select onchange="currentSchedule[${idx}].pace=this.value">
-              ${["Parado","Caminhando","Patrulha","Trabalhando","Treinando","Indisponível / Missão"].map(p =>
-                `<option value="${p}" ${row.pace===p?'selected':''}>${p}</option>`).join("")}
+              ${["Parado","Caminhando","Patrulha","Trabalhando","Treinando","Indisponível / Missão"].map(p => `<option value="${p}" ${row.pace===p?'selected':''}>${p}</option>`).join("")}
             </select>
             <button class="danger small" onclick="currentSchedule.splice(${idx},1);renderSchedule()">×</button>
           </div>
         </div>
       </div>
     </div>`).join("");
+  const selects = document.querySelectorAll("#npc-schedule-list .grid-4 > div:nth-child(2) select");
+  currentSchedule.forEach((r, idx) => {
+    if (!selects[idx]) return;
+    const match = maps.find(m => m.id === r.location || m.name === r.location);
+    selects[idx].value = match ? match.id : (maps[0]?.id || "patio_academia");
+    r.location = selects[idx].value;
+  });
 }
 function updateSchedPos(idx, val) {
   const [x, y] = val.split(",").map(v => parseInt(v.trim(), 10));
   if (!isNaN(x) && !isNaN(y)) { currentSchedule[idx].x = x; currentSchedule[idx].y = y; }
 }
 function addScheduleRow() {
-  currentSchedule.push({ time: "12:00", location: "Pátio", x: 250, y: 200, pace: "Parado" });
+  currentSchedule.push({ time: "12:00", location: maps[0]?.id || "patio_academia", x: 320, y: 200, pace: "Caminhando" });
   renderSchedule();
 }
 
@@ -888,60 +1204,30 @@ function renderDialogues() {
   document.getElementById("npc-dialogue-list").innerHTML = currentDialogues.map((b, idx) => `
     <div class="sub-card">
       <div class="grid-4">
-        <div>
-          <label>Prioridade</label>
-          <select onchange="currentDialogues[${idx}].priority=this.value">
-            ${["Alta","Média","Base"].map(p => `<option value="${p}" ${b.priority===p?'selected':''}>${p}</option>`).join("")}
-          </select>
-        </div>
-        <div>
-          <label>Relacionamento Mín.</label>
-          <select onchange="currentDialogues[${idx}].minHearts=Number(this.value)">
-            ${HEART_MILESTONES.map(h => `<option value="${h.val}" ${Number(b.minHearts)===h.val?'selected':''}>${h.label}</option>`).join("")}
-          </select>
-        </div>
-        <div>
-          <label>Reputação / Status</label>
-          <select onchange="currentDialogues[${idx}].repStatus=this.value">
-            ${REP_STATUSES.map(r => `<option value="${r}" ${(b.repStatus||'Qualquer')===r?'selected':''}>${r}</option>`).join("")}
-          </select>
-        </div>
-        <div>
-          <label>Contexto / Evento</label>
-          <div style="display:flex; gap:4px;">
-            <select onchange="currentDialogues[${idx}].context=this.value">
-              ${DIALOGUE_CONTEXTS.map(c => `<option value="${c}" ${b.context===c?'selected':''}>${c}</option>`).join("")}
-            </select>
-            <button class="danger small" onclick="currentDialogues.splice(${idx},1);renderDialogues()">×</button>
-          </div>
-        </div>
+        <div><label>Prioridade</label><select onchange="currentDialogues[${idx}].priority=this.value">${["Alta","Média","Base"].map(p => `<option value="${p}" ${b.priority===p?'selected':''}>${p}</option>`).join("")}</select></div>
+        <div><label>Relacionamento Mín.</label><select onchange="currentDialogues[${idx}].minHearts=Number(this.value)">${HEART_MILESTONES.map(h => `<option value="${h.val}" ${Number(b.minHearts)===h.val?'selected':''}>${h.label}</option>`).join("")}</select></div>
+        <div><label>Reputação / Status</label><select onchange="currentDialogues[${idx}].repStatus=this.value">${REP_STATUSES.map(r => `<option value="${r}" ${(b.repStatus||'Qualquer')===r?'selected':''}>${r}</option>`).join("")}</select></div>
+        <div><label>Contexto / Evento</label><div style="display:flex; gap:4px;"><select onchange="currentDialogues[${idx}].context=this.value">${DIALOGUE_CONTEXTS.map(c => `<option value="${c}" ${b.context===c?'selected':''}>${c}</option>`).join("")}</select><button class="danger small" onclick="currentDialogues.splice(${idx},1);renderDialogues()">×</button></div></div>
       </div>
       <label>Falas (uma por linha)</label>
       <textarea oninput="currentDialogues[${idx}].lines=this.value.split('\\n').map(s=>s.trim()).filter(Boolean)">${(b.lines || []).join("\n")}</textarea>
     </div>`).join("");
 }
-function addDialogueBlock() {
-  currentDialogues.push({ priority: "Média", minHearts: 0, repStatus: "Qualquer", context: "Qualquer", lines: [""] });
-  renderDialogues();
-}
+function addDialogueBlock() { currentDialogues.push({ priority: "Média", minHearts: 0, repStatus: "Qualquer", context: "Qualquer", lines: [""] }); renderDialogues(); }
 
 function ensureNpcSelected() {
   if (selectedNpcIdx < 0) {
-    const rawId = document.getElementById("npc-id").value.trim() || ("npc_" + (npcs.length + 1));
-    const rawName = document.getElementById("npc-name").value.trim() || "Novo Personagem";
-    npcs.push(normalizeNpc({ id: rawId, name: rawName, region: document.getElementById("npc-region").value || "Sede" }));
+    npcs.push(normalizeNpc({ id: document.getElementById("npc-id").value.trim() || ("npc_" + (npcs.length + 1)), name: document.getElementById("npc-name").value.trim() || "Novo Personagem" }));
     selectedNpcIdx = npcs.length - 1;
   }
   return npcs[selectedNpcIdx];
 }
-
 function applyNpcForm(silent = false) {
   const cur = ensureNpcSelected();
   cur.id = document.getElementById("npc-id").value.trim() || cur.id;
   cur.name = document.getElementById("npc-name").value.trim() || cur.id;
   cur.region = document.getElementById("npc-region").value;
-  cur.affiliation = document.getElementById("npc-aff").value;
-  cur.guild = cur.affiliation;
+  cur.affiliation = document.getElementById("npc-aff").value; cur.guild = cur.affiliation;
   cur.role = document.getElementById("npc-role").value.trim();
   cur.kind = document.getElementById("npc-kind").value;
   cur.canRomance = document.getElementById("npc-romance").checked;
@@ -952,264 +1238,326 @@ function applyNpcForm(silent = false) {
   cur.autoProgress = document.getElementById("npc-auto-progress").checked;
   cur.skills = structuredClone(currentSkills);
   cur.schedule = structuredClone(currentSchedule).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
-  if (!cur.schedule.length) {
-    cur.schedule = [{ time: "07:00", location: "Pátio", x: 220, y: 180, pace: "Parado" }];
-  }
+  if (!cur.schedule.length) cur.schedule = [{ time: "07:00", location: maps[0]?.id || "patio_academia", x: 240, y: 200, pace: "Parado" }];
   cur.dialogueBlocks = structuredClone(currentDialogues);
-
-  cur.routine = {
-    manha: [cur.schedule[0]?.x ?? 220, cur.schedule[0]?.y ?? 180],
-    tarde: [cur.schedule[1]?.x ?? cur.schedule[0]?.x ?? 300, cur.schedule[1]?.y ?? cur.schedule[0]?.y ?? 200],
-    noite: [cur.schedule[2]?.x ?? cur.schedule[0]?.x ?? 160, cur.schedule[2]?.y ?? cur.schedule[0]?.y ?? 240]
-  };
   cur.dialogues = cur.dialogueBlocks[0]?.lines?.length ? cur.dialogueBlocks[0].lines : ["..."];
-
-  markDirty();
-  refreshRoleFilter();
-  // Se o filtro ativo esconder o NPC salvo, limpa o filtro para que ele fique visível
-  const fAff = document.getElementById("f-npc-aff").value;
-  const fRole = document.getElementById("f-npc-role").value;
-  const fReg = document.getElementById("f-npc-region").value;
-  if ((fAff && fAff !== cur.affiliation) || (fRole && fRole !== cur.role) || (fReg && fReg !== cur.region)) {
-    document.getElementById("f-npc-aff").value = "";
-    document.getElementById("f-npc-role").value = "";
-    document.getElementById("f-npc-region").value = "";
-  }
-  renderNpcList();
-  if (!silent) {
-    setStatus(`✔ Ficha de "${cur.name}" salva na lista! Agora clique em "☁ Salvar Tudo no GitHub" no topo para enviar à nuvem.`);
-  }
+  markDirty(); refreshRoleFilter(); renderNpcList();
+  if (!silent) setStatus(`✔ Ficha de "${cur.name}" atualizada! Clique em "☁ Salvar Tudo no GitHub".`);
 }
 
 // ==================== ITENS ====================
 function renderItemList() {
   const fCat = document.getElementById("f-item-cat").value;
   const list = items.map((it, i) => ({ it, i })).filter(({ it }) => !fCat || it.category === fCat);
-  document.getElementById("item-list").innerHTML = list.map(({ it, i }) => `
-    <div class="list-item ${i === selectedItemIdx ? 'selected' : ''}" onclick="selectItem(${i})">
-      <span>${it.name}</span><span class="badge">${it.category}</span>
-    </div>`).join("") || `<div class="subtitle" style="padding:8px;">Nenhum item encontrado.</div>`;
+  document.getElementById("item-list").innerHTML = list.map(({ it, i }) => `<div class="list-item ${i === selectedItemIdx ? 'selected' : ''}" onclick="selectItem(${i})"><span>${it.name}</span><span class="badge">${it.category}</span></div>`).join("") || `<div class="subtitle" style="padding:8px;">Nenhum item.</div>`;
 }
-
 function selectItem(i) {
-  selectedItemIdx = i;
-  const it = items[i];
-  document.getElementById("item-id").value = it.id;
-  document.getElementById("item-name").value = it.name;
+  selectedItemIdx = i; const it = items[i];
+  document.getElementById("item-id").value = it.id; document.getElementById("item-name").value = it.name;
   document.getElementById("item-cat").value = ITEM_CATEGORIES.includes(it.category) ? it.category : "Material";
-  document.getElementById("item-price").value = it.price;
-  document.getElementById("item-durability").value = it.durability;
-  document.getElementById("item-effect-type").value = it.effectType || "Nenhum";
-  document.getElementById("item-effect-val").value = it.effectVal || "";
-  document.getElementById("item-giftable").checked = !!it.giftable;
-  document.getElementById("item-gift-love").value = it.giftLove || "";
-  document.getElementById("item-gift-hate").value = it.giftHate || "";
-  document.getElementById("item-has-quality").checked = !!it.hasQuality;
-  document.getElementById("item-craftable").checked = !!it.craftable;
+  document.getElementById("item-price").value = it.price; document.getElementById("item-durability").value = it.durability;
+  document.getElementById("item-effect-type").value = it.effectType || "Nenhum"; document.getElementById("item-effect-val").value = it.effectVal || "";
+  document.getElementById("item-giftable").checked = !!it.giftable; document.getElementById("item-gift-love").value = it.giftLove || ""; document.getElementById("item-gift-hate").value = it.giftHate || "";
+  document.getElementById("item-has-quality").checked = !!it.hasQuality; document.getElementById("item-craftable").checked = !!it.craftable;
   document.getElementById("item-desc").value = it.description || "";
-  document.getElementById("file-item-sprite").value = "";
-  document.getElementById("file-item-move").value = "";
-
-  showPreview("prev-item-sprite", "lbl-item-sprite", it.sprite);
-  showPreview("prev-item-move", "lbl-item-move", it.moveSprite);
-
-  document.getElementById("craft-skill").value = it.craft?.skill || "oficio";
-  document.getElementById("craft-lvl").value = it.craft?.minLevel || 1;
-  document.getElementById("craft-minigame").value = it.craft?.minigame || "forja";
-  document.getElementById("craft-min-score").value = it.craft?.minScore ?? 60;
+  showPreview("prev-item-sprite", "lbl-item-sprite", it.sprite); showPreview("prev-item-move", "lbl-item-move", it.moveSprite);
+  document.getElementById("craft-skill").value = it.craft?.skill || "oficio"; document.getElementById("craft-lvl").value = it.craft?.minLevel || 1;
+  document.getElementById("craft-minigame").value = it.craft?.minigame || "forja"; document.getElementById("craft-min-score").value = it.craft?.minScore ?? 60;
   currentRecipe = structuredClone(it.craft?.recipe || []);
-
-  toggleQualitySection();
-  toggleCraftSection();
-  renderRecipe();
-  renderItemList();
+  toggleQualitySection(); toggleCraftSection(); renderRecipe(); renderItemList();
 }
-
-function newItem() {
-  document.getElementById("f-item-cat").value = "";
-  items.push(normalizeItem({ id: "item_novo_" + (items.length + 1), name: "Novo Item" }));
-  markDirty();
-  selectItem(items.length - 1);
-  setStatus("Novo item criado! Preencha os campos e clique em 'Aplicar Alterações no Item'.");
-}
-
-function deleteItem() {
-  if (selectedItemIdx < 0) return;
-  items.splice(selectedItemIdx, 1);
-  markDirty();
-  selectedItemIdx = items.length ? 0 : -1;
-  renderItemList();
-  if (selectedItemIdx >= 0) selectItem(0);
-}
-
-function toggleQualitySection() {
-  const show = document.getElementById("item-has-quality").checked;
-  document.getElementById("quality-section").classList.toggle("hidden", !show);
-  if (show) renderQualityPreview();
-}
-
+function newItem() { document.getElementById("f-item-cat").value = ""; items.push(normalizeItem({ id: "item_novo_" + (items.length + 1), name: "Novo Item" })); markDirty(); selectItem(items.length - 1); }
+function deleteItem() { if (selectedItemIdx < 0) return; items.splice(selectedItemIdx, 1); markDirty(); selectedItemIdx = items.length ? 0 : -1; renderItemList(); if (selectedItemIdx >= 0) selectItem(0); }
+function toggleQualitySection() { const s = document.getElementById("item-has-quality").checked; document.getElementById("quality-section").classList.toggle("hidden", !s); if (s) renderQualityPreview(); }
 function renderQualityPreview() {
-  const baseP = Number(document.getElementById("item-price").value) || 0;
-  const baseD = Number(document.getElementById("item-durability").value) || 0;
-  const tiers = [
-    { name: "Comum", mult: 1.0, req: "Skill 1+" },
-    { name: "Boa", mult: 1.25, req: "Skill 3+ / Minigame 70%+" },
-    { name: "Superior", mult: 1.6, req: "Skill 6+ / Minigame 85%+" },
-    { name: "Obra-Prima", mult: 2.2, req: "Skill 9+ / Minigame 95%+" }
-  ];
-  document.getElementById("quality-preview").innerHTML = `
-    <tr><th>Qualidade</th><th>Condição</th><th>Preço</th><th>Durabilidade</th></tr>` +
-    tiers.map(t => `<tr>
-      <td>${t.name}</td><td>${t.req}</td>
-      <td>${Math.round(baseP * t.mult)} moedas</td>
-      <td>${baseD ? Math.round(baseD * t.mult) : "—"}</td>
-    </tr>`).join("");
+  const p = Number(document.getElementById("item-price").value) || 0, d = Number(document.getElementById("item-durability").value) || 0;
+  const tiers = [{ n: "Comum", m: 1 }, { n: "Boa", m: 1.25 }, { n: "Superior", m: 1.6 }, { n: "Obra-Prima", m: 2.2 }];
+  document.getElementById("quality-preview").innerHTML = `<tr><th>Qualidade</th><th>Preço</th><th>Durabilidade</th></tr>` + tiers.map(t => `<tr><td>${t.n}</td><td>${Math.round(p*t.m)}</td><td>${d?Math.round(d*t.m):"—"}</td></tr>`).join("");
 }
-
-function toggleCraftSection() {
-  document.getElementById("craft-section").classList.toggle("hidden", !document.getElementById("item-craftable").checked);
-}
-
+function toggleCraftSection() { document.getElementById("craft-section").classList.toggle("hidden", !document.getElementById("item-craftable").checked); }
 function renderRecipe() {
-  const itemOptions = items.map(it => `<option value="${it.id}">${it.name} (${it.id})</option>`).join("");
-  document.getElementById("craft-recipe-list").innerHTML = currentRecipe.map((r, idx) => `
-    <div class="row-inline">
-      <select style="flex:2;" onchange="currentRecipe[${idx}].itemId=this.value">
-        <option value="">-- Escolha o Ingrediente --</option>
-        ${itemOptions}
-      </select>
-      <input type="number" min="1" value="${r.qty || 1}" style="width:80px;" oninput="currentRecipe[${idx}].qty=Number(this.value)">
-      <button class="danger small" onclick="currentRecipe.splice(${idx},1);renderRecipe()">×</button>
-    </div>`).join("");
+  const opts = items.map(it => `<option value="${it.id}">${it.name}</option>`).join("");
+  document.getElementById("craft-recipe-list").innerHTML = currentRecipe.map((r, idx) => `<div class="row-inline"><select style="flex:2;" onchange="currentRecipe[${idx}].itemId=this.value"><option value="">-- Ingrediente --</option>${opts}</select><input type="number" min="1" value="${r.qty||1}" style="width:80px;" oninput="currentRecipe[${idx}].qty=Number(this.value)"><button class="danger small" onclick="currentRecipe.splice(${idx},1);renderRecipe()">×</button></div>`).join("");
   const selects = document.querySelectorAll("#craft-recipe-list select");
   currentRecipe.forEach((r, idx) => { if (selects[idx]) selects[idx].value = r.itemId || ""; });
 }
 function addRecipeRow() { currentRecipe.push({ itemId: "", qty: 1 }); renderRecipe(); }
-
 function ensureItemSelected() {
-  if (selectedItemIdx < 0) {
-    const rawId = document.getElementById("item-id").value.trim() || ("item_" + (items.length + 1));
-    const rawName = document.getElementById("item-name").value.trim() || "Novo Item";
-    items.push(normalizeItem({ id: rawId, name: rawName }));
-    selectedItemIdx = items.length - 1;
-  }
+  if (selectedItemIdx < 0) { items.push(normalizeItem({ id: document.getElementById("item-id").value.trim() || ("item_" + (items.length + 1)), name: document.getElementById("item-name").value.trim() || "Novo Item" })); selectedItemIdx = items.length - 1; }
   return items[selectedItemIdx];
 }
-
 function applyItemForm(silent = false) {
   const cur = ensureItemSelected();
-  cur.id = document.getElementById("item-id").value.trim() || cur.id;
-  cur.name = document.getElementById("item-name").value.trim() || cur.id;
-  cur.category = document.getElementById("item-cat").value;
-  cur.price = Number(document.getElementById("item-price").value) || 0;
-  cur.durability = Number(document.getElementById("item-durability").value) || 0;
-  cur.effectType = document.getElementById("item-effect-type").value;
-  cur.effectVal = document.getElementById("item-effect-val").value.trim();
+  cur.id = document.getElementById("item-id").value.trim() || cur.id; cur.name = document.getElementById("item-name").value.trim() || cur.id;
+  cur.category = document.getElementById("item-cat").value; cur.price = Number(document.getElementById("item-price").value) || 0; cur.durability = Number(document.getElementById("item-durability").value) || 0;
+  cur.effectType = document.getElementById("item-effect-type").value; cur.effectVal = document.getElementById("item-effect-val").value.trim();
   cur.effect = cur.effectType !== "Nenhum" ? `${cur.effectType} ${cur.effectVal}`.trim() : cur.effectVal;
-  cur.giftable = document.getElementById("item-giftable").checked;
-  cur.giftLove = document.getElementById("item-gift-love").value.trim();
-  cur.giftHate = document.getElementById("item-gift-hate").value.trim();
-  cur.hasQuality = document.getElementById("item-has-quality").checked;
-  cur.craftable = document.getElementById("item-craftable").checked;
+  cur.giftable = document.getElementById("item-giftable").checked; cur.giftLove = document.getElementById("item-gift-love").value.trim(); cur.giftHate = document.getElementById("item-gift-hate").value.trim();
+  cur.hasQuality = document.getElementById("item-has-quality").checked; cur.craftable = document.getElementById("item-craftable").checked;
   cur.description = document.getElementById("item-desc").value.trim();
-  cur.craft = {
-    skill: document.getElementById("craft-skill").value,
-    minLevel: Number(document.getElementById("craft-lvl").value) || 1,
-    minigame: document.getElementById("craft-minigame").value,
-    minScore: Number(document.getElementById("craft-min-score").value) || 0,
-    recipe: structuredClone(currentRecipe).filter(r => r.itemId)
-  };
-  markDirty();
-  if (document.getElementById("f-item-cat").value && document.getElementById("f-item-cat").value !== cur.category) {
-    document.getElementById("f-item-cat").value = "";
-  }
-  renderItemList();
-  if (!silent) {
-    setStatus(`✔ Item "${cur.name}" salvo na lista! Agora clique em "☁ Salvar Tudo no GitHub" para enviar à nuvem.`);
-  }
+  cur.craft = { skill: document.getElementById("craft-skill").value, minLevel: Number(document.getElementById("craft-lvl").value) || 1, minigame: document.getElementById("craft-minigame").value, minScore: Number(document.getElementById("craft-min-score").value) || 0, recipe: structuredClone(currentRecipe).filter(r => r.itemId) };
+  markDirty(); renderItemList();
+  if (!silent) setStatus(`✔ Item "${cur.name}" atualizado!`);
 }
 
-// ==================== UPLOAD E PRÉVIA ANIMADA ====================
-function uploadAsset(e, group, field) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const target = group === "npc" ? ensureNpcSelected() : ensureItemSelected();
+// ==================== PROTAGONISTA ====================
+function loadProtagToForm() {
+  document.getElementById("pr-name").value = protagonist.name || "Aprendiz";
+  document.getElementById("pr-body").value = protagonist.bodyType || "Feminino";
+  document.getElementById("pr-skin").value = protagonist.skinColor || "#d1ad90";
+  document.getElementById("pr-hair-style").value = protagonist.hairStyle || "Trança";
+  document.getElementById("pr-hair-color").value = protagonist.hairColor || "#3a2b23";
+  document.getElementById("pr-top-style").value = protagonist.topStyle || "Camisa Tática";
+  document.getElementById("pr-top-color").value = protagonist.topColor || "#4c564b";
+  document.getElementById("pr-bot-style").value = protagonist.bottomStyle || "Calça Tática";
+  document.getElementById("pr-bot-color").value = protagonist.bottomColor || "#343734";
+  document.getElementById("pr-sash-style").value = protagonist.sashStyle || "Enrolada no pescoço (cachecol)";
+  document.getElementById("pr-sash-color").value = protagonist.sashColor || "#6e7370";
+}
+function setProtagColor(elId, hex) { document.getElementById(elId).value = hex; syncProtagFromForm(); }
+function syncProtagFromForm() {
+  protagonist = {
+    name: document.getElementById("pr-name").value.trim() || "Aprendiz",
+    bodyType: document.getElementById("pr-body").value,
+    skinColor: document.getElementById("pr-skin").value,
+    hairStyle: document.getElementById("pr-hair-style").value,
+    hairColor: document.getElementById("pr-hair-color").value,
+    topStyle: document.getElementById("pr-top-style").value,
+    topColor: document.getElementById("pr-top-color").value,
+    bottomStyle: document.getElementById("pr-bot-style").value,
+    bottomColor: document.getElementById("pr-bot-color").value,
+    sashStyle: document.getElementById("pr-sash-style").value,
+    sashColor: document.getElementById("pr-sash-color").value
+  };
+  const isCivil = document.getElementById("pr-sim-civil").checked;
+  document.getElementById("pr-civil-warn").classList.toggle("hidden", !isCivil);
+  document.getElementById("pr-sash-controls").style.opacity = isCivil ? "0.4" : "1";
+  document.getElementById("pr-sash-style").disabled = isCivil;
+  document.getElementById("pr-sash-color").disabled = isCivil;
+  markDirty();
+}
+function exportProtagSpritesheet() {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+  const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
+  const isCivil = document.getElementById("pr-sim-civil").checked;
+  for (let dir = 0; dir < 4; dir++) {
+    for (let f = 0; f < 4; f++) {
+      drawPaperDoll(g, protagonist, f * 64, dir * 64, 64, dir, f, f === 1 || f === 3, 0, isCivil);
+    }
+  }
+  const a = document.createElement("a"); a.download = "protagonista_4x4.png"; a.href = c.toDataURL("image/png"); a.click();
+}
+setInterval(() => {
+  if (document.getElementById("view-protag").classList.contains("hidden")) return;
+  protagTick++;
+  const c = document.getElementById("protag-preview-canvas");
+  const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
+  g.clearRect(0, 0, 240, 240);
+  const isCivil = document.getElementById("pr-sim-civil").checked;
+  const frame = protagAnimMoving ? protagTick % 4 : 0;
+  const breath = protagTick * 0.4;
+  // Desenha as 4 direções em quadrantes 2x2
+  const pos = [[20, 20, 0, "Frente"], [130, 20, 1, "Esquerda"], [20, 130, 2, "Direita"], [130, 130, 3, "Costas"]];
+  pos.forEach(([px, py, dir, lbl]) => {
+    drawPaperDoll(g, protagonist, px, py, 86, dir, frame, protagAnimMoving, breath, isCivil);
+    g.fillStyle = "#8a968e"; g.font = "11px sans-serif"; g.fillText(lbl, px + 22, py + 98);
+  });
+}, 220);
 
-  const id = (group === "npc" ? document.getElementById("npc-id").value : document.getElementById("item-id").value).trim() || target.id;
-  const suffix = field === "portrait" ? "_retrato" : field === "moveSprite" ? "_mov" : "";
-  const path = `imagens/${id}${suffix}.png`;
+// ==================== MAPAS (EDITOR VISUAL 20x12) ====================
+const mapCanvas = document.getElementById("map-canvas");
+const mctx = mapCanvas.getContext("2d");
 
+function renderMapList() {
+  document.getElementById("map-list").innerHTML = maps.map((m, i) => `
+    <div class="list-item ${i === selectedMapIdx ? 'selected' : ''}" onclick="selectMap(${i})">
+      <span>${m.name}</span><span class="badge">${m.id}</span>
+    </div>`).join("");
+  const opts = maps.map(m => `<option value="${m.id}">${m.name}</option>`).join("");
+  document.getElementById("door-target-map").innerHTML = opts;
+}
+function selectMap(i) {
+  selectedMapIdx = i;
+  const m = maps[i];
+  document.getElementById("map-id").value = m.id;
+  document.getElementById("map-name").value = m.name;
+  document.getElementById("map-ambience").value = m.ambience || "Nenhum";
+  document.getElementById("map-floor").value = m.floorColor || "#242925";
+  document.getElementById("lbl-map-bg").innerText = m.bgImage || "Sem imagem (usando piso base)";
+  document.getElementById("file-map-bg").value = "";
+  if (m.bgImage && !mapBgCache[m.bgImage]) {
+    const img = new Image(); img.onload = () => drawMapEditor(); img.src = getAssetSrc(m.bgImage);
+    mapBgCache[m.bgImage] = img;
+  }
+  renderMapList();
+  drawMapEditor();
+}
+function newMap() {
+  const idx = maps.length + 1;
+  maps.push({ id: "sala_" + idx, name: "Nova Sala " + idx, ambience: "Nenhum", floorColor: "#242925", bgImage: "", walls: makeBorderWalls(), water: [], doors: [], objects: [] });
+  markDirty(); selectMap(maps.length - 1);
+}
+function deleteCurrentMap() {
+  if (maps.length <= 1) { setStatus("Mantenha pelo menos 1 mapa no jogo."); return; }
+  maps.splice(selectedMapIdx, 1); markDirty(); selectMap(0);
+}
+function updateCurrentMapMeta() {
+  const m = maps[selectedMapIdx]; if (!m) return;
+  m.id = document.getElementById("map-id").value.trim() || m.id;
+  m.name = document.getElementById("map-name").value.trim() || m.id;
+  m.ambience = document.getElementById("map-ambience").value;
+  m.floorColor = document.getElementById("map-floor").value;
+  markDirty(); renderMapList(); drawMapEditor();
+}
+function setMapTool(tool) {
+  currentMapTool = tool;
+  ["wall","water","door","obj","erase"].forEach(t => document.getElementById(`tool-${t}`).classList.toggle("active", t === tool));
+  document.getElementById("map-tool-door-cfg").classList.toggle("hidden", tool !== "door");
+  document.getElementById("map-tool-obj-cfg").classList.toggle("hidden", tool !== "obj");
+}
+function uploadMapBg(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const m = maps[selectedMapIdx];
+  const path = `imagens/mapa_${m.id}.png`;
   const reader = new FileReader();
   reader.onload = () => {
     pendingImages[path] = reader.result.split(",")[1];
-    target[field] = path;
+    m.bgImage = path;
+    const img = new Image(); img.onload = () => drawMapEditor(); img.src = reader.result;
+    mapBgCache[path] = img;
+    document.getElementById("lbl-map-bg").innerText = path;
     markDirty();
-    if (group === "npc" && field === "sprite") {
-      refreshSpritePreview(reader.result);
-    } else {
-      const key = field === "portrait" ? "portrait" : field === "moveSprite" ? "move" : "sprite";
-      showPreview(`prev-${group}-${key}`, `lbl-${group}-${key}`, path, reader.result);
-    }
-    setStatus(`Imagem carregada: ${path}. Clique em "☁ Salvar Tudo no GitHub" para enviar.`);
   };
   reader.readAsDataURL(file);
 }
+function clearMapBg() {
+  const m = maps[selectedMapIdx]; m.bgImage = "";
+  document.getElementById("lbl-map-bg").innerText = "Sem imagem (usando piso base)";
+  markDirty(); drawMapEditor();
+}
 
+function paintTile(tx, ty) {
+  const m = maps[selectedMapIdx]; if (!m || tx < 0 || tx >= 20 || ty < 0 || ty >= 12) return;
+  const removeAt = () => {
+    m.walls = (m.walls || []).filter(([x, y]) => !(x === tx && y === ty));
+    m.water = (m.water || []).filter(([x, y]) => !(x === tx && y === ty));
+    m.doors = (m.doors || []).filter(d => !(d.x === tx && d.y === ty));
+    m.objects = (m.objects || []).filter(o => !(o.x === tx && o.y === ty));
+  };
+  removeAt();
+  if (currentMapTool === "wall") m.walls.push([tx, ty]);
+  else if (currentMapTool === "water") m.water.push([tx, ty]);
+  else if (currentMapTool === "door") {
+    m.doors.push({
+      x: tx, y: ty,
+      label: document.getElementById("door-label").value.trim() || "PORTA",
+      targetMap: document.getElementById("door-target-map").value || maps[0].id,
+      tx: Number(document.getElementById("door-tx").value) || 2,
+      ty: Number(document.getElementById("door-ty").value) || 5
+    });
+  } else if (currentMapTool === "obj") {
+    m.objects.push({
+      x: tx, y: ty,
+      label: document.getElementById("obj-label").value.trim() || "Objeto",
+      action: document.getElementById("obj-action").value,
+      text: document.getElementById("obj-text").value.trim()
+    });
+  }
+  markDirty();
+  drawMapEditor();
+}
+
+function getTileFromMouse(e) {
+  const r = mapCanvas.getBoundingClientRect();
+  const sx = mapCanvas.width / r.width, sy = mapCanvas.height / r.height;
+  return [Math.floor(((e.clientX - r.left) * sx) / 40), Math.floor(((e.clientY - r.top) * sy) / 40)];
+}
+mapCanvas.addEventListener("mousedown", (e) => { isPaintingMap = true; const [tx, ty] = getTileFromMouse(e); paintTile(tx, ty); });
+mapCanvas.addEventListener("mousemove", (e) => { if (!isPaintingMap || currentMapTool === "door" || currentMapTool === "obj") return; const [tx, ty] = getTileFromMouse(e); paintTile(tx, ty); });
+window.addEventListener("mouseup", () => isPaintingMap = false);
+
+function drawMapEditor() {
+  const m = maps[selectedMapIdx]; if (!m) return;
+  mctx.fillStyle = m.floorColor || "#242925";
+  mctx.fillRect(0, 0, 800, 480);
+  const bg = m.bgImage ? mapBgCache[m.bgImage] : null;
+  if (bg && bg.complete && bg.naturalWidth > 0) mctx.drawImage(bg, 0, 0, 800, 480);
+
+  // Água
+  mctx.fillStyle = "rgba(48, 104, 138, 0.55)";
+  (m.water || []).forEach(([x, y]) => mctx.fillRect(x * 40, y * 40, 40, 40));
+  // Paredes
+  mctx.fillStyle = "rgba(18, 22, 20, 0.78)";
+  (m.walls || []).forEach(([x, y]) => {
+    mctx.fillRect(x * 40, y * 40, 40, 40);
+    mctx.strokeStyle = "rgba(180,90,70,0.45)"; mctx.strokeRect(x * 40 + 2, y * 40 + 2, 36, 36);
+  });
+  // Portas
+  (m.doors || []).forEach(d => {
+    mctx.fillStyle = "rgba(199, 169, 123, 0.45)"; mctx.fillRect(d.x * 40, d.y * 40, 40, 40);
+    mctx.strokeStyle = "#c7a97b"; mctx.strokeRect(d.x * 40 + 1, d.y * 40 + 1, 38, 38);
+    mctx.fillStyle = "#fff"; mctx.font = "10px sans-serif"; mctx.fillText(d.label.slice(0, 6), d.x * 40 + 3, d.y * 40 + 23);
+  });
+  // Objetos
+  (m.objects || []).forEach(o => {
+    mctx.fillStyle = "rgba(92, 138, 108, 0.55)"; mctx.fillRect(o.x * 40 + 4, o.y * 40 + 4, 32, 32);
+    mctx.strokeStyle = "#a3d9b5"; mctx.strokeRect(o.x * 40 + 4, o.y * 40 + 4, 32, 32);
+    mctx.fillStyle = "#fff"; mctx.font = "9px sans-serif"; mctx.fillText(o.label.slice(0, 6), o.x * 40 + 5, o.y * 40 + 23);
+  });
+  // Grade
+  mctx.strokeStyle = "rgba(255,255,255,0.08)";
+  for (let x = 0; x <= 800; x += 40) { mctx.beginPath(); mctx.moveTo(x, 0); mctx.lineTo(x, 480); mctx.stroke(); }
+  for (let y = 0; y <= 480; y += 40) { mctx.beginPath(); mctx.moveTo(0, y); mctx.lineTo(800, y); mctx.stroke(); }
+}
+
+// ==================== UPLOADS ====================
+function uploadAsset(e, group, field) {
+  const file = e.target.files[0]; if (!file) return;
+  const target = group === "npc" ? ensureNpcSelected() : ensureItemSelected();
+  const id = (group === "npc" ? document.getElementById("npc-id").value : document.getElementById("item-id").value).trim() || target.id;
+  const suffix = field === "portrait" ? "_retrato" : field === "moveSprite" ? "_mov" : "";
+  const path = `imagens/${id}${suffix}.png`;
+  const reader = new FileReader();
+  reader.onload = () => {
+    pendingImages[path] = reader.result.split(",")[1];
+    target[field] = path; markDirty();
+    if (group === "npc" && field === "sprite") refreshSpritePreview(reader.result);
+    else showPreview(`prev-${group}-${field==="portrait"?"portrait":field==="moveSprite"?"move":"sprite"}`, `lbl-${group}-${field==="portrait"?"portrait":field==="moveSprite"?"move":"sprite"}`, path, reader.result);
+    setStatus(`Imagem carregada: ${path}.`);
+  };
+  reader.readAsDataURL(file);
+}
 function getAssetSrc(path) {
   if (!path) return "";
   if (pendingImages[path]) return `data:image/png;base64,${pendingImages[path]}`;
   const { owner, repo } = getConfig();
-  return `https://${owner}.github.io/${repo}/${path}?t=${Date.now()}`;
+  return `https://raw.githubusercontent.com/${owner}/${repo}/main/${path}?t=${Date.now()}`;
 }
-
 function showPreview(boxId, lblId, path, dataUrl = null) {
-  const box = document.getElementById(boxId);
-  const lbl = document.getElementById(lblId);
+  const box = document.getElementById(boxId), lbl = document.getElementById(lblId);
   lbl.innerText = path || "Sem arquivo";
   if (!path) { box.innerHTML = `<span class="subtitle">—</span>`; return; }
-  const src = dataUrl || getAssetSrc(path);
-  box.innerHTML = `<img src="${src}" onerror="this.parentElement.innerHTML='<span class=subtitle>Pendente</span>'">`;
+  box.innerHTML = `<img src="${dataUrl || getAssetSrc(path)}" onerror="this.parentElement.innerHTML='<span class=subtitle>Pendente</span>'">`;
 }
-
 function refreshSpritePreview(dataUrl = null) {
   if (previewAnimTimer) { clearInterval(previewAnimTimer); previewAnimTimer = null; }
   const npc = selectedNpcIdx >= 0 ? npcs[selectedNpcIdx] : null;
-  const path = npc?.sprite || "";
-  const mode = document.getElementById("npc-sprite-mode").value;
+  const path = npc?.sprite || "", mode = document.getElementById("npc-sprite-mode").value;
   if (npc) npc.spriteMode = mode;
-
-  const box = document.getElementById("prev-npc-sprite");
-  const lbl = document.getElementById("lbl-npc-sprite");
+  const box = document.getElementById("prev-npc-sprite"), lbl = document.getElementById("lbl-npc-sprite");
   lbl.innerText = path || "Sem arquivo";
   if (!path) { box.innerHTML = `<span class="subtitle">—</span>`; return; }
-
   const src = dataUrl || getAssetSrc(path);
-  if (mode === "single") {
-    box.innerHTML = `<img src="${src}" onerror="this.parentElement.innerHTML='<span class=subtitle>Pendente</span>'">`;
-    return;
-  }
-
-  // Prévia animada para Spritesheet 4x4 (linha 0 = andando para frente)
+  if (mode === "single") { box.innerHTML = `<img src="${src}" onerror="this.parentElement.innerHTML='<span class=subtitle>Pendente</span>'">`; return; }
   const img = new Image();
   img.onload = () => {
-    const c = document.createElement("canvas");
-    c.width = 64; c.height = 64;
-    const g = c.getContext("2d");
-    g.imageSmoothingEnabled = false;
-    box.innerHTML = "";
-    box.appendChild(c);
-    let frame = 0;
-    const fw = img.width / 4;
-    const fh = img.height / 4;
-    const drawFrame = () => {
-      g.clearRect(0, 0, 64, 64);
-      g.drawImage(img, frame * fw, 0, fw, fh, 0, 0, 64, 64);
-      frame = (frame + 1) % 4;
-    };
-    drawFrame();
-    previewAnimTimer = setInterval(drawFrame, 200);
+    const c = document.createElement("canvas"); c.width = 64; c.height = 64;
+    const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
+    box.innerHTML = ""; box.appendChild(c);
+    let f = 0; const fw = img.width / 4, fh = img.height / 4;
+    const step = () => { g.clearRect(0, 0, 64, 64); g.drawImage(img, f * fw, 0, fw, fh, 0, 0, 64, 64); f = (f + 1) % 4; };
+    step(); previewAnimTimer = setInterval(step, 200);
   };
-  img.onerror = () => { box.innerHTML = `<span class="subtitle">Pendente</span>`; };
   img.src = src;
 }
 
