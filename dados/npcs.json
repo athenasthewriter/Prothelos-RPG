@@ -86,8 +86,8 @@
       {
         "priority": "Média",
         "minHearts": 0,
-        "repStatus": "Órfão (Respeitado)",
         "context": "Qualquer",
+        "repStatus": "Órfão (Respeitado)",
         "lines": [
           "Hey, bom te ver!",
           "Voltou de viagem? Aproveite bem a Academia"
