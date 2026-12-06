@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Estúdio Prothelos v3.11</title>
+  <title>Estúdio Prothelos v3.12</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { background: #111413; color: #d8dcd3; padding: 18px; max-width: 1280px; margin: 0 auto; }
@@ -135,7 +135,7 @@
 
 <header>
   <div>
-    <h1>ESTÚDIO PROTHELOS v3.11</h1>
+    <h1>ESTÚDIO PROTHELOS v3.12</h1>
     <div class="subtitle">Seres · Catálogo · Mundo · Modelos</div>
   </div>
   <div class="header-actions">
@@ -1086,6 +1086,10 @@
         <div><strong>Consumível em Estágios (3×1)</strong><div class="model-meta">192×64 px (3 quadros de 64×64)<br>Opcional: Inteiro → 1ª mordida → última mordida.</div></div>
         <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlSheetTemplate('consumivel_3_estagios',3,1,64,64,['3 Estágios'])">⬇ Molde</button><button class="small" onclick="copyAiPrompt('item_3_estagios')">📋 Prompt</button></div>
       </div>
+      <div class="model-card">
+        <div><strong>Peixe / Organismo Aquático (2D)</strong><div class="model-meta">64×64 px (fundo transparente, formato livre)<br>Ícone de inventário, baú e catálogo de pesca.</div></div>
+        <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlSingleTemplate('peixe_icone_64x64',64,64,'Peixe 64×64')">⬇ Molde</button><button class="small" onclick="copyAiPrompt('peixe_2d')">📋 Prompt</button></div>
+      </div>
     </div>
 
     <h3>4. Mobília (Colocável pelo Jogador)</h3>
@@ -1851,17 +1855,17 @@ async function saveAllToGitHub() {
 
   setStatus("Salvando na nuvem...");
   try {
-    for (const [path, b64] of Object.entries(pendingImages)) { setStatus(`Enviando imagem: ${path}...`); await ghPutFile(path, b64, `Estúdio v3.11: upload ${path}`); }
+    for (const [path, b64] of Object.entries(pendingImages)) { setStatus(`Enviando imagem: ${path}...`); await ghPutFile(path, b64, `Estúdio v3.12: upload ${path}`); }
     pendingImages = {};
-    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v3.11: NPCs");
-    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v3.11: Itens");
-    await ghPutFile("dados/equipamentos.json", utf8ToBase64(JSON.stringify(equipments, null, 2)), "Estúdio v3.11: Equipamentos");
-    await ghPutFile("dados/mobilia.json", utf8ToBase64(JSON.stringify(furniture, null, 2)), "Estúdio v3.11: Mobília");
-    await ghPutFile("dados/objetos.json", utf8ToBase64(JSON.stringify(mapObjects, null, 2)), "Estúdio v3.11: Objetos");
-    await ghPutFile("dados/criaturas.json", utf8ToBase64(JSON.stringify(creatures, null, 2)), "Estúdio v3.11: Hostis");
-    await ghPutFile("dados/protagonista.json", utf8ToBase64(JSON.stringify(protagonist, null, 2)), "Estúdio v3.11: Protagonista");
-    await ghPutFile("dados/mapas.json", utf8ToBase64(JSON.stringify(maps, null, 2)), "Estúdio v3.11: Mapas");
-    await ghPutFile("dados/mapas_regionais.json", utf8ToBase64(JSON.stringify(regionalMaps, null, 2)), "Estúdio v3.11: Mapas Regionais");
+    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v3.12: NPCs");
+    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v3.12: Itens");
+    await ghPutFile("dados/equipamentos.json", utf8ToBase64(JSON.stringify(equipments, null, 2)), "Estúdio v3.12: Equipamentos");
+    await ghPutFile("dados/mobilia.json", utf8ToBase64(JSON.stringify(furniture, null, 2)), "Estúdio v3.12: Mobília");
+    await ghPutFile("dados/objetos.json", utf8ToBase64(JSON.stringify(mapObjects, null, 2)), "Estúdio v3.12: Objetos");
+    await ghPutFile("dados/criaturas.json", utf8ToBase64(JSON.stringify(creatures, null, 2)), "Estúdio v3.12: Hostis");
+    await ghPutFile("dados/protagonista.json", utf8ToBase64(JSON.stringify(protagonist, null, 2)), "Estúdio v3.12: Protagonista");
+    await ghPutFile("dados/mapas.json", utf8ToBase64(JSON.stringify(maps, null, 2)), "Estúdio v3.12: Mapas");
+    await ghPutFile("dados/mapas_regionais.json", utf8ToBase64(JSON.stringify(regionalMaps, null, 2)), "Estúdio v3.12: Mapas Regionais");
     markDirty(false);
     setStatus(`✔ Tudo salvo no GitHub!`);
   } catch (e) { setStatus("Erro ao salvar: " + e.message); }
@@ -2521,6 +2525,7 @@ function copyAiPrompt(type) {
     hostil_anim: `${baseStyle} 256x64px transparent PNG horizontal spritesheet (4 frames of 64x64px) showing attack/death animation of a mutated Hostile creature. No text, no background.`,
     retrato: `${baseStyle} 128x128px pixel art dialogue bust portrait of a character, subtle shading, expressive grounded look, plain dark muted background.`,
     item_2d: `${baseStyle} 64x64px transparent PNG 2D inventory icon, centered, clear readable silhouette, crisp 1px dark outline, no background.`,
+    peixe_2d: `${baseStyle} 64x64px transparent PNG 2D inventory icon of a fish / aquatic creature (side-profile or diagonal pose), muted natural scales, crisp 1px dark outline, centered, no background, no text.`,
     item_3_estagios: `${baseStyle} 192x64px transparent PNG horizontal strip of 3 icons (64x64 each) showing a consumable food item in 3 stages: full, half-eaten, last bite. Crisp pixel art, no background.`,
     mobilia: `${baseStyle} Top-down RPG furniture sprite on transparent PNG matching the attached template dimensions, grounded worn wood/iron/stone look, clean pixel art, no background.`,
     arvore: `${baseStyle} 48x64px transparent PNG top-down pixel art tree/flora sprite with visible trunk base at bottom center, muted weathered foliage, no background.`,

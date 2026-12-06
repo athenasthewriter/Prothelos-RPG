@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Prothelos — RPG v0.16 (Bloco 1: Energia, Enxada/Regador, Drops, Pesca & Baús)</title>
+  <title>Prothelos — RPG v0.17 (Pesca Simplificada & Mobília no Inventário)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
@@ -385,7 +385,7 @@
       </div>
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#b8c7bf;">
-      <span id="fish-hint">Segure <strong>A / D</strong> no sentido OPOSTO ao peixe + <strong>Espaço / Clique</strong> p/ puxar!</span>
+      <span id="fish-hint">Segure <strong>A / ← / Clique Esq.</strong> ou <strong>D / → / Clique Dir.</strong> no sentido OPOSTO ao peixe!</span>
       <button class="small" onclick="endFishing(false, 'Você soltou a linha.')">Soltar [Esc]</button>
     </div>
   </div>
@@ -593,7 +593,7 @@
           <button class="small primary" onclick="devGiveEquip()">+ Dar</button>
           <button class="small" onclick="devGiveBlock1Kit()" title="Dá Espada, Machado, Picareta, Foice, Enxada, Regador, Vara de Pesca e Ração">+ Kit Bloco 1</button>
         </div>
-        <span class="dev-label">Adicionar Mobília na Bolsa [C]</span>
+        <span class="dev-label">Adicionar Mobília no Inventário [I / C]</span>
         <div class="dev-row" style="margin-bottom:0;">
           <select id="dev-furn-sel" style="flex:2;"></select>
           <input id="dev-furn-qty" type="number" min="1" max="999" value="2" style="width:65px;">
@@ -915,7 +915,7 @@ function createFreshState(legacyCoins = 100, legacyCount = 1, keptInventory = []
       (keptInventory || []).forEach(s => { if (idx < 36) arr[idx++] = { kind: "item", id: s.id, qty: s.qty || 1 }; });
       return arr;
     })(),
-    furnitureBag: { mob_cama_simples: 1, mob_bau_madeira: 1, mob_piso_pedra: 10, mob_boneco_treino: 1 },
+    furnitureBag: {},
     placedFurniture: {}, brokenObjects: {}, completedNations: [], sequela: null,
     equipped: { cabeca: null, peitoral: "eq_colete_academia", calca: null, botas: null, acessorio: null },
     activeHotbarIdx: 0,
@@ -977,7 +977,7 @@ async function loadWorldData() {
 
   WORLD.maps.forEach(m => { m.cols = Number(m.cols) || 20; m.rows = Number(m.rows) || 12; if (!state.placedFurniture[m.id]) state.placedFurniture[m.id] = structuredClone(m.furniture || []); preload(m.bgImage); });
   WORLD.npcs.forEach(n => { preload(n.sprite); preload(n.portrait); });
-  WORLD.furniture.forEach(f => { preload(f.sprite); preload(f.animSprite); if (state.furnitureBag[f.id] === undefined) state.furnitureBag[f.id] = f.stackable ? 5 : 1; });
+  WORLD.furniture.forEach(f => { preload(f.sprite); preload(f.animSprite); });
   WORLD.mapObjects.forEach(o => { preload(o.sprite); preload(o.animSprite); });
   WORLD.creatures.forEach(c => { preload(c.sprite); preload(c.animSprite); });
   WORLD.equipments.forEach(e => { preload(e.sprite); preload(e.animSprite); });
@@ -1051,6 +1051,57 @@ function addEquipToInventory(eqId) {
   showToast("Inventário cheio! Faça upgrade da mochila ou libere um slot.");
   return false;
 }
+function addFurnToInventory(furnId, qty = 1) {
+  ensureSlotsArray();
+  const def = WORLD.furniture.find(f => f.id === furnId);
+  const stackable = !!def?.stackable;
+  const maxS = stackable ? (Number(def?.maxStack) || 99) : 1;
+  let rem = qty;
+  if (stackable) {
+    for (let i = 0; i < state.bagSize && rem > 0; i++) {
+      const s = state.slots[i];
+      if (s && s.kind === "furn" && s.id === furnId && s.qty < maxS) {
+        const add = Math.min(rem, maxS - s.qty); s.qty += add; rem -= add;
+      }
+    }
+  }
+  for (let i = 0; i < state.bagSize && rem > 0; i++) {
+    if (!state.slots[i]) {
+      const add = Math.min(rem, maxS);
+      state.slots[i] = { kind: "furn", id: furnId, qty: add };
+      rem -= add;
+    }
+  }
+  renderHotbar();
+  if (ui.modal === "modal-inv") renderInventory();
+  if (ui.furnMode) renderFurnitureBar();
+  if (rem > 0) showToast(`Inventário cheio! (${rem} mobília(s) não coube — libere espaço ou faça upgrade da mochila)`);
+  return rem === 0;
+}
+function getInventoryFurnCount(furnId) {
+  ensureSlotsArray();
+  let total = 0;
+  for (let i = 0; i < state.bagSize; i++) {
+    const s = state.slots[i];
+    if (s && s.kind === "furn" && s.id === furnId) total += (s.qty || 1);
+  }
+  return total;
+}
+function removeFurnFromInventory(furnId, qty = 1) {
+  ensureSlotsArray();
+  let rem = qty;
+  for (let i = state.bagSize - 1; i >= 0 && rem > 0; i--) {
+    const s = state.slots[i];
+    if (s && s.kind === "furn" && s.id === furnId) {
+      const take = Math.min(rem, s.qty || 1);
+      s.qty -= take; rem -= take;
+      if (s.qty <= 0) state.slots[i] = null;
+    }
+  }
+  renderHotbar();
+  if (ui.modal === "modal-inv") renderInventory();
+  return rem === 0;
+}
 function isObjBroken(mapId, uid, def) {
   const rec = state.brokenObjects?.[`${mapId}_${uid}`]; if (!rec) return false;
   if (def?.respawnDays > 0 && (state.totalDays - rec.day) >= def.respawnDays) { delete state.brokenObjects[`${mapId}_${uid}`]; return false; }
@@ -1087,12 +1138,15 @@ function toggleFurnitureMode() {
 function canPlaceFurnInMap(def, map) { const mapEnv = map.environment || "Externo", fEnv = def?.environment || "Ambos"; return fEnv === "Ambos" || fEnv === mapEnv; }
 function renderFurnitureBar() {
   const map = getCurrentMap();
-  document.getElementById("furn-bar-title").innerText = `MODO MOBÍLIA (${map.environment || "Externo"}) — Clique p/ colocar ou recolher`;
-  if (!ui.selectedFurnId && WORLD.furniture.length) ui.selectedFurnId = WORLD.furniture[0].id;
-  document.getElementById("furn-chips").innerHTML = WORLD.furniture.map(f => {
-    const qty = state.furnitureBag[f.id] || 0, ok = canPlaceFurnInMap(f, map);
-    return `<div class="furn-chip ${ui.selectedFurnId === f.id ? 'selected' : ''}" style="opacity:${ok ? 1 : 0.45}" onclick="selectFurnChip('${f.id}')">${f.name} (x${qty}) ${ok ? '' : '🚫'}</div>`;
-  }).join("");
+  document.getElementById("furn-bar-title").innerText = `MODO MOBÍLIA (${map.environment || "Externo"}) — Mobílias do seu Inventário (clique p/ colocar ou recolher)`;
+  const owned = WORLD.furniture.filter(f => getInventoryFurnCount(f.id) > 0);
+  if (!owned.some(f => f.id === ui.selectedFurnId)) ui.selectedFurnId = owned[0]?.id || null;
+  document.getElementById("furn-chips").innerHTML = owned.length
+    ? owned.map(f => {
+        const qty = getInventoryFurnCount(f.id), ok = canPlaceFurnInMap(f, map);
+        return `<div class="furn-chip ${ui.selectedFurnId === f.id ? 'selected' : ''}" style="opacity:${ok ? 1 : 0.45}" onclick="selectFurnChip('${f.id}')">${f.name} (x${qty}) ${ok ? '' : '🚫'}</div>`;
+      }).join("")
+    : `<span style="font-size:11px; color:#8f9a92;">Nenhuma mobília no inventário. Clique em uma mobília no mapa para recolher (ocupa slot na mochila).</span>`;
 }
 function selectFurnChip(id) { ui.selectedFurnId = id; renderFurnitureBar(); }
 
@@ -1103,8 +1157,15 @@ canvas.addEventListener("mousemove", (e) => {
   const wy = (e.clientY - r.top) * (canvas.height / r.height) + cam.y;
   ui.hoverTile = [Math.floor(wx / 40), Math.floor(wy / 40)];
 });
+window.addEventListener("contextmenu", (e) => { if (ui.fishing) e.preventDefault(); });
+window.addEventListener("mousedown", (e) => {
+  if (!ui.fishing) return;
+  if (e.target.closest("button")) return;
+  if (e.button === 0) ui.fishing.mouseLeft = true;
+  if (e.button === 2) ui.fishing.mouseRight = true;
+});
 canvas.addEventListener("mousedown", (e) => {
-  if (ui.fishing) { if (e.button === 0) ui.fishing.reeling = true; return; }
+  if (ui.fishing) return;
   if (ui.sleepPrompt) return;
   if (!ui.furnMode) {
     if (e.button === 0 && !ui.dialogueOpen && !ui.modal) { ui.mouseDownAt = performance.now(); useEquippedHotbarTool(); }
@@ -1113,12 +1174,29 @@ canvas.addEventListener("mousedown", (e) => {
   if (!ui.hoverTile) return;
   const [tx, ty] = ui.hoverTile, map = getCurrentMap(), list = getCurrentFurnitureList();
   const exIdx = list.findIndex(f => f.x === tx && f.y === ty);
-  if (exIdx >= 0) { const rem = list.splice(exIdx, 1)[0]; state.furnitureBag[rem.furnId] = (state.furnitureBag[rem.furnId] || 0) + 1; saveGame(); renderFurnitureBar(); return; }
+  if (exIdx >= 0) {
+    const rem = list[exIdx];
+    const remDef = WORLD.furniture.find(d => d.id === rem.furnId);
+    if (remDef?.category?.startsWith("Contêiner")) {
+      const ch = state.chests?.[getChestKey(map.id, rem.x, rem.y)];
+      if (ch && (ch.slots || []).some(Boolean)) {
+        showToast("Esvazie o baú antes de recolhê-lo para o inventário!");
+        return;
+      }
+    }
+    if (!addFurnToInventory(rem.furnId, 1)) return;
+    list.splice(exIdx, 1);
+    saveGame(); renderFurnitureBar();
+    showToast(`Recolhido p/ inventário: ${remDef?.name || rem.furnId}`);
+    return;
+  }
   const def = WORLD.furniture.find(d => d.id === ui.selectedFurnId);
-  if (!def || (state.furnitureBag[def.id] || 0) <= 0) return;
+  if (!def || getInventoryFurnCount(def.id) <= 0) { showToast("Você não tem essa mobília no inventário."); return; }
   if (!canPlaceFurnInMap(def, map)) { showToast(`"${def.name}" só pode ser usado em ambiente ${def.environment}!`); return; }
   if (isTileBlocked(map, tx, ty) || (map.doors || []).some(d => d.x === tx && d.y === ty)) return;
-  list.push({ furnId: def.id, x: tx, y: ty }); state.furnitureBag[def.id]--; saveGame(); renderFurnitureBar();
+  if (!removeFurnFromInventory(def.id, 1)) return;
+  list.push({ furnId: def.id, x: tx, y: ty });
+  saveGame(); renderFurnitureBar();
 });
 
 // ==================== NPCS & PATHFINDING ====================
@@ -1177,7 +1255,7 @@ window.addEventListener("keydown", (e) => {
   const k = e.key.toLowerCase(); keys[k] = true;
   if (e.key === "Shift") ui.sense = true;
   if (ui.fishing) {
-    if (e.key === " ") { e.preventDefault(); ui.fishing.reeling = true; }
+    if (["arrowleft", "arrowright", " "].includes(e.key.toLowerCase())) e.preventDefault();
     if (e.key === "Escape") endFishing(false, "Você soltou a linha.");
     return;
   }
@@ -1197,8 +1275,8 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "Tab" && !ui.modal && !ui.dialogueOpen) { e.preventDefault(); rotateHotbarRows(); }
   if (e.key === "Escape") { if (ui.furnMode) toggleFurnitureMode(); closeModals(); }
 });
-window.addEventListener("mouseup", () => { ui.mouseDownAt = 0; if (ui.fishing) ui.fishing.reeling = false; });
-window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; if (e.key === "Shift") ui.sense = false; if (ui.fishing && e.key === " ") ui.fishing.reeling = false; });
+window.addEventListener("mouseup", (e) => { ui.mouseDownAt = 0; if (ui.fishing) { if (e.button === 0) ui.fishing.mouseLeft = false; if (e.button === 2) ui.fishing.mouseRight = false; } });
+window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; if (e.key === "Shift") ui.sense = false;  });
 
 let lastTime = performance.now(), clockAcc = 0, walkTick = 0;
 function canPlayerMoveTo(nx, ny) {
@@ -1544,12 +1622,15 @@ function startFishingMinigame(waterType) {
     stamina: Number(f.stamina) || 3,
     bioLvl,
     fishDir: Math.random() < 0.5 ? -1 : 1, // -1 esquerda, +1 direita
-    switchTimer: Math.max(0.65, 2.4 - (Number(f.agility) || 3) * 0.16),
+    switchTimer: Math.max(1.3, 3.0 - (Number(f.agility) || 3) * 0.16),
+    telegraphTimer: 0, // avisa ~0.5s antes de virar
+    graceTimer: 0.65,  // janela inicial + pós-virada para reagir sem punição brusca
     fishX: 202,
-    progress: 26,
-    tension: 12,
+    progress: 28,
+    tension: 10,
     fatigue: 0,
-    reeling: false,
+    mouseLeft: false,
+    mouseRight: false,
     bubbles: []
   };
   document.getElementById("fish-title").innerText = `🎣 ${fishItem.name}`;
@@ -1576,49 +1657,63 @@ function endFishing(won, msg) {
 
 function updateFishing(dt) {
   const f = ui.fishing; if (!f) return;
-  const skillBonus = 1 + (f.bioLvl - 1) * 0.035; // Biologia facilita controle e recolhimento
+  const skillBonus = 1 + (f.bioLvl - 1) * 0.035;
 
-  // Troca de direção baseada na Agilidade
-  f.switchTimer -= dt;
-  if (f.switchTimer <= 0) {
-    f.fishDir *= -1;
-    const baseInterval = Math.max(0.45, 2.45 - f.agility * 0.19);
-    f.switchTimer = baseInterval * (0.7 + Math.random() * 0.65);
+  if (f.graceTimer > 0) f.graceTimer = Math.max(0, f.graceTimer - dt);
+
+  // Aviso antes de virar + troca de direção controlada pela Agilidade
+  if (f.telegraphTimer > 0) {
+    f.telegraphTimer -= dt;
+    if (f.telegraphTimer <= 0) {
+      f.fishDir *= -1;
+      f.graceTimer = Math.max(0.32, 0.52 - f.agility * 0.015);
+      const baseInterval = Math.max(1.05, 3.1 - f.agility * 0.19);
+      f.switchTimer = baseInterval * (0.8 + Math.random() * 0.45);
+    }
+  } else {
+    f.switchTimer -= dt;
+    if (f.switchTimer <= 0) {
+      f.telegraphTimer = Math.max(0.38, 0.62 - f.agility * 0.02);
+    }
   }
 
   // Fadiga do peixe baseada no Fôlego (stamina)
-  f.fatigue = Math.min(0.45, f.fatigue + dt * (0.045 / Math.max(1, f.stamina * 0.28)));
+  f.fatigue = Math.min(0.45, f.fatigue + dt * (0.055 / Math.max(1, f.stamina * 0.25)));
   const effWeight = f.weight * (1 - f.fatigue);
 
-  const holdLeft = !!(keys["a"] || keys["arrowleft"]);
-  const holdRight = !!(keys["d"] || keys["arrowright"]);
+  // Controles unificados: A / ← / Clique Esquerdo vs D / → / Clique Direito
+  const holdLeft = !!(keys["a"] || keys["arrowleft"] || f.mouseLeft);
+  const holdRight = !!(keys["d"] || keys["arrowright"] || f.mouseRight);
+  const pulling = holdLeft !== holdRight;
   const counterCorrect = (f.fishDir === 1 && holdLeft && !holdRight) || (f.fishDir === -1 && holdRight && !holdLeft);
-  const wrongDir = (f.fishDir === 1 && holdRight) || (f.fishDir === -1 && holdLeft);
+  const wrongDir = (f.fishDir === 1 && holdRight && !holdLeft) || (f.fishDir === -1 && holdLeft && !holdRight);
 
-  if (f.reeling) {
+  if (pulling) {
     if (counterCorrect) {
-      // Puxando certo: ganha progresso, tensão controlada
-      const reelSpeed = Math.max(10, (34 - effWeight * 2.3) * skillBonus);
+      // Direção oposta correta: puxa o peixe e sobe tensão de forma bem gradual
+      const reelSpeed = Math.max(11, (30 - effWeight * 1.9) * skillBonus);
       f.progress += reelSpeed * dt;
-      f.tension += Math.max(4, (14 + effWeight * 1.9) / skillBonus) * dt;
+      const tensionGain = Math.max(3, (7.5 + effWeight * 1.15) / skillBonus);
+      f.tension += tensionGain * dt;
     } else if (wrongDir) {
-      // Puxando na direção errada: tensão dispara!
-      f.progress -= (8 + effWeight * 1.4) * dt;
-      f.tension += (48 + effWeight * 3.2) * dt;
-    } else {
-      // Recolhendo sem contrapeso: sobe tensão mais rápido e ganha pouco
-      f.progress += Math.max(3, (12 - effWeight * 1.1) * skillBonus) * dt;
-      f.tension += (34 + effWeight * 2.6) * dt;
+      if (f.graceTimer > 0) {
+        // Janela de reação logo após o peixe virar: não pune de forma injusta
+        f.tension += 6 * dt;
+      } else {
+        f.progress -= (5 + effWeight * 0.9) * dt;
+        f.tension += (24 + effWeight * 1.8) * dt;
+      }
     }
   } else {
-    // Dando folga na linha: alivia tensão, mas peixe pesado puxa de volta
-    f.tension = Math.max(0, f.tension - (38 * skillBonus) * dt);
-    const pullBack = counterCorrect ? (3 + effWeight * 0.5) : (8 + effWeight * 1.5);
+    // Soltou tudo: dá folga na linha, tensão desce rápido!
+    f.tension = Math.max(0, f.tension - (46 * skillBonus) * dt);
+    const pullBack = 3.5 + effWeight * 0.85;
     f.progress -= pullBack * dt;
   }
 
-  f.fishX = Math.max(48, Math.min(356, f.fishX + f.fishDir * (55 + f.agility * 9) * dt));
-  if (Math.random() < 0.35) f.bubbles.push({ x: f.fishX, y: 54 + (Math.random() - 0.5) * 14, r: 2 + Math.random() * 2.5, life: 0.6 });
+  const swimSpd = f.telegraphTimer > 0 ? 18 : (42 + f.agility * 7);
+  f.fishX = Math.max(48, Math.min(356, f.fishX + f.fishDir * swimSpd * dt));
+  if (Math.random() < 0.32) f.bubbles.push({ x: f.fishX, y: 54 + (Math.random() - 0.5) * 14, r: 2 + Math.random() * 2.5, life: 0.6 });
   f.bubbles.forEach(b => { b.y -= 28 * dt; b.life -= dt; });
   f.bubbles = f.bubbles.filter(b => b.life > 0);
 
@@ -1631,48 +1726,57 @@ function updateFishing(dt) {
   document.getElementById("fish-tens-bar").style.background = f.tension > 75 ? "#c94a3c" : "#c98636";
   document.getElementById("fish-tens-txt").innerText = f.tension.toFixed(0) + "%";
 
-  const reqKey = f.fishDir === 1 ? "A (←)" : "D (→)";
-  document.getElementById("fish-hint").innerHTML = counterCorrect
-    ? `<span style="color:#8ae0a5;">✔ Contrapeso certo (${reqKey})! Segure Espaço/Clique p/ puxar!</span>`
-    : `Peixe puxando p/ <strong>${f.fishDir === 1 ? "DIREITA →" : "← ESQUERDA"}</strong> — Segure <strong>${reqKey}</strong>!`;
+  const reqKey = f.fishDir === 1 ? "A / ← / Clique Esq." : "D / → / Clique Dir.";
+  if (f.telegraphTimer > 0) {
+    document.getElementById("fish-hint").innerHTML = `<span style="color:#ffd982;">⚠ O peixe está virando! Prepare-se para inverter...</span>`;
+  } else if (f.tension > 78) {
+    document.getElementById("fish-hint").innerHTML = `<span style="color:#f0887a;">⚠ Tensão alta! Solte por 1 segundo para aliviar a linha!</span>`;
+  } else if (counterCorrect) {
+    document.getElementById("fish-hint").innerHTML = `<span style="color:#8ae0a5;">✔ Puxando certo (${reqKey})!</span>`;
+  } else {
+    document.getElementById("fish-hint").innerHTML = `Peixe p/ <strong>${f.fishDir === 1 ? "DIREITA →" : "← ESQUERDA"}</strong> — Segure <strong>${reqKey}</strong>`;
+  }
 
-  drawFishingCanvas(f, counterCorrect);
+  drawFishingCanvas(f, counterCorrect, pulling);
 
   if (f.progress >= 100) endFishing(true);
-  else if (f.tension >= 100) endFishing(false, "A linha estourou! Dê folga quando a tensão passar de 80%.");
+  else if (f.tension >= 100) endFishing(false, "A linha estourou! Solte por 1 segundo quando a tensão ficar vermelha.");
   else if (f.progress <= 0) endFishing(false, "O peixe escapou da linha!");
 }
 
-function drawFishingCanvas(f, counterCorrect) {
+function drawFishingCanvas(f, counterCorrect, pulling) {
   const cv = document.getElementById("fish-canvas"); if (!cv) return;
   const g = cv.getContext("2d");
   g.clearRect(0, 0, cv.width, cv.height);
-  // Ondas sutis
   g.fillStyle = "#183340"; g.fillRect(0, 32, cv.width, 64);
   g.strokeStyle = "rgba(180,220,235,0.18)";
   for (let x = 0; x < cv.width; x += 48) {
     const wy = 34 + Math.sin(ui.pulse * 1.8 + x * 0.05) * 2;
     g.beginPath(); g.moveTo(x, wy); g.lineTo(x + 28, wy); g.stroke();
   }
-  // Bolhas
   g.fillStyle = "rgba(200,235,245,0.45)";
   f.bubbles.forEach(b => { g.beginPath(); g.arc(b.x, b.y, b.r, 0, Math.PI * 2); g.fill(); });
-  // Linha da vara até o peixe
+
   g.strokeStyle = f.tension > 75 ? "#f06e5e" : counterCorrect ? "#8ae0a5" : "#d9cfa8";
-  g.lineWidth = f.reeling ? 2.5 : 1.5;
+  g.lineWidth = pulling ? 2.5 : 1.5;
   g.beginPath(); g.moveTo(202, 4); g.lineTo(f.fishX, 58); g.stroke();
-  // Peixe (silhueta direcional)
+
   g.save();
   g.translate(f.fishX, 58);
   if (f.fishDir === -1) g.scale(-1, 1);
-  g.fillStyle = "#c7a97b";
+  g.fillStyle = f.telegraphTimer > 0 ? "#ffd982" : "#c7a97b";
   g.beginPath(); g.ellipse(0, 0, 16, 8, 0, 0, Math.PI * 2); g.fill();
   g.beginPath(); g.moveTo(-14, 0); g.lineTo(-24, -7); g.lineTo(-24, 7); g.closePath(); g.fill();
   g.fillStyle = "#111"; g.fillRect(7, -3, 3, 3);
   g.restore();
-  // Seta de direção do peixe
-  g.fillStyle = "#ffd9a8"; g.font = "bold 12px sans-serif";
-  g.fillText(f.fishDir === 1 ? "PEIXE →" : "← PEIXE", f.fishDir === 1 ? 326 : 16, 22);
+
+  if (f.telegraphTimer > 0) {
+    g.fillStyle = "#ffd982"; g.font = "bold 13px sans-serif";
+    g.fillText("⚠ VIRANDO!", 162, 22);
+  } else {
+    g.fillStyle = "#ffd9a8"; g.font = "bold 12px sans-serif";
+    g.fillText(f.fishDir === 1 ? "PEIXE →" : "← PEIXE", f.fishDir === 1 ? 326 : 16, 22);
+  }
 }
 
 function handleInteract() {
@@ -1861,10 +1965,16 @@ function getSlotKeyForEquip(slotName) {
 }
 function getEntryDef(entry) {
   if (!entry) return null;
-  return entry.kind === "equip" ? WORLD.equipments.find(e => e.id === entry.id) : WORLD.items.find(i => i.id === entry.id);
+  if (entry.kind === "equip") return WORLD.equipments.find(e => e.id === entry.id);
+  if (entry.kind === "furn") return WORLD.furniture.find(f => f.id === entry.id);
+  return WORLD.items.find(i => i.id === entry.id);
 }
 function getEntryMaxStack(entry) {
   if (!entry || entry.kind === "equip") return 1;
+  if (entry.kind === "furn") {
+    const def = WORLD.furniture.find(f => f.id === entry.id);
+    return def?.stackable ? (Number(def.maxStack) || 99) : 1;
+  }
   const def = WORLD.items.find(i => i.id === entry.id);
   return def && def.stackable === false ? 1 : (Number(def?.maxStack) || 99);
 }
@@ -1875,8 +1985,8 @@ function renderSlotInnerHtml(entry, fallbackSvg = "") {
   const name = def?.name || entry.id;
   const visual = def?.sprite
     ? `<img class="slot-img" src="${resolveImageUrl(def.sprite)}">`
-    : `<span class="slot-abbr">${name.slice(0, 12)}</span>`;
-  const qtyHtml = entry.kind === "item" && entry.qty > 1 ? `<span class="slot-qty">${entry.qty}</span>` : "";
+    : `<span class="slot-abbr">${entry.kind === "furn" ? "🪑 " : ""}${name.slice(0, 12)}</span>`;
+  const qtyHtml = (entry.kind === "item" || entry.kind === "furn") && entry.qty > 1 ? `<span class="slot-qty">${entry.qty}</span>` : "";
   return visual + qtyHtml;
 }
 
@@ -1921,6 +2031,10 @@ function showSlotTooltip(entry, ev, customText = null) {
     if (def.durability) parts.push(`Durab. ${def.durability}`);
     stats = parts.length ? `<div style="color:#a8d5ba; margin-top:3px;">${parts.join(" • ")}</div>` : "";
     if (def.bonus) stats += `<div style="color:#e3c598; margin-top:2px;">★ ${def.bonus}</div>`;
+  } else if (entry.kind === "furn") {
+    const maxS = getEntryMaxStack(entry);
+    meta = `Mobília • ${def.category} (${def.environment || "Ambos"})`;
+    stats = `<div style="color:#a8d5ba; margin-top:3px;">Aperte [C] no mapa para posicionar • Pilha ${entry.qty}/${maxS}</div>`;
   } else {
     const maxS = getEntryMaxStack(entry);
     meta = `${def.category} • Pilha ${entry.qty}/${maxS}`;
@@ -1987,7 +2101,7 @@ function handleInvSlotClick(idx, ev) {
     if (!cur) {
       state.slots[idx] = held;
       ui.heldSlot = null;
-    } else if (cur.kind === "item" && held.kind === "item" && cur.id === held.id) {
+    } else if ((cur.kind === "item" || cur.kind === "furn") && cur.kind === held.kind && cur.id === held.id && getEntryMaxStack(cur) > 1) {
       const maxS = getEntryMaxStack(cur);
       const space = maxS - cur.qty;
       if (space > 0) {
@@ -2081,7 +2195,7 @@ function renderHotbar() {
     const entry = state.slots[idx], isAct = (state.activeHotbarIdx || 0) === idx;
     if (!entry) return `<div class="hb-slot ${isAct?'active':''}" onclick="state.activeHotbarIdx=${idx};renderHotbar()"><span class="hb-num">${idx+1}</span><span class="hb-name" style="color:#46504a;">—</span></div>`;
     const def = getEntryDef(entry), iconHtml = def?.sprite ? `<img class="hb-icon" src="${resolveImageUrl(def.sprite)}">` : "";
-    const qtyHtml = entry.kind === "item" ? `<span class="hb-qty">×${entry.qty}</span>` : "";
+    const qtyHtml = (entry.kind === "item" || entry.kind === "furn") && entry.qty > 1 ? `<span class="hb-qty">×${entry.qty}</span>` : "";
     return `<div class="hb-slot ${isAct?'active':''}" onclick="state.activeHotbarIdx=${idx};renderHotbar()" onmouseenter="showSlotTooltip(state.slots[${idx}], event)" onmouseleave="hideTooltip()">
       <span class="hb-num">${idx+1}</span>${iconHtml}<span class="hb-name">${(def?.name || entry.id).slice(0, 14)}</span>${qtyHtml}
     </div>`;
@@ -2091,21 +2205,6 @@ function renderHotbar() {
 function drawInvPaperDoll() {
   const cv = document.getElementById("inv-doll-canvas"); if (!cv) return;
   const g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height);
-  // Drops físicos no chão
-  for (const d of worldDrops) {
-    const def = WORLD.items.find(i => i.id === d.id);
-    const bob = d.z === 0 ? Math.sin(ui.pulse * 2 + d.x) * 2 : 0;
-    ctx.fillStyle = "rgba(0,0,0,0.38)";
-    ctx.beginPath(); ctx.ellipse(d.x, d.y + 8, 8, 4, 0, 0, Math.PI * 2); ctx.fill();
-    const img = def?.sprite ? spriteCache[def.sprite] : null;
-    if (img && img.complete && img.naturalWidth > 0) {
-      ctx.drawImage(img, d.x - 10, d.y - 10 - d.z + bob, 20, 20);
-    } else {
-      ctx.fillStyle = "#c7a97b";
-      ctx.fillRect(d.x - 6, d.y - 6 - d.z + bob, 12, 12);
-      ctx.strokeStyle = "#161817"; ctx.strokeRect(d.x - 6, d.y - 6 - d.z + bob, 12, 12);
-    }
-  }
 
   const sashInfo = getSashAppearance();
   drawPaperDoll(g, { ...WORLD.protagonist, sashColor: sashInfo.color || WORLD.protagonist.sashColor }, 4, 14, 76, 0, 0, false, ui.pulse, sashInfo.isCivil);
@@ -2280,7 +2379,7 @@ function handleChestSlotClick(area, idx, ev) {
     const held = ui.heldSlot.entry;
     if (!cur) {
       arr[idx] = held; ui.heldSlot = null;
-    } else if (cur.kind === "item" && held.kind === "item" && cur.id === held.id) {
+    } else if ((cur.kind === "item" || cur.kind === "furn") && cur.kind === held.kind && cur.id === held.id && getEntryMaxStack(cur) > 1) {
       const maxS = getEntryMaxStack(cur), space = maxS - cur.qty;
       if (space > 0) {
         const move = Math.min(space, held.qty); cur.qty += move; held.qty -= move;
@@ -2555,7 +2654,8 @@ function devClearInv() { state.slots = Array(36).fill(null); saveGame(); renderH
 function devGiveEquip() { const id = document.getElementById("dev-eq-sel").value; if (!id) return; if (addEquipToInventory(id)) { saveGame(); showToast(`Equipamento adicionado: ${WORLD.equipments.find(e=>e.id===id)?.name || id}`); } }
 function devGiveFurn() {
   const id = document.getElementById("dev-furn-sel").value, qty = Math.max(1, Number(document.getElementById("dev-furn-qty").value) || 1);
-  if (!id) return; state.furnitureBag[id] = (state.furnitureBag[id] || 0) + qty; saveGame(); showToast(`+${qty} ${WORLD.furniture.find(f=>f.id===id)?.name || id} na bolsa [M]`);
+  if (!id) return;
+  if (addFurnToInventory(id, qty)) { saveGame(); showToast(`+${qty} ${WORLD.furniture.find(f=>f.id===id)?.name || id} no inventário!`); }
 }
 function devSpawnHostile() {
   const cid = document.getElementById("dev-cr-sel").value, qty = Math.max(1, Math.min(5, Number(document.getElementById("dev-cr-qty").value) || 1));
