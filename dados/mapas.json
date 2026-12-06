@@ -2,6 +2,10 @@
   {
     "id": "patio_academia",
     "name": "Pátio da Academia",
+    "region": "Nação da Caçada",
+    "environment": "Externo",
+    "cols": 20,
+    "rows": 12,
     "ambience": "Vento",
     "floorColor": "#242925",
     "bgImage": "",
@@ -295,33 +299,16 @@
         "ty": 5
       }
     ],
-    "objects": [
-      {
-        "x": 13,
-        "y": 5,
-        "label": "Círculo de Aula",
-        "action": "class",
-        "text": "Local das aulas práticas da Academia."
-      },
-      {
-        "x": 15,
-        "y": 3,
-        "label": "Lagoa de Treino",
-        "action": "fish",
-        "text": "Águas frias usadas nas aulas da Viridis."
-      },
-      {
-        "x": 8,
-        "y": 1,
-        "label": "Mural da Academia",
-        "action": "text",
-        "text": "Aviso: O Crisol acontece logo após o Equinócio de Setembro."
-      }
-    ]
+    "placedObjects": [],
+    "furniture": []
   },
   {
     "id": "alojamento",
     "name": "Alojamento (1º Ciclo)",
+    "region": "Nação da Caçada",
+    "environment": "Interno",
+    "cols": 20,
+    "rows": 12,
     "ambience": "Nenhum",
     "floorColor": "#272320",
     "bgImage": "",
@@ -578,21 +565,7 @@
         "ty": 5
       }
     ],
-    "objects": [
-      {
-        "x": 3,
-        "y": 2,
-        "label": "Cama",
-        "action": "sleep",
-        "text": "Descansar até o amanhecer."
-      },
-      {
-        "x": 8,
-        "y": 2,
-        "label": "Bancada Pessoal",
-        "action": "forge",
-        "text": "Espaço para manutenção básica do equipamento."
-      }
-    ]
+    "placedObjects": [],
+    "furniture": []
   }
 ]
