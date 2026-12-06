@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Prothelos — RPG v0.6 (Fase 2)</title>
+  <title>Prothelos — RPG v0.11 (Modo Desenvolvedor & Hostis no Mapa)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
@@ -15,32 +15,43 @@
       padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
       margin-bottom: 8px; font-size: 13px; flex-wrap: wrap; gap: 8px;
     }
-    .hud-left, .hud-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .hud-left, .hud-right { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .pill { background: #252d28; border: 1px solid #3f4a43; padding: 3px 8px; font-size: 12px; color: #c7a97b; border-radius: 2px; }
     .pill-muted { background: #1c221f; border: 1px solid #303834; padding: 3px 8px; font-size: 11px; color: #9ea8a0; border-radius: 2px; }
     button {
       background: #28302b; color: #d6dad1; border: 1px solid #45524a;
-      padding: 5px 10px; cursor: pointer; font-size: 12px; border-radius: 2px;
+      padding: 5px 9px; cursor: pointer; font-size: 12px; border-radius: 2px;
     }
     button:hover { background: #36423b; }
     button.primary { background: #6e4537; border-color: #99624e; color: #fff; }
+    button.active { background: #6e4537; border-color: #c7a97b; color: #fff; font-weight: bold; }
     button.small { padding: 3px 7px; font-size: 11px; }
-    #stage { position: relative; width: 800px; height: 480px; border: 2px solid #303834; overflow: hidden; }
-    canvas { display: block; background: #1e2320; }
+    #stage { position: relative; width: 800px; height: 480px; border: 2px solid #303834; overflow: hidden; background: #0c0e0d; }
+    canvas { display: block; background: #0c0e0d; }
     #room-banner {
       position: absolute; top: 10px; left: 12px;
-      background: rgba(15, 19, 17, 0.85); border: 1px solid #454f49;
+      background: rgba(15, 19, 17, 0.88); border: 1px solid #454f49;
       padding: 4px 10px; font-size: 12px; color: #c7a97b; pointer-events: none;
     }
+    #toast {
+      position: absolute; top: 10px; right: 12px;
+      background: rgba(24, 34, 28, 0.94); border: 1px solid #5b826d; color: #dff2e6;
+      padding: 6px 12px; font-size: 12px; display: none; border-radius: 3px;
+    }
+    #furn-bar {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: rgba(16, 20, 18, 0.96); border-top: 2px solid #c7a97b;
+      padding: 10px 14px; display: none; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .furn-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .furn-chip { padding: 5px 10px; background: #222925; border: 1px solid #445049; font-size: 12px; cursor: pointer; border-radius: 3px; }
+    .furn-chip.selected { background: #6e4537; border-color: #c7a97b; color: #fff; font-weight: bold; }
     #dialogue-box {
       position: absolute; bottom: 14px; left: 14px; right: 14px;
       background: rgba(16, 20, 18, 0.96); border: 1px solid #636c63; padding: 14px;
       display: none; gap: 14px; align-items: flex-start;
     }
-    #dialogue-portrait {
-      width: 72px; height: 72px; background: #0e1210; border: 1px solid #454f49;
-      flex-shrink: 0; display: none; overflow: hidden;
-    }
+    #dialogue-portrait { width: 72px; height: 72px; background: #0e1210; border: 1px solid #454f49; flex-shrink: 0; display: none; overflow: hidden; }
     #dialogue-portrait img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
     .dialogue-body { flex: 1; }
     #dialogue-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
@@ -62,24 +73,41 @@
     .card { background: #141816; border: 1px solid #2d3631; padding: 10px; border-radius: 3px; font-size: 12px; }
     .inv-card { display: flex; gap: 10px; align-items: center; }
     .inv-icon { width: 38px; height: 38px; background: #0c0f0e; border: 1px solid #39423d; image-rendering: pixelated; object-fit: contain; flex-shrink: 0; }
-    select { background: #0f1311; border: 1px solid #37403b; color: #e2e6dd; padding: 5px 8px; font-size: 12px; border-radius: 3px; }
+    select, input[type="number"], input[type="text"] { background: #0f1311; border: 1px solid #37403b; color: #e2e6dd; padding: 5px 8px; font-size: 12px; border-radius: 3px; }
     #controls { width: 800px; margin-top: 8px; display: flex; justify-content: space-between; font-size: 12px; color: #838c85; }
+    #dev-panel {
+      width: 800px; margin-top: 10px; background: #161b18; border: 1px solid #c7a97b;
+      border-radius: 4px; padding: 12px; display: none; font-size: 12px;
+    }
+    .dev-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2d3631; padding-bottom: 8px; margin-bottom: 10px; }
+    .dev-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .dev-tab { padding: 4px 10px; background: #202723; border: 1px solid #39453e; color: #b8c2ba; cursor: pointer; border-radius: 3px; font-size: 11px; }
+    .dev-tab.active { background: #6e4537; border-color: #c7a97b; color: #fff; font-weight: bold; }
+    .dev-section { display: none; }
+    .dev-section.active { display: block; }
+    .dev-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+    .dev-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .dev-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .dev-box { background: #111513; border: 1px solid #28302c; padding: 8px; border-radius: 3px; }
+    .dev-label { font-size: 10px; color: #9aa59c; display: block; margin-bottom: 3px; text-transform: uppercase; }
+    .dev-pill { display: inline-block; padding: 2px 6px; font-size: 10px; border-radius: 2px; background: #5c3a16; color: #ffd9a8; font-weight: bold; }
   </style>
 </head>
 <body>
 
 <div id="hud">
   <div class="hud-left">
-    <strong id="hud-date">Primavera — Dia 1 (Seg)</strong>
+    <strong id="hud-date">Primavera — Dia 1</strong>
     <span class="pill" id="hud-clock">07:00</span>
-    <span class="pill-muted" id="hud-weather">Clima: Limpo</span>
-    <span class="pill-muted" id="hud-phase">Ciclo 1 • Idade 16</span>
+    <span class="pill-muted" id="hud-phase">Ciclo 1 • 16 anos</span>
     <span class="pill-muted" id="hud-coins">100 moedas</span>
   </div>
   <div class="hud-right">
+    <button id="btn-furn-mode" onclick="toggleFurnitureMode()">Mobília [M]</button>
     <button onclick="toggleModal('modal-skills')">Skills [K]</button>
-    <button onclick="toggleModal('modal-inv')">Inventário [I]</button>
+    <button onclick="toggleModal('modal-inv')">Mochila [I]</button>
     <button onclick="toggleModal('modal-rel')">Relações [R]</button>
+    <button onclick="toggleModal('modal-bestiary')">Bestiário [B]</button>
     <button onclick="toggleModal('modal-profile')">Perfil [P]</button>
     <button onclick="loadWorldData()" title="Sincronizar do GitHub">↻</button>
     <button onclick="saveGame()">Salvar</button>
@@ -88,88 +116,57 @@
 
 <div id="stage">
   <canvas id="game" width="800" height="480"></canvas>
-  <div id="room-banner">Pátio da Academia</div>
+  <div id="room-banner">Pátio da Academia — Nação da Caçada</div>
+  <div id="toast"></div>
+
+  <div id="furn-bar">
+    <div>
+      <div id="furn-bar-title" style="font-size:12px; color:#c7a97b; font-weight:bold; margin-bottom:4px;">MODO MOBÍLIA</div>
+      <div class="furn-chips" id="furn-chips"></div>
+    </div>
+    <button class="primary small" onclick="toggleFurnitureMode()">Concluir [M]</button>
+  </div>
 
   <div id="dialogue-box">
     <div id="dialogue-portrait"><img id="dialogue-portrait-img" src=""></div>
     <div class="dialogue-body">
-      <div id="dialogue-header">
-        <div id="dialogue-name"></div>
-        <div id="dialogue-hearts"></div>
-      </div>
+      <div id="dialogue-header"><div id="dialogue-name"></div><div id="dialogue-hearts"></div></div>
       <div id="dialogue-role"></div>
       <div id="dialogue-text"></div>
       <div id="dialogue-actions">
         <div id="dialogue-gift-bar" style="display:flex; gap:6px; align-items:center;"></div>
-        <span style="font-size:11px; color:#778079;">[E] ou [Espaço] para fechar</span>
+        <span style="font-size:11px; color:#778079;">[E] fechar</span>
       </div>
     </div>
   </div>
 
-  <div id="modal-skills" class="modal">
-    <h2>Skills das Sete Guildas (Nível 1 a 10)</h2>
-    <div id="skills-content"></div>
-    <button style="margin-top:14px;" onclick="closeModals()">Fechar [Esc]</button>
-  </div>
+  <div id="modal-skills" class="modal"><h2>Skills das Sete Guildas</h2><div id="skills-cap-banner" style="font-size:12px; color:#9eb0a5; margin-bottom:10px;"></div><div id="skills-content"></div><button style="margin-top:14px;" onclick="closeModals()">Fechar [Esc]</button></div>
+  <div id="modal-inv" class="modal"><h2>Mochila (com Pilhas / Stacks)</h2><div id="inv-content" class="grid-2"></div><button style="margin-top:14px;" onclick="closeModals()">Fechar [Esc]</button></div>
+  <div id="modal-rel" class="modal"><h2>Relações e Esquadrão</h2><div id="rel-content" class="grid-2"></div><button style="margin-top:14px;" onclick="closeModals()">Fechar [Esc]</button></div>
 
-  <div id="modal-inv" class="modal">
-    <h2>Inventário</h2>
-    <div id="inv-content" class="grid-2"></div>
-    <button style="margin-top:14px;" onclick="closeModals()">Fechar [Esc]</button>
-  </div>
-
-  <div id="modal-rel" class="modal">
-    <h2>Relações, Esquadrão e Skills dos NPCs</h2>
-    <p style="font-size:11px; color:#8f9a92; margin-bottom:10px;">
-      Membros do seu esquadrão, parceiro(a), filhos e pais desbloqueiam automaticamente o Vínculo Familiar (até 15 ❤). União vai até 20 ❤.
-    </p>
-    <div id="rel-content" class="grid-2"></div>
+  <div id="modal-bestiary" class="modal">
+    <h2>Bestiário da Viridis — Hostis Catalogados</h2>
+    <div id="bestiary-tier-banner" style="font-size:12px; color:#9eb0a5; margin-bottom:10px;"></div>
+    <div id="bestiary-content" class="grid-2"></div>
     <button style="margin-top:14px;" onclick="closeModals()">Fechar [Esc]</button>
   </div>
 
   <div id="modal-profile" class="modal">
-    <h2>Perfil, Estados de Mundo e Legado</h2>
+    <h2>Ficha da Protagonista & Legado</h2>
     <div class="grid-2" style="margin-bottom:14px;">
       <div class="card">
-        <div style="color:#c7a97b; font-weight:bold; margin-bottom:8px;">Simular Fase, Reputação e Clima</div>
-        <div style="margin-bottom:8px;">
-          <div style="font-size:11px; color:#949e96; margin-bottom:3px;">Fase Atual:</div>
-          <select id="sim-phase" style="width:100%;" onchange="setSimPhase(this.value)">
-            <option value="Ciclo 1">1º Ciclo (Academia)</option>
-            <option value="Ciclo 2">2º Ciclo (Esquadrão)</option>
-            <option value="Ciclo 3">3º Ciclo (Torneio)</option>
-            <option value="Sede">Graduado / Sede</option>
-          </select>
-        </div>
-        <div style="margin-bottom:8px;">
-          <div style="font-size:11px; color:#949e96; margin-bottom:3px;">Status / Reputação (Substrato bloqueia Faixa):</div>
-          <select id="sim-rep" style="width:100%;" onchange="setSimRep(this.value)">
-            <option value="Aprendiz (Academia)">Aprendiz (Academia)</option>
-            <option value="Capitão em Potencial">Capitão em Potencial</option>
-            <option value="Integrante de Esquadrão">Integrante de Esquadrão</option>
-            <option value="Caçador de Guilda">Caçador de Guilda</option>
-            <option value="Órfão (Estigma)">Órfão (Estigma)</option>
-            <option value="Órfão (Respeitado)">Órfão (Respeitado)</option>
-            <option value="Elite Reconhecida (Arconte)">Elite Reconhecida (Arconte)</option>
-            <option value="Substrato (Civil)">Substrato (Civil)</option>
-          </select>
-        </div>
-        <div>
-          <div style="font-size:11px; color:#949e96; margin-bottom:3px;">Clima Atual:</div>
-          <select id="sim-weather" style="width:100%;" onchange="setSimWeather(this.value)">
-            <option value="Limpo">Limpo</option>
-            <option value="Chuva">Chuva (Sentido reduzido)</option>
-            <option value="Vento Leste">Vento Leste (Névoa)</option>
-          </select>
-        </div>
+        <div style="color:#c7a97b; font-weight:bold; margin-bottom:8px;">Identidade e Estado Atual</div>
+        <div id="profile-summary" style="font-size:12px; color:#d0d6ce; line-height:1.6;"></div>
+        <div id="profile-sequela" style="margin-top:8px; font-size:11px;"></div>
       </div>
-
       <div class="card">
-        <div style="color:#c7a97b; font-weight:bold; margin-bottom:8px;">Carreira e Legado (New Game+)</div>
-        <p id="legacy-info" style="line-height:1.45; color:#b8c2ba; margin-bottom:10px;"></p>
+        <div style="color:#c7a97b; font-weight:bold; margin-bottom:6px;">Expedições & Progressão</div>
+        <div id="modular-info" style="font-size:11px; color:#b8c2ba; margin-bottom:10px; line-height:1.5;"></div>
+        <div style="color:#c7a97b; font-weight:bold; margin-bottom:4px;">Legado (New Game+)</div>
+        <p id="legacy-info" style="line-height:1.4; color:#b8c2ba; margin-bottom:10px; font-size:11px;"></p>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="primary" onclick="startLegacyRun()">Iniciar Novo Legado (NG+)</button>
-          <button onclick="resetSave()">Resetar Save Total</button>
+          <button class="primary" onclick="startLegacyRun()">Novo Legado (NG+)</button>
+          <button onclick="resetSave()">Resetar Save</button>
         </div>
       </div>
     </div>
@@ -178,15 +175,188 @@
 </div>
 
 <div id="controls">
-  <span><strong>WASD:</strong> Mover | <strong>E/Espaço:</strong> Interagir | <strong>Shift:</strong> Sentido | <strong>I:</strong> Inventário | <strong>K:</strong> Skills | <strong>R:</strong> Relações | <strong>P:</strong> Perfil</span>
+  <span><strong>WASD:</strong> Mover | <strong>E:</strong> Interagir / Coletar | <strong>M:</strong> Mobília | <strong>Shift:</strong> Sentido | <strong>I/K/R/B/P:</strong> Menus</span>
   <span id="status-msg">Carregando...</span>
+</div>
+
+<!-- ==================== MODO DESENVOLVEDOR (F9 ou ?dev=1) ==================== -->
+<div id="dev-panel">
+  <div class="dev-header">
+    <div style="display:flex; gap:8px; align-items:center;">
+      <strong style="color:#c7a97b;">🛠 MODO DESENVOLVEDOR</strong>
+      <span class="dev-pill">F9 / Ctrl+Shift+D</span>
+      <span id="dev-god-badge" class="dev-pill" style="display:none; background:#2b543a; color:#c4f5d5;">GOD MODE</span>
+    </div>
+    <button class="small" onclick="toggleDevPanel(false)">Ocultar [F9]</button>
+  </div>
+
+  <div class="dev-tabs">
+    <button class="dev-tab active" id="dtab-mundo" onclick="switchDevTab('mundo')">Mundo & Tempo</button>
+    <button class="dev-tab" id="dtab-skills" onclick="switchDevTab('skills')">Protagonista & Skills</button>
+    <button class="dev-tab" id="dtab-itens" onclick="switchDevTab('itens')">Itens & Mobília</button>
+    <button class="dev-tab" id="dtab-hostis" onclick="switchDevTab('hostis')">Hostis (Spawn & Sentido)</button>
+    <button class="dev-tab" id="dtab-npcs" onclick="switchDevTab('npcs')">NPCs & Corações</button>
+  </div>
+
+  <!-- ABA DEV: MUNDO & TEMPO -->
+  <div id="dsec-mundo" class="dev-section active">
+    <div class="dev-grid-2">
+      <div class="dev-box">
+        <span class="dev-label">Hora e Calendário</span>
+        <div class="dev-row">
+          <button class="small" onclick="devSetTime(7,0)">07:00</button>
+          <button class="small" onclick="devSetTime(12,0)">12:00</button>
+          <button class="small" onclick="devSetTime(17,0)">17:00</button>
+          <button class="small" onclick="devSetTime(20,0)">20:00</button>
+          <button class="small primary" onclick="advanceDay('Dia avançado pelo Modo Dev.')">+1 Dia</button>
+          <button class="small" onclick="devNextSeason()">+1 Estação</button>
+        </div>
+        <span class="dev-label">Teleporte Rápido</span>
+        <div class="dev-row" style="margin-bottom:0;">
+          <select id="dev-tp-map" style="flex:1;"></select>
+          <button class="small primary" onclick="devTeleport()">Ir p/ Mapa</button>
+        </div>
+      </div>
+
+      <div class="dev-box">
+        <div class="dev-grid-3" style="margin-bottom:6px;">
+          <div>
+            <span class="dev-label">Fase</span>
+            <select id="dev-phase" style="width:100%;" onchange="devSetPhase(this.value)">
+              <option value="Ciclo 1">Ciclo 1</option><option value="Ciclo 2">Ciclo 2</option>
+              <option value="Ciclo 3">Ciclo 3</option><option value="Sede">Sede</option>
+            </select>
+          </div>
+          <div>
+            <span class="dev-label">Clima</span>
+            <select id="dev-weather" style="width:100%;" onchange="devSetWeather(this.value)">
+              <option value="Limpo">Limpo</option><option value="Chuva">Chuva</option><option value="Vento Leste">Vento Leste</option>
+            </select>
+          </div>
+          <div>
+            <span class="dev-label">Status / Faixa</span>
+            <select id="dev-rep" style="width:100%;" onchange="devSetRep(this.value)">
+              <option value="Aprendiz (Academia)">Aprendiz</option>
+              <option value="Capitão em Potencial">Capitão</option>
+              <option value="Integrante de Esquadrão">Esquadrão</option>
+              <option value="Caçador de Guilda">Guilda</option>
+              <option value="Órfão (Estigma)">Órfão (Estigma)</option>
+              <option value="Órfão (Respeitado)">Órfão (Resp.)</option>
+              <option value="Elite Reconhecida (Arconte)">Elite</option>
+              <option value="Substrato (Civil)">Substrato (Civil)</option>
+            </select>
+          </div>
+        </div>
+        <span class="dev-label">Nações Concluídas (Progressão Modular — Ordem Livre)</span>
+        <div class="dev-row" style="margin-bottom:0; gap:12px;">
+          <label style="cursor:pointer;"><input type="checkbox" id="dev-nat-Oeste" onchange="toggleNation('Oeste')"> Oeste</label>
+          <label style="cursor:pointer;"><input type="checkbox" id="dev-nat-Sul" onchange="toggleNation('Sul')"> Sul</label>
+          <label style="cursor:pointer;"><input type="checkbox" id="dev-nat-Norte" onchange="toggleNation('Norte')"> Norte</label>
+          <label style="cursor:pointer;"><input type="checkbox" id="dev-nat-Leste" onchange="toggleNation('Leste')"> Leste</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA DEV: PROTAGONISTA & SKILLS -->
+  <div id="dsec-skills" class="dev-section">
+    <div class="dev-grid-2">
+      <div class="dev-box">
+        <span class="dev-label">Nível das 7 Skills (1 a 50)</span>
+        <div id="dev-skills-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;"></div>
+        <div class="dev-row" style="margin-bottom:0;">
+          <button class="small" onclick="devSetAllSkills(5)">Todas Nv.5</button>
+          <button class="small" onclick="devSetAllSkills(10)">Todas Nv.10</button>
+          <button class="small" onclick="devSetAllSkills(25)">Todas Nv.25</button>
+          <button class="small primary" onclick="devSetAllSkills(50)">Todas Nv.50</button>
+        </div>
+      </div>
+      <div class="dev-box">
+        <span class="dev-label">Moedas & Estados de Teste</span>
+        <div class="dev-row">
+          <input id="dev-coins" type="number" value="100" style="width:90px;">
+          <button class="small" onclick="devSetCoins()">Definir</button>
+          <button class="small" onclick="devAddCoins(500)">+500</button>
+        </div>
+        <div class="dev-row">
+          <label style="cursor:pointer;"><input type="checkbox" id="dev-god" onchange="devToggleGod()"> Invencível (God Mode)</label>
+        </div>
+        <div class="dev-row" style="margin-bottom:0;">
+          <button class="small" onclick="devSimulateFaint()">Simular Desmaio (-1 slot + Enfermaria)</button>
+          <button class="small" onclick="devToggleSequela()">Alternar Sequela</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA DEV: ITENS & MOBÍLIA -->
+  <div id="dsec-itens" class="dev-section">
+    <div class="dev-grid-2">
+      <div class="dev-box">
+        <span class="dev-label">Adicionar Item na Mochila</span>
+        <div class="dev-row">
+          <select id="dev-item-sel" style="flex:2;"></select>
+          <input id="dev-item-qty" type="number" min="1" max="999" value="5" style="width:65px;">
+          <button class="small primary" onclick="devGiveItem()">+ Dar</button>
+        </div>
+        <div class="dev-row" style="margin-bottom:0;">
+          <button class="small" onclick="devClearInv()">Limpar Mochila</button>
+          <button class="small" onclick="resetSave()">Resetar Save</button>
+        </div>
+      </div>
+      <div class="dev-box">
+        <span class="dev-label">Adicionar Mobília na Bolsa [M]</span>
+        <div class="dev-row" style="margin-bottom:0;">
+          <select id="dev-furn-sel" style="flex:2;"></select>
+          <input id="dev-furn-qty" type="number" min="1" max="999" value="2" style="width:65px;">
+          <button class="small primary" onclick="devGiveFurn()">+ Dar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA DEV: HOSTIS (SPAWN & SENTIDO) -->
+  <div id="dsec-hostis" class="dev-section">
+    <div class="dev-box">
+      <div class="dev-row">
+        <div style="flex:2;">
+          <span class="dev-label">Escolher Hostil do Catálogo</span>
+          <select id="dev-cr-sel" style="width:100%;"></select>
+        </div>
+        <div style="width:70px;">
+          <span class="dev-label">Qtd (1–5)</span>
+          <input id="dev-cr-qty" type="number" min="1" max="5" value="1" style="width:100%;">
+        </div>
+        <div style="padding-top:14px; display:flex; gap:6px;">
+          <button class="small primary" onclick="devSpawnHostile()">+ Spawnar no Mapa</button>
+          <button class="small" onclick="devClearHostiles()">Limpar Hostis</button>
+        </div>
+      </div>
+      <div class="dev-row" style="margin-bottom:0; justify-content:space-between;">
+        <label style="cursor:pointer;"><input type="checkbox" id="dev-debug-overlay" onchange="ui.debugOverlay=this.checked"> Mostrar Overlay de Debug (Grade 40×40 + Colisões + Raio da Assinatura Bioelétrica)</label>
+        <span id="dev-hostile-count" style="color:#9eb0a5;">Hostis ativos no mapa: 0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA DEV: NPCS & CORAÇÕES -->
+  <div id="dsec-npcs" class="dev-section">
+    <div class="dev-box">
+      <div class="dev-row" style="margin-bottom:0;">
+        <select id="dev-npc-sel" style="flex:2;"></select>
+        <span style="color:#9aa59c;">Corações:</span>
+        <input id="dev-npc-hearts" type="number" min="0" max="20" step="0.5" value="10" style="width:65px;">
+        <button class="small primary" onclick="devSetNpcHearts()">Aplicar ❤</button>
+        <button class="small" onclick="devToggleNpcSquad()">Alternar Esquadrão</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
 
 function drawPaperDoll(ctx, cfg, x, y, size, dir, frame, isMoving, breathPhase, isCivil) {
-  // dir: 0=baixo, 1=esquerda, 2=direita, 3=cima | frame: 0..3
-  const p = size / 16; // escala de 1 pixel lógico (16x16)
+  const p = size / 16;
   const bobY = isMoving ? ((frame === 1 || frame === 3) ? -p : 0) : (Math.sin(breathPhase) > 0.35 ? p * 0.45 : 0);
   const legL = isMoving ? (frame === 1 ? -p : frame === 3 ? p * 0.6 : 0) : 0;
   const legR = isMoving ? (frame === 3 ? -p : frame === 1 ? p * 0.6 : 0) : 0;
@@ -213,47 +383,32 @@ function drawPaperDoll(ctx, cfg, x, y, size, dir, frame, isMoving, breathPhase, 
   const shoulderW = isMasc ? 10 : isFem ? 8 : 9;
   const shoulderX = Math.floor((16 - shoulderW) / 2);
 
-  // Sombra no chão
   ctx.fillStyle = "rgba(0,0,0,0.28)";
   ctx.fillRect(Math.round(x + 3 * p), Math.round(y + 14.5 * p), Math.round(10 * p), Math.round(2 * p));
 
-  // 1. Pernas e Calça/Saia (Parte Inferior)
   if (dir === 0 || dir === 3) {
-    // Pernas
     rectNoBob(5, 11 + legL / p * 0.4, 2.6, 3, botCol);
     rectNoBob(8.4, 11 + legR / p * 0.4, 2.6, 3, botCol);
-    // Botas
     rectNoBob(5, 13.8 + legL / p * 0.4, 2.6, 1.5, boot);
     rectNoBob(8.4, 13.8 + legR / p * 0.4, 2.6, 1.5, boot);
-    if (cfg.bottomStyle === "Saia / Túnica Tática") {
-      rect(4.5, 10.5, 7, 2.6, botCol);
-    }
+    if (cfg.bottomStyle === "Saia / Túnica Tática") rect(4.5, 10.5, 7, 2.6, botCol);
   } else {
-    // Perfil
     rectNoBob(6 + legL / p * 0.7, 11, 3.2, 3, botCol);
     rectNoBob(6.8 + legR / p * 0.7, 11, 3.2, 3, botCol);
     rectNoBob(6 + legL / p * 0.7, 13.8, 3.2, 1.5, boot);
     rectNoBob(6.8 + legR / p * 0.7, 13.8, 3.2, 1.5, boot);
-    if (cfg.bottomStyle === "Saia / Túnica Tática") {
-      rect(5, 10.5, 6, 2.5, botCol);
-    }
+    if (cfg.bottomStyle === "Saia / Túnica Tática") rect(5, 10.5, 6, 2.5, botCol);
   }
 
-  // 2. Tronco e Roupa Superior
   if (dir === 0 || dir === 3) {
     rect(shoulderX - 0.5, 7.2, shoulderW + 1, 4.3, outline);
     rect(shoulderX, 7.6, shoulderW, 3.6, topCol);
-    // Braços
     rect(shoulderX - 1.4, 7.8 + armSwing / p * 0.4, 1.5, 3, topCol);
     rect(shoulderX + shoulderW - 0.1, 7.8 - armSwing / p * 0.4, 1.5, 3, topCol);
     rect(shoulderX - 1.4, 10.5 + armSwing / p * 0.4, 1.5, 1, skin);
     rect(shoulderX + shoulderW - 0.1, 10.5 - armSwing / p * 0.4, 1.5, 1, skin);
-    // Detalhe por estilo de roupa superior
-    if (cfg.topStyle === "Colete de Couro") {
-      rect(shoulderX + 1.5, 7.8, shoulderW - 3, 3.2, "#5e5042");
-    } else if (cfg.topStyle === "Casaco de Inverno") {
-      rect(shoulderX - 0.5, 10.5, shoulderW + 1, 1.5, topCol);
-    }
+    if (cfg.topStyle === "Colete de Couro") rect(shoulderX + 1.5, 7.8, shoulderW - 3, 3.2, "#5e5042");
+    else if (cfg.topStyle === "Casaco de Inverno") rect(shoulderX - 0.5, 10.5, shoulderW + 1, 1.5, topCol);
   } else {
     rect(5, 7.2, 6, 4.3, outline);
     rect(5.4, 7.6, 5.2, 3.6, topCol);
@@ -262,45 +417,28 @@ function drawPaperDoll(ctx, cfg, x, y, size, dir, frame, isMoving, breathPhase, 
     rect(6.8 + armSwing / p * 0.6, 10.5, 2, 1, skin);
   }
 
-  // 3. Cabeça e Rosto
   rect(4, 1.5, 8, 6.2, outline);
   rect(4.6, 2.1, 6.8, 5, skin);
-  if (dir === 0) {
-    rect(5.8, 4.4, 1.2, 1.3, "#1f2422");
-    rect(9.0, 4.4, 1.2, 1.3, "#1f2422");
-  } else if (dir === 1) {
-    rect(5.3, 4.4, 1.2, 1.3, "#1f2422");
-  } else if (dir === 2) {
-    rect(9.5, 4.4, 1.2, 1.3, "#1f2422");
-  }
+  if (dir === 0) { rect(5.8, 4.4, 1.2, 1.3, "#1f2422"); rect(9.0, 4.4, 1.2, 1.3, "#1f2422"); }
+  else if (dir === 1) rect(5.3, 4.4, 1.2, 1.3, "#1f2422");
+  else if (dir === 2) rect(9.5, 4.4, 1.2, 1.3, "#1f2422");
 
-  // 4. Cabelo
   const hs = cfg.hairStyle || "Médio";
   if (hs !== "Raspado") {
     rect(4.2, 1.4, 7.6, 2.1, hair);
-    if (dir === 3) {
-      // Costas: cobre a cabeça toda
-      rect(4.3, 2, 7.4, hs === "Longo" ? 6.5 : hs === "Médio" ? 5.2 : 4.2, hair);
-    } else if (dir === 0) {
-      if (hs === "Médio" || hs === "Longo") {
-        const len = hs === "Longo" ? 6.2 : 4.2;
-        rect(4.0, 2.5, 1.3, len, hair);
-        rect(10.7, 2.5, 1.3, len, hair);
-      }
+    if (dir === 3) rect(4.3, 2, 7.4, hs === "Longo" ? 6.5 : hs === "Médio" ? 5.2 : 4.2, hair);
+    else if (dir === 0) {
+      if (hs === "Médio" || hs === "Longo") { const len = hs === "Longo" ? 6.2 : 4.2; rect(4.0, 2.5, 1.3, len, hair); rect(10.7, 2.5, 1.3, len, hair); }
       if (hs === "Trança") rect(10.6, 3, 1.4, 6.5, hair);
     } else {
       const backX = dir === 1 ? 8.8 : 4.2;
       rect(backX, 2.2, 3.0, hs === "Longo" ? 6.2 : 4.2, hair);
-      if (hs === "Rabo de Cavalo" || hs === "Trança") {
-        const tailX = dir === 1 ? 11.4 : 2.8;
-        rect(tailX, 3.4, 1.6, 4.8, hair);
-      }
+      if (hs === "Rabo de Cavalo" || hs === "Trança") rect(dir === 1 ? 11.4 : 2.8, 3.4, 1.6, 4.8, hair);
     }
   } else {
     rect(4.6, 1.6, 6.8, 1.2, hair);
   }
 
-  // 5. A FAIXA (Bloqueada se o protagonista for Substrato/Civil)
   if (!isCivil && cfg.sashStyle && cfg.sashStyle !== "Nenhuma") {
     const st = cfg.sashStyle;
     if (st === "Enrolada no pescoço (cachecol)") {
@@ -328,404 +466,409 @@ const SEASONS = ["Primavera", "Verão", "Outono", "Inverno"];
 const WEEKDAYS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 const PHASES = ["Ciclo 1", "Ciclo 2", "Ciclo 3", "Sede"];
 const SKILL_META = [
-  { id: "combate", name: "Combate", guild: "Rubrum" },
-  { id: "tatica", name: "Tática e Defesa", guild: "Cyaneus" },
-  { id: "biologia", name: "Sobrevivência e Biologia", guild: "Viridis" },
-  { id: "oficio", name: "Ofício e Rastreamento", guild: "Aurantius" },
-  { id: "engenharia", name: "Engenharia", guild: "Brunneus" },
-  { id: "logistica", name: "Logística e Navegação", guild: "Flavum" },
+  { id: "combate", name: "Combate", guild: "Rubrum" }, { id: "tatica", name: "Tática e Defesa", guild: "Cyaneus" },
+  { id: "biologia", name: "Sobrevivência e Biologia", guild: "Viridis" }, { id: "oficio", name: "Ofício e Rastreamento", guild: "Aurantius" },
+  { id: "engenharia", name: "Engenharia", guild: "Brunneus" }, { id: "logistica", name: "Logística e Navegação", guild: "Flavum" },
   { id: "sentido", name: "Sentido e Diplomacia", guild: "Purpura" }
 ];
 
-function makeBorderWalls() {
-  const w = [];
-  for (let x = 0; x < 20; x++) { w.push([x, 0], [x, 11]); }
-  for (let y = 1; y < 11; y++) { w.push([0, y], [19, y]); }
-  return w;
-}
+function makeBorderWalls(cols = 20, rows = 12) { const w = []; for (let x = 0; x < cols; x++) w.push([x, 0], [x, rows - 1]); for (let y = 1; y < rows - 1; y++) w.push([0, y], [cols - 1, y]); return w; }
 
-const FALLBACK_MAPS = [
+const FALLBACK_ITEMS = [
+  { id: "item_madeira", name: "Madeira Vulcânica", category: "Material", price: 5, stackable: true, maxStack: 999 },
+  { id: "item_resina", name: "Resina de Pinheiro", category: "Material", price: 12, stackable: true, maxStack: 999 },
+  { id: "item_amostra_quitina", name: "Placa de Quitina Biológica", category: "Material", price: 28, stackable: true, maxStack: 999 },
+  { id: "item_espora_ossea", name: "Espora Óssea Afiada", category: "Material", price: 65, stackable: true, maxStack: 999 },
+  { id: "item_sucata_liga", name: "Sucata de Liga Naval", category: "Material", price: 140, stackable: true, maxStack: 999 }
+];
+const FALLBACK_CREATURES = [
   {
-    id: "patio_academia", name: "Pátio da Academia", ambience: "Vento", floorColor: "#242925", bgImage: "",
-    walls: [...makeBorderWalls(), [15, 8], [16, 8], [17, 8]],
-    water: [[16, 2], [17, 2], [18, 2], [16, 3], [17, 3], [18, 3]],
-    doors: [{ x: 1, y: 5, label: "ALOJAMENTO", targetMap: "alojamento", tx: 17, ty: 5 }],
-    objects: [
-      { x: 13, y: 5, label: "Círculo de Aula", action: "class", text: "Local das aulas práticas." },
-      { x: 15, y: 3, label: "Lagoa de Treino", action: "fish", text: "Águas frias usadas nas aulas da Viridis." },
-      { x: 8, y: 1, label: "Mural", action: "text", text: "Aviso: O Crisol acontece logo após o Equinócio de Setembro." }
-    ]
+    id: "hostil_rastejador_quitina", name: "Rastejador de Quitina", archetype: "Enxame", locomotion: "Híbrido / Anfíbio",
+    region: "Nação do Oeste", color: "#4d6b53",
+    description: "Variante de Enxame adaptada aos pântanos do Oeste. Caça em bandos rápidos usando secreções corrosivas.",
+    hp: 45, damage: 10, defense: 2, speed: 4, bioSignature: 3, knockbackRes: 10, xp: 35,
+    ai: "Bando / Flanqueador", attackType: "Contato / Mordida", weakness: "Impacto", statusEffect: "Lentidão",
+    frenzy: false, fieldDominance: false, spawns: { contencao: true, arena: true, expedicao: true }, minSector: 1, groupMin: 2, groupMax: 5,
+    w: 32, h: 32, sprite: "", animSprite: "", drops: [{ itemId: "item_amostra_quitina", min: 1, max: 3, chance: 85 }]
   },
   {
-    id: "alojamento", name: "Alojamento (1º Ciclo)", ambience: "Nenhum", floorColor: "#272320", bgImage: "",
-    walls: makeBorderWalls(),
-    water: [],
-    doors: [{ x: 18, y: 5, label: "PÁTIO", targetMap: "patio_academia", tx: 2, ty: 5 }],
-    objects: [
-      { x: 3, y: 2, label: "Cama", action: "sleep", text: "Descansar até o amanhecer." }
-    ]
+    id: "hostil_pescador_aco", name: "Pescador de Aço", archetype: "Espreitador", locomotion: "Híbrido / Anfíbio",
+    region: "Nação do Oeste", color: "#455a66",
+    description: "Predador solitário de emboscada em águas turvas. Antebraços fundidos em esporas ósseas afiadas.",
+    hp: 110, damage: 24, defense: 5, speed: 3.5, bioSignature: 2, knockbackRes: 35, xp: 95,
+    ai: "Emboscador / Furtivo", attackType: "Investida", weakness: "Corte / Obsidiana", statusEffect: "Sangramento",
+    frenzy: true, fieldDominance: false, spawns: { contencao: true, arena: true, expedicao: true }, minSector: 5, groupMin: 1, groupMax: 1,
+    w: 40, h: 44, sprite: "", animSprite: "", drops: [{ itemId: "item_espora_ossea", min: 1, max: 2, chance: 75 }]
+  },
+  {
+    id: "hostil_golem_sucata", name: "Golem de Sucata", archetype: "Titã", locomotion: "Terrestre",
+    region: "Nação do Oeste", color: "#6e4234",
+    description: "Titã colossal revestido de destroços metálicos. Seu campo bioelétrico coordena Enxames próximos até ser abatido.",
+    hp: 420, damage: 45, defense: 14, speed: 2, bioSignature: 5, knockbackRes: 90, xp: 320,
+    ai: "Investida Pesada", attackType: "Investida", weakness: "Fogo / Calor", statusEffect: "Sobrecarga do Sentido",
+    frenzy: true, fieldDominance: true, spawns: { contencao: true, arena: false, expedicao: true }, minSector: 15, groupMin: 1, groupMax: 1,
+    w: 64, h: 64, sprite: "", animSprite: "", drops: [{ itemId: "item_sucata_liga", min: 2, max: 5, chance: 100 }]
   }
 ];
+const FALLBACK_FURNITURE = [
+  { id: "mob_cama_simples", name: "Cama Simples", category: "Leito (Descanso)", environment: "Interno", price: 60, solid: true, stackable: false, maxStack: 1, color: "#7d5444", text: "Descansar até o amanhecer." },
+  { id: "mob_bau_madeira", name: "Baú de Madeira", category: "Contêiner (Armazenamento)", environment: "Ambos", price: 45, solid: true, stackable: false, maxStack: 1, color: "#8c6d46", text: "Armazena seus itens." },
+  { id: "mob_piso_pedra", name: "Caminho de Basalto", category: "Caminho / Piso (Pathway)", environment: "Externo", price: 5, solid: false, stackable: true, maxStack: 999, color: "#5c615d", text: "" },
+  { id: "mob_boneco_treino", name: "Boneco de Treino", category: "Equipamento de Treino", environment: "Externo", price: 80, solid: true, stackable: false, maxStack: 1, color: "#9e8558", text: "Treino prático.", skill: "combate" }
+];
+const FALLBACK_OBJECTS = [
+  { id: "obj_pinheiro", name: "Pinheiro da Ilha", category: "Recurso Coletável (Árvore / Rocha)", w: 48, h: 64, color: "#36593e", solid: true, tool: "Machado", hp: 4, respawnDays: 5, drops: [{ itemId: "item_madeira", min: 3, max: 6, chance: 100 }, { itemId: "item_resina", min: 1, max: 2, chance: 40 }] },
+  { id: "obj_mural_academia", name: "Mural da Academia", category: "Mural / Quadro de Avisos", w: 48, h: 40, color: "#755d42", solid: true, text: "Aviso: O Crisol acontece após o Equinócio." }
+];
+const FALLBACK_MAPS = [
+  {
+    id: "patio_academia", name: "Pátio da Academia", region: "Nação da Caçada", environment: "Externo", cols: 26, rows: 18, ambience: "Vento", floorColor: "#242925", bgImage: "",
+    walls: makeBorderWalls(26, 18), water: [[20,2],[21,2],[22,2],[23,2],[20,3],[21,3],[22,3],[23,3],[20,4],[21,4],[22,4],[23,4]],
+    doors: [{ x: 1, y: 6, label: "ALOJAMENTO", targetMap: "alojamento", tx: 12, ty: 5 }],
+    placedObjects: [{ uid: "p1", objId: "obj_pinheiro", x: 180, y: 90, locked: false }, { uid: "p2", objId: "obj_mural_academia", x: 380, y: 50, locked: true }],
+    furniture: [{ furnId: "mob_boneco_treino", x: 11, y: 8 }]
+  },
+  {
+    id: "alojamento", name: "Alojamento Individual", region: "Nação da Caçada", environment: "Interno", cols: 14, rows: 10, ambience: "Nenhum", floorColor: "#272320", bgImage: "",
+    walls: makeBorderWalls(14, 10), water: [],
+    doors: [{ x: 12, y: 5, label: "PÁTIO", targetMap: "patio_academia", tx: 2, ty: 6 }],
+    placedObjects: [], furniture: [{ furnId: "mob_cama_simples", x: 3, y: 3 }, { furnId: "mob_bau_madeira", x: 5, y: 3 }]
+  }
+];
+const FALLBACK_PROTAG = { name: "Aprendiz", bodyType: "Feminino", skinColor: "#d1ad90", hairStyle: "Trança", hairColor: "#3a2b23", topStyle: "Camisa Tática", topColor: "#4c564b", bottomStyle: "Calça Tática", bottomColor: "#343734", sashStyle: "Enrolada no pescoço (cachecol)", sashColor: "#6e7370" };
 
-const FALLBACK_PROTAG = {
-  name: "Aprendiz", bodyType: "Feminino", skinColor: "#d1ad90",
-  hairStyle: "Trança", hairColor: "#3a2b23",
-  topStyle: "Camisa Tática", topColor: "#4c564b",
-  bottomStyle: "Calça Tática", bottomColor: "#343734",
-  sashStyle: "Enrolada no pescoço (cachecol)", sashColor: "#6e7370"
-};
-
-let WORLD = { npcs: [], items: [], maps: structuredClone(FALLBACK_MAPS), protagonist: structuredClone(FALLBACK_PROTAG) };
-const spriteCache = {};
-const npcRuntime = {}; // { npcId: { x, y, dir, frame, moving, path: [[tx,ty],...], targetKey } }
-const windParticles = Array.from({ length: 24 }, () => ({ x: Math.random() * 800, y: Math.random() * 480, spd: 25 + Math.random() * 35 }));
+let WORLD = { npcs: [], items: structuredClone(FALLBACK_ITEMS), furniture: structuredClone(FALLBACK_FURNITURE), mapObjects: structuredClone(FALLBACK_OBJECTS), creatures: structuredClone(FALLBACK_CREATURES), maps: structuredClone(FALLBACK_MAPS), protagonist: structuredClone(FALLBACK_PROTAG) };
+const spriteCache = {}, npcRuntime = {}, objRuntime = {};
+let activeHostiles = []; // Hostis spawnados no mapa atual
+const windParticles = Array.from({ length: 28 }, () => ({ x: Math.random() * 800, y: Math.random() * 480, spd: 25 + Math.random() * 35 }));
+const cam = { x: 0, y: 0 };
 
 function createFreshState(legacyCoins = 100, legacyCount = 1, keptInventory = []) {
   return {
-    saveVersion: 4,
-    legacyCount,
-    currentMapId: "patio_academia",
-    player: { x: 120, y: 200, size: 32, speed: 3.1, dir: 0, frame: 0, moving: false },
-    year: 1, seasonIdx: 0, day: 1, age: 16,
-    minutes: 7 * 60,
-    phase: "Ciclo 1",
-    reputationStatus: "Aprendiz (Academia)",
-    weather: "Limpo",
-    coins: legacyCoins,
+    saveVersion: 6, legacyCount, currentMapId: "patio_academia",
+    player: { x: 120, y: 240, size: 32, speed: 3.1, dir: 0, frame: 0, moving: false },
+    year: 1, seasonIdx: 0, day: 1, age: 16, totalDays: 1, minutes: 7 * 60,
+    phase: "Ciclo 1", reputationStatus: "Aprendiz (Academia)", weather: "Limpo", coins: legacyCoins,
     squadIds: [], familyIds: [], partnerId: null, unionId: null,
     skills: Object.fromEntries(SKILL_META.map(s => [s.id, { lvl: 1, xp: 0 }])),
-    hearts: {}, talkedToday: {}, inventory: keptInventory
+    hearts: {}, talkedToday: {}, inventory: keptInventory,
+    furnitureBag: { mob_cama_simples: 1, mob_bau_madeira: 1, mob_piso_pedra: 10, mob_boneco_treino: 1 },
+    placedFurniture: {}, brokenObjects: {}, completedNations: [], sequela: null
   };
 }
 
 let state = createFreshState();
-let ui = { sense: false, dialogueNpc: null, dialogueOpen: false, modal: null, pulse: 0, fadeAlpha: 0 };
+let ui = { sense: false, dialogueNpc: null, dialogueOpen: false, modal: null, pulse: 0, fadeAlpha: 0, furnMode: false, selectedFurnId: null, hoverTile: null, devOpen: false, godMode: false, debugOverlay: false };
 const keys = {};
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
+const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
 ctx.imageSmoothingEnabled = false;
+let toastTimer = null;
 
+function showToast(msg) { const el = document.getElementById("toast"); el.innerText = msg; el.style.display = "block"; clearTimeout(toastTimer); toastTimer = setTimeout(() => el.style.display = "none", 2600); }
 function detectGitHubRepo() {
-  try {
-    const saved = localStorage.getItem("prothelos_gh_config");
-    if (saved) { const c = JSON.parse(saved); if (c.owner && c.repo) return { owner: c.owner, repo: c.repo, token: c.token || "" }; }
-  } catch (e) {}
+  try { const s = localStorage.getItem("prothelos_gh_config"); if (s) { const c = JSON.parse(s); if (c.owner && c.repo) return { owner: c.owner, repo: c.repo, token: c.token || "" }; } } catch (e) {}
   const host = window.location.hostname;
-  if (host.endsWith(".github.io")) {
-    const owner = host.split(".")[0], repo = window.location.pathname.split("/").filter(Boolean)[0] || "";
-    if (owner && repo) return { owner, repo, token: "" };
-  }
+  if (host.endsWith(".github.io")) { const owner = host.split(".")[0], repo = window.location.pathname.split("/").filter(Boolean)[0] || ""; if (owner && repo) return { owner, repo, token: "" }; }
   return null;
 }
-function base64ToUtf8(b64) {
-  const bin = atob(b64.replace(/\n/g, ""));
-  return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
-}
-function resolveImageUrl(path) {
-  if (!path) return "";
-  const gh = detectGitHubRepo();
-  return gh ? `https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/main/${path}?t=${Date.now()}` : `${path}?t=${Date.now()}`;
-}
+function base64ToUtf8(b64) { const bin = atob(b64.replace(/\n/g, "")); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
+function resolveImageUrl(path) { if (!path) return ""; const gh = detectGitHubRepo(); return gh ? `https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/main/${path}?t=${Date.now()}` : `${path}?t=${Date.now()}`; }
 async function fetchJsonSmart(path, fallback) {
   const gh = detectGitHubRepo();
   if (gh) {
     try {
-      const headers = { Accept: "application/vnd.github+json" };
-      if (gh.token) headers.Authorization = `Bearer ${gh.token}`;
+      const headers = { Accept: "application/vnd.github+json" }; if (gh.token) headers.Authorization = `Bearer ${gh.token}`;
       const res = await fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${path}?t=${Date.now()}`, { headers });
-      if (res.ok) { const data = await res.json(); if (data.content) return JSON.parse(base64ToUtf8(data.content)); }
+      if (res.ok) { const d = await res.json(); if (d.content) return JSON.parse(base64ToUtf8(d.content)); }
     } catch (e) {}
   }
   try { const res = await fetch(`${path}?t=${Date.now()}`); if (res.ok) return await res.json(); } catch (e) {}
   return fallback;
 }
+function preload(p) { if (p && !spriteCache[p]) { const img = new Image(); img.crossOrigin = "anonymous"; img.src = resolveImageUrl(p); spriteCache[p] = img; } }
 
 async function loadWorldData() {
-  document.getElementById("status-msg").innerText = "Sincronizando mundo...";
-  const [npcsData, itemsData, mapsData, protagData] = await Promise.all([
-    fetchJsonSmart("dados/npcs.json", []),
-    fetchJsonSmart("dados/itens.json", []),
-    fetchJsonSmart("dados/mapas.json", null),
-    fetchJsonSmart("dados/protagonista.json", null)
+  document.getElementById("status-msg").innerText = "Sincronizando...";
+  const [npcsD, itemsD, furnD, objsD, crD, mapsD, protagD] = await Promise.all([
+    fetchJsonSmart("dados/npcs.json", []), fetchJsonSmart("dados/itens.json", null),
+    fetchJsonSmart("dados/mobilia.json", null), fetchJsonSmart("dados/objetos.json", null),
+    fetchJsonSmart("dados/criaturas.json", null), fetchJsonSmart("dados/mapas.json", null), fetchJsonSmart("dados/protagonista.json", null)
   ]);
-  WORLD.npcs = Array.isArray(npcsData) ? npcsData : [];
-  WORLD.items = Array.isArray(itemsData) ? itemsData : [];
-  WORLD.maps = Array.isArray(mapsData) && mapsData.length ? mapsData : structuredClone(FALLBACK_MAPS);
-  WORLD.protagonist = protagData ? { ...FALLBACK_PROTAG, ...protagData } : structuredClone(FALLBACK_PROTAG);
+  WORLD.npcs = Array.isArray(npcsD) ? npcsD : [];
+  WORLD.items = Array.isArray(itemsD) && itemsD.length ? itemsD : structuredClone(FALLBACK_ITEMS);
+  WORLD.furniture = Array.isArray(furnD) && furnD.length ? furnD : structuredClone(FALLBACK_FURNITURE);
+  WORLD.mapObjects = Array.isArray(objsD) && objsD.length ? objsD : structuredClone(FALLBACK_OBJECTS);
+  WORLD.creatures = Array.isArray(crD) && crD.length ? crD : structuredClone(FALLBACK_CREATURES);
+  WORLD.maps = Array.isArray(mapsD) && mapsD.length ? mapsD : structuredClone(FALLBACK_MAPS);
+  WORLD.protagonist = protagD ? { ...FALLBACK_PROTAG, ...protagD } : structuredClone(FALLBACK_PROTAG);
 
+  WORLD.maps.forEach(m => { m.cols = Number(m.cols) || 20; m.rows = Number(m.rows) || 12; if (!state.placedFurniture[m.id]) state.placedFurniture[m.id] = structuredClone(m.furniture || []); preload(m.bgImage); });
+  WORLD.npcs.forEach(n => { preload(n.sprite); preload(n.portrait); });
+  WORLD.furniture.forEach(f => { preload(f.sprite); preload(f.animSprite); if (state.furnitureBag[f.id] === undefined) state.furnitureBag[f.id] = f.stackable ? 5 : 1; });
+  WORLD.mapObjects.forEach(o => { preload(o.sprite); preload(o.animSprite); });
+  WORLD.creatures.forEach(c => { preload(c.sprite); preload(c.animSprite); });
   if (!WORLD.maps.some(m => m.id === state.currentMapId)) state.currentMapId = WORLD.maps[0].id;
-  document.getElementById("room-banner").innerText = getCurrentMap().name;
-
-  for (const n of WORLD.npcs) {
-    [n.sprite, n.portrait].forEach(p => { if (p) { const img = new Image(); img.crossOrigin = "anonymous"; img.src = resolveImageUrl(p); spriteCache[p] = img; } });
-  }
-  for (const m of WORLD.maps) {
-    if (m.bgImage) { const img = new Image(); img.crossOrigin = "anonymous"; img.src = resolveImageUrl(m.bgImage); spriteCache[m.bgImage] = img; }
-  }
-  if (state.inventory.length === 0 && WORLD.items.length > 0) state.inventory = WORLD.items.map(it => ({ id: it.id, qty: 2 }));
-  document.getElementById("status-msg").innerText = `Mundo carregado (${WORLD.npcs.length} NPCs, ${WORLD.maps.length} mapas)`;
+  updateRoomBanner(); snapCamera();
+  document.getElementById("status-msg").innerText = `Pronto (${WORLD.npcs.length} NPCs, ${WORLD.creatures.length} Hostis, ${WORLD.maps.length} mapas)`;
+  refreshDevPanel();
 }
 
-function getCurrentMap() {
-  return WORLD.maps.find(m => m.id === state.currentMapId) || WORLD.maps[0];
+function getCurrentMap() { return WORLD.maps.find(m => m.id === state.currentMapId) || WORLD.maps[0]; }
+function getCurrentFurnitureList() { const m = getCurrentMap(); if (!state.placedFurniture[m.id]) state.placedFurniture[m.id] = structuredClone(m.furniture || []); return state.placedFurniture[m.id]; }
+function updateRoomBanner() { const m = getCurrentMap(); document.getElementById("room-banner").innerText = `${m.name} (${m.cols||20}×${m.rows||12}) — ${m.region || "Nação da Caçada"}`; }
+
+// ==================== CÂMERA (CENTRALIZA MAPAS PEQUENOS, SEGUE NOS GRANDES) ====================
+function getTargetCamera() {
+  const m = getCurrentMap(), mw = (m.cols || 20) * 40, mh = (m.rows || 12) * 40;
+  let tx, ty;
+  if (mw <= 800) tx = -(800 - mw) / 2;
+  else tx = Math.max(0, Math.min(mw - 800, state.player.x + 17 - 400));
+  if (mh <= 480) ty = -(480 - mh) / 2;
+  else ty = Math.max(0, Math.min(mh - 480, state.player.y + 17 - 240));
+  return { x: tx, y: ty };
+}
+function snapCamera() { const t = getTargetCamera(); cam.x = t.x; cam.y = t.y; }
+function updateCamera(dt) {
+  const t = getTargetCamera(), lerp = Math.min(1, dt * 8);
+  cam.x += (t.x - cam.x) * lerp;
+  cam.y += (t.y - cam.y) * lerp;
 }
 
+function addItemToInventory(itemId, qty) {
+  const def = WORLD.items.find(i => i.id === itemId);
+  const stackable = def ? (def.stackable !== false) : true, maxS = stackable ? (Number(def?.maxStack) || 99) : 1;
+  let rem = qty;
+  if (stackable) { for (const slot of state.inventory) { if (slot.id === itemId && slot.qty < maxS && rem > 0) { const add = Math.min(rem, maxS - slot.qty); slot.qty += add; rem -= add; } } }
+  while (rem > 0) { const add = Math.min(rem, maxS); state.inventory.push({ id: itemId, qty: add }); rem -= add; }
+}
+function isObjBroken(mapId, uid, def) {
+  const rec = state.brokenObjects?.[`${mapId}_${uid}`]; if (!rec) return false;
+  if (def?.respawnDays > 0 && (state.totalDays - rec.day) >= def.respawnDays) { delete state.brokenObjects[`${mapId}_${uid}`]; return false; }
+  return true;
+}
 function isTileBlocked(map, tx, ty) {
-  if (tx < 0 || tx >= 20 || ty < 0 || ty >= 12) return true;
+  const cols = map.cols || 20, rows = map.rows || 12;
+  if (tx < 0 || tx >= cols || ty < 0 || ty >= rows) return true;
   if ((map.walls || []).some(([x, y]) => x === tx && y === ty)) return true;
   if ((map.water || []).some(([x, y]) => x === tx && y === ty)) return true;
+  const fList = state.placedFurniture[map.id] || [];
+  if (fList.some(f => f.x === tx && f.y === ty && (WORLD.furniture.find(d => d.id === f.furnId)?.solid !== false))) return true;
+  return false;
+}
+function isPointBlockedByObject(map, px, py) {
+  for (const p of (map.placedObjects || [])) {
+    const def = WORLD.mapObjects.find(x => x.id === p.objId);
+    if (!def || !def.solid || isObjBroken(map.id, p.uid, def)) continue;
+    const w = def.w || 48, h = def.h || 48;
+    if (px >= p.x + 6 && px <= p.x + w - 6 && py >= p.y + h * 0.45 && py <= p.y + h - 2) return true;
+  }
   return false;
 }
 
-// Pathfinding BFS na grade 20x12 para NPCs andarem desviando de obstáculos
+// ==================== MODO MOBÍLIA (COM CÂMERA) ====================
+function toggleFurnitureMode() {
+  if (ui.dialogueOpen || ui.modal) return;
+  ui.furnMode = !ui.furnMode;
+  document.getElementById("btn-furn-mode").classList.toggle("active", ui.furnMode);
+  document.getElementById("furn-bar").style.display = ui.furnMode ? "flex" : "none";
+  canvas.style.cursor = ui.furnMode ? "crosshair" : "default";
+  if (ui.furnMode) renderFurnitureBar();
+}
+function canPlaceFurnInMap(def, map) { const mapEnv = map.environment || "Externo", fEnv = def?.environment || "Ambos"; return fEnv === "Ambos" || fEnv === mapEnv; }
+function renderFurnitureBar() {
+  const map = getCurrentMap();
+  document.getElementById("furn-bar-title").innerText = `MODO MOBÍLIA (${map.environment || "Externo"}) — Clique p/ colocar ou recolher`;
+  if (!ui.selectedFurnId && WORLD.furniture.length) ui.selectedFurnId = WORLD.furniture[0].id;
+  document.getElementById("furn-chips").innerHTML = WORLD.furniture.map(f => {
+    const qty = state.furnitureBag[f.id] || 0, ok = canPlaceFurnInMap(f, map);
+    return `<div class="furn-chip ${ui.selectedFurnId === f.id ? 'selected' : ''}" style="opacity:${ok ? 1 : 0.45}" onclick="selectFurnChip('${f.id}')">${f.name} (x${qty}) ${ok ? '' : '🚫'}</div>`;
+  }).join("");
+}
+function selectFurnChip(id) { ui.selectedFurnId = id; renderFurnitureBar(); }
+
+canvas.addEventListener("mousemove", (e) => {
+  if (!ui.furnMode) { ui.hoverTile = null; return; }
+  const r = canvas.getBoundingClientRect();
+  const wx = (e.clientX - r.left) * (canvas.width / r.width) + cam.x;
+  const wy = (e.clientY - r.top) * (canvas.height / r.height) + cam.y;
+  ui.hoverTile = [Math.floor(wx / 40), Math.floor(wy / 40)];
+});
+canvas.addEventListener("mousedown", () => {
+  if (!ui.furnMode || !ui.hoverTile) return;
+  const [tx, ty] = ui.hoverTile, map = getCurrentMap(), list = getCurrentFurnitureList();
+  const exIdx = list.findIndex(f => f.x === tx && f.y === ty);
+  if (exIdx >= 0) { const rem = list.splice(exIdx, 1)[0]; state.furnitureBag[rem.furnId] = (state.furnitureBag[rem.furnId] || 0) + 1; saveGame(); renderFurnitureBar(); return; }
+  const def = WORLD.furniture.find(d => d.id === ui.selectedFurnId);
+  if (!def || (state.furnitureBag[def.id] || 0) <= 0) return;
+  if (!canPlaceFurnInMap(def, map)) { showToast(`"${def.name}" só pode ser usado em ambiente ${def.environment}!`); return; }
+  if (isTileBlocked(map, tx, ty) || (map.doors || []).some(d => d.x === tx && d.y === ty)) return;
+  list.push({ furnId: def.id, x: tx, y: ty }); state.furnitureBag[def.id]--; saveGame(); renderFurnitureBar();
+});
+
+// ==================== NPCS & PATHFINDING ====================
 function findPath(map, sx, sy, gx, gy) {
   if (sx === gx && sy === gy) return [];
-  const q = [[sx, sy]];
-  const visited = new Set([`${sx},${sy}`]);
-  const parent = {};
-  const dirs = [[0,1],[0,-1],[1,0],[-1,0]];
-  while (q.length) {
+  const q = [[sx, sy]], vis = new Set([`${sx},${sy}`]), par = {}, dirs = [[0,1],[0,-1],[1,0],[-1,0]];
+  let guard = 0;
+  while (q.length && guard++ < 900) {
     const [cx, cy] = q.shift();
-    if (cx === gx && cy === gy) {
-      const path = [];
-      let k = `${gx},${gy}`;
-      while (k !== `${sx},${sy}`) {
-        const [px, py] = k.split(",").map(Number);
-        path.unshift([px, py]);
-        k = parent[k];
-      }
-      return path;
-    }
-    for (const [dx, dy] of dirs) {
-      const nx = cx + dx, ny = cy + dy, key = `${nx},${ny}`;
-      if (!visited.has(key) && !isTileBlocked(map, nx, ny)) {
-        visited.add(key); parent[key] = `${cx},${cy}`; q.push([nx, ny]);
-      }
-    }
+    if (cx === gx && cy === gy) { const path = []; let k = `${gx},${gy}`; while (k !== `${sx},${sy}`) { const [px, py] = k.split(",").map(Number); path.unshift([px, py]); k = par[k]; } return path; }
+    for (const [dx, dy] of dirs) { const nx = cx + dx, ny = cy + dy, key = `${nx},${ny}`; if (!vis.has(key) && !isTileBlocked(map, nx, ny)) { vis.add(key); par[key] = `${cx},${cy}`; q.push([nx, ny]); } }
   }
   return [];
 }
-
-function timeToMinutes(tStr) {
-  if (!tStr) return 0;
-  const [h, m] = tStr.split(":").map(Number);
-  return (h || 0) * 60 + (m || 0);
-}
-function getActiveSchedule(npc) {
-  if (Array.isArray(npc.schedule) && npc.schedule.length) {
-    const sorted = [...npc.schedule].sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
-    let active = sorted[0];
-    for (const row of sorted) { if (timeToMinutes(row.time) <= state.minutes) active = row; }
-    return active;
-  }
-  return { x: 240, y: 200, location: "patio_academia", pace: "Parado" };
-}
-function npcIsInCurrentMap(sched) {
-  const cur = getCurrentMap();
-  const loc = (sched.location || "").toLowerCase();
-  if (!loc || loc === "pátio") return cur.id === "patio_academia";
-  return loc === cur.id.toLowerCase() || loc === cur.name.toLowerCase();
-}
-
+function timeToMinutes(t) { if (!t) return 0; const [h, m] = t.split(":").map(Number); return (h || 0) * 60 + (m || 0); }
+function getActiveSchedule(npc) { if (Array.isArray(npc.schedule) && npc.schedule.length) { const s = [...npc.schedule].sort((a,b) => timeToMinutes(a.time) - timeToMinutes(b.time)); let a = s[0]; for (const r of s) if (timeToMinutes(r.time) <= state.minutes) a = r; return a; } return { x: 240, y: 200, location: "patio_academia", pace: "Parado" }; }
+function npcIsInCurrentMap(sched) { const cur = getCurrentMap(), loc = (sched.location || "").toLowerCase(); if (!loc || loc === "pátio") return cur.id === "patio_academia"; return loc === cur.id.toLowerCase() || loc === cur.name.toLowerCase(); }
 function updateNpcs(dt) {
-  const map = getCurrentMap();
+  const map = getCurrentMap(), maxX = (map.cols || 20) * 40 - 40, maxY = (map.rows || 12) * 40 - 40;
   for (const npc of WORLD.npcs) {
-    const sched = getActiveSchedule(npc);
-    if (sched.pace === "Indisponível / Missão" || !npcIsInCurrentMap(sched)) continue;
-
-    const targetX = Math.max(40, Math.min(720, sched.x || 240));
-    const targetY = Math.max(40, Math.min(400, sched.y || 200));
-
-    if (!npcRuntime[npc.id] || npcRuntime[npc.id].mapId !== map.id) {
-      npcRuntime[npc.id] = { mapId: map.id, x: targetX, y: targetY, dir: 0, frame: 0, moving: false, path: [], targetKey: `${targetX},${targetY}`, wait: 0 };
-    }
-    const rt = npcRuntime[npc.id];
-
-    // Se mudou o ponto de destino na rotina, calcula caminho real
-    const tKey = `${targetX},${targetY}`;
-    if (rt.targetKey !== tKey) {
-      rt.targetKey = tKey;
-      rt.path = findPath(map, Math.floor(rt.x / 40), Math.floor(rt.y / 40), Math.floor(targetX / 40), Math.floor(targetY / 40));
-    }
-
-    // Se está em Patrulha e parado, escolhe um tile vizinho livre de tempos em tempos
+    const sched = getActiveSchedule(npc); if (sched.pace === "Indisponível / Missão" || !npcIsInCurrentMap(sched)) continue;
+    const tx = Math.max(40, Math.min(maxX, sched.x || 240)), ty = Math.max(40, Math.min(maxY, sched.y || 200));
+    if (!npcRuntime[npc.id] || npcRuntime[npc.id].mapId !== map.id) npcRuntime[npc.id] = { mapId: map.id, x: tx, y: ty, dir: 0, frame: 0, moving: false, path: [], targetKey: `${tx},${ty}`, wait: 0 };
+    const rt = npcRuntime[npc.id], tKey = `${tx},${ty}`;
+    if (rt.targetKey !== tKey) { rt.targetKey = tKey; rt.path = findPath(map, Math.floor(rt.x / 40), Math.floor(rt.y / 40), Math.floor(tx / 40), Math.floor(ty / 40)); }
     if ((sched.pace === "Patrulha" || sched.pace === "Caminhando") && rt.path.length === 0) {
       rt.wait -= dt;
-      if (rt.wait <= 0) {
-        rt.wait = 2.5 + Math.random() * 2.5;
-        const baseTx = Math.floor(targetX / 40), baseTy = Math.floor(targetY / 40);
-        const rx = baseTx + Math.floor(Math.random() * 5) - 2;
-        const ry = baseTy + Math.floor(Math.random() * 3) - 1;
-        if (!isTileBlocked(map, rx, ry)) {
-          rt.path = findPath(map, Math.floor(rt.x / 40), Math.floor(rt.y / 40), rx, ry);
-        }
-      }
+      if (rt.wait <= 0) { rt.wait = 2.5 + Math.random() * 2.5; const rx = Math.floor(tx / 40) + Math.floor(Math.random() * 5) - 2, ry = Math.floor(ty / 40) + Math.floor(Math.random() * 3) - 1; if (!isTileBlocked(map, rx, ry)) rt.path = findPath(map, Math.floor(rt.x / 40), Math.floor(rt.y / 40), rx, ry); }
     }
-
     if (rt.path.length > 0) {
-      const [ntx, nty] = rt.path[0];
-      const wx = ntx * 40 + 4, wy = nty * 40 + 4;
-      const dx = wx - rt.x, dy = wy - rt.y;
-      const dist = Math.hypot(dx, dy);
-      const spd = 65 * dt;
-      if (dist <= spd) {
-        rt.x = wx; rt.y = wy; rt.path.shift();
-      } else {
-        rt.x += (dx / dist) * spd;
-        rt.y += (dy / dist) * spd;
-        if (Math.abs(dx) > Math.abs(dy)) rt.dir = dx < 0 ? 1 : 2;
-        else rt.dir = dy < 0 ? 3 : 0;
-      }
-      rt.moving = true;
-      rt.frame = Math.floor(ui.pulse * 2.4) % 4;
-    } else {
-      rt.moving = false;
-      rt.frame = 0;
-    }
+      const [ntx, nty] = rt.path[0], wx = ntx * 40 + 4, wy = nty * 40 + 4, dx = wx - rt.x, dy = wy - rt.y, dist = Math.hypot(dx, dy), spd = 65 * dt;
+      if (dist <= spd) { rt.x = wx; rt.y = wy; rt.path.shift(); } else { rt.x += (dx / dist) * spd; rt.y += (dy / dist) * spd; rt.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0); }
+      rt.moving = true; rt.frame = Math.floor(ui.pulse * 2.4) % 4;
+    } else { rt.moving = false; rt.frame = 0; }
   }
 }
 
-function getNpcCurrentSkill(npc, skillId) {
-  const sk = npc.skills?.[skillId] || { base: 1, growth: 0 };
-  if (!npc.autoProgress) return sk.base;
-  const steps = Math.max(0, PHASES.indexOf(state.phase) - Math.max(0, PHASES.indexOf(npc.startPhase || "Ciclo 1")));
-  return Math.min(10, sk.base + sk.growth * steps);
-}
-function hasFamilyBond(npc) {
-  return (state.squadIds || []).includes(npc.id) || (state.familyIds || []).includes(npc.id) || state.partnerId === npc.id || state.unionId === npc.id;
-}
+function getNpcCurrentSkill(npc, id) { const sk = npc.skills?.[id] || { base: 1, growth: 0 }; if (!npc.autoProgress) return sk.base; return Math.min(10, sk.base + sk.growth * Math.max(0, PHASES.indexOf(state.phase) - Math.max(0, PHASES.indexOf(npc.startPhase || "Ciclo 1")))); }
+function hasFamilyBond(npc) { return (state.squadIds || []).includes(npc.id) || (state.familyIds || []).includes(npc.id) || state.partnerId === npc.id || state.unionId === npc.id; }
 function getMaxHearts(npc) { return state.unionId === npc.id ? 20 : hasFamilyBond(npc) ? 15 : 10; }
-function getCurrentContextTags() {
-  const tags = ["Qualquer"];
-  const h = state.minutes / 60;
-  tags.push(h < 12 ? "Manhã" : h < 18 ? "Tarde" : "Noite");
-  if (state.weather !== "Limpo") tags.push(state.weather);
-  if (state.seasonIdx === 2 && state.day === 28) tags.push("Equinócio");
-  if (state.seasonIdx === 3 && state.day === 21) tags.push("Solstício");
-  return tags;
-}
+function getCurrentContextTags() { const t = ["Qualquer"], h = state.minutes / 60; t.push(h < 12 ? "Manhã" : h < 18 ? "Tarde" : "Noite"); if (state.weather !== "Limpo") t.push(state.weather); return t; }
 function pickDialogue(npc) {
   const blocks = Array.isArray(npc.dialogueBlocks) && npc.dialogueBlocks.length ? npc.dialogueBlocks : [{ priority: "Base", minHearts: 0, repStatus: "Qualquer", context: "Qualquer", lines: npc.dialogues || ["..."] }];
-  const hearts = state.hearts[npc.id] || 0, activeCtx = getCurrentContextTags(), prioW = { "Alta": 300, "Média": 200, "Base": 100 };
-  const valid = blocks.filter(b => hearts >= (Number(b.minHearts) || 0) && (!b.repStatus || b.repStatus === "Qualquer" || b.repStatus === state.reputationStatus) && (!b.context || activeCtx.includes(b.context)) && b.lines?.length);
+  const hearts = state.hearts[npc.id] || 0, ctxT = getCurrentContextTags(), pW = { "Alta": 300, "Média": 200, "Base": 100 };
+  const valid = blocks.filter(b => hearts >= (Number(b.minHearts) || 0) && (!b.repStatus || b.repStatus === "Qualquer" || b.repStatus === state.reputationStatus) && (!b.context || ctxT.includes(b.context)) && b.lines?.length);
   if (!valid.length) return "...";
-  valid.sort((a, b) => ((prioW[b.priority]||100)+(b.repStatus!=="Qualquer"?50:0)+(b.context!=="Qualquer"?25:0)+(Number(b.minHearts)||0)) - ((prioW[a.priority]||100)+(a.repStatus!=="Qualquer"?50:0)+(a.context!=="Qualquer"?25:0)+(Number(a.minHearts)||0)));
+  valid.sort((a, b) => ((pW[b.priority]||100)+(b.repStatus!=="Qualquer"?50:0)+(b.context!=="Qualquer"?25:0)+(Number(b.minHearts)||0)) - ((pW[a.priority]||100)+(a.repStatus!=="Qualquer"?50:0)+(a.context!=="Qualquer"?25:0)+(Number(a.minHearts)||0)));
   return valid[0].lines[Math.floor(Math.random() * valid[0].lines.length)];
 }
 
 window.addEventListener("keydown", (e) => {
+  if (e.key === "F9" || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "d")) {
+    e.preventDefault(); toggleDevPanel(); return;
+  }
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
   const k = e.key.toLowerCase(); keys[k] = true;
   if (e.key === "Shift") ui.sense = true;
   if (k === "e" || e.key === " ") { e.preventDefault(); handleInteract(); }
+  if (k === "m") toggleFurnitureMode();
   if (k === "k") toggleModal("modal-skills");
   if (k === "i") toggleModal("modal-inv");
   if (k === "r") toggleModal("modal-rel");
+  if (k === "b") toggleModal("modal-bestiary");
   if (k === "p") toggleModal("modal-profile");
-  if (e.key === "Escape") closeModals();
+  if (e.key === "Escape") { if (ui.furnMode) toggleFurnitureMode(); closeModals(); }
 });
 window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; if (e.key === "Shift") ui.sense = false; });
 
 let lastTime = performance.now(), clockAcc = 0, walkTick = 0;
-
 function canPlayerMoveTo(nx, ny) {
   const map = getCurrentMap();
-  // Caixa de colisão nos pés da protagonista
-  const pts = [[nx + 6, ny + 18], [nx + 26, ny + 18], [nx + 6, ny + 30], [nx + 26, ny + 30]];
-  return pts.every(([px, py]) => !isTileBlocked(map, Math.floor(px / 40), Math.floor(py / 40)));
+  return [[nx + 6, ny + 18], [nx + 26, ny + 18], [nx + 6, ny + 30], [nx + 26, ny + 30]].every(([px, py]) => !isTileBlocked(map, Math.floor(px / 40), Math.floor(py / 40)) && !isPointBlockedByObject(map, px, py));
 }
-
 function changeMap(targetMapId, tx, ty) {
-  const dest = WORLD.maps.find(m => m.id === targetMapId);
-  if (!dest) return;
+  const dest = WORLD.maps.find(m => m.id === targetMapId); if (!dest) return;
   state.currentMapId = dest.id;
-  state.player.x = tx * 40 + 4;
-  state.player.y = ty * 40 + 4;
-  ui.fadeAlpha = 1;
-  document.getElementById("room-banner").innerText = dest.name;
+  state.player.x = Math.min((dest.cols || 20) - 2, Math.max(1, tx)) * 40 + 4;
+  state.player.y = Math.min((dest.rows || 12) - 2, Math.max(1, ty)) * 40 + 4;
+  activeHostiles = []; ui.fadeAlpha = 1; updateRoomBanner(); snapCamera(); updateDevHostileCount();
 }
 
 function update(dt) {
   ui.pulse += dt * 3;
   if (ui.fadeAlpha > 0) ui.fadeAlpha = Math.max(0, ui.fadeAlpha - dt * 2.5);
-
-  // Partículas de vento
+  Object.values(objRuntime).forEach(r => { if (r.shake > 0) r.shake = Math.max(0, r.shake - dt * 5); if (r.breaking) { r.breakFrame += dt * 10; if (r.breakFrame >= 4) r.breaking = false; } });
   const map = getCurrentMap();
-  if (map.ambience === "Vento" || map.ambience === "Nevoa") {
-    windParticles.forEach(p => { p.x += p.spd * dt; if (p.x > 800) { p.x = -10; p.y = Math.random() * 480; } });
-  }
-
-  if (ui.dialogueOpen || ui.modal) return;
+  if (map.ambience === "Vento" || map.ambience === "Nevoa") windParticles.forEach(p => { p.x += p.spd * dt; if (p.x > 800) { p.x = -10; p.y = Math.random() * 480; } });
+  if (ui.dialogueOpen || ui.modal || ui.furnMode) return;
 
   clockAcc += dt;
-  if (clockAcc >= 6) {
-    clockAcc = 0; state.minutes += 10;
-    if (state.minutes >= 23 * 60) advanceDay("Você ficou acordado até tarde e retornou ao alojamento.");
-    updateHUD();
-  }
-
+  if (clockAcc >= 6) { clockAcc = 0; state.minutes += 10; if (state.minutes >= 23 * 60) advanceDay("Você ficou acordado até tarde e voltou ao alojamento."); updateHUD(); }
   updateNpcs(dt);
+  updateHostiles(dt);
 
-  let dx = 0, dy = 0;
-  const spd = ui.sense ? state.player.speed * 0.65 : state.player.speed;
+  let dx = 0, dy = 0; const spd = ui.sense ? state.player.speed * 0.65 : state.player.speed;
   if (keys["w"] || keys["arrowup"]) { dy -= spd; state.player.dir = 3; }
   if (keys["s"] || keys["arrowdown"]) { dy += spd; state.player.dir = 0; }
   if (keys["a"] || keys["arrowleft"]) { dx -= spd; state.player.dir = 1; }
   if (keys["d"] || keys["arrowright"]) { dx += spd; state.player.dir = 2; }
-
   state.player.moving = (dx !== 0 || dy !== 0);
   if (state.player.moving) {
-    walkTick += dt * 8;
-    state.player.frame = Math.floor(walkTick) % 4;
+    walkTick += dt * 8; state.player.frame = Math.floor(walkTick) % 4;
     if (canPlayerMoveTo(state.player.x + dx, state.player.y)) state.player.x += dx;
     if (canPlayerMoveTo(state.player.x, state.player.y + dy)) state.player.y += dy;
-
-    // Transição automática ao pisar numa porta
     const cx = Math.floor((state.player.x + 16) / 40), cy = Math.floor((state.player.y + 24) / 40);
     const door = (map.doors || []).find(d => d.x === cx && d.y === cy);
     if (door) changeMap(door.targetMap, door.tx, door.ty);
-  } else {
-    state.player.frame = 0;
+  } else state.player.frame = 0;
+  updateCamera(dt);
+}
+
+function handleFurnitureCategory(def) {
+  const cat = def.category || "";
+  if (cat.startsWith("Leito")) { advanceDay("Você descansou até o amanhecer."); return; }
+  if (cat.startsWith("Contêiner")) { toggleModal("modal-inv"); return; }
+  if (cat.startsWith("Equipamento de Treino")) { const sk = def.skill || "combate"; gainSkillXp(sk, 25); showToast(`+25 XP em ${sk}`); return; }
+  if (cat.startsWith("Mesa Tática")) { toggleModal("modal-rel"); return; }
+  if (cat.startsWith("Caixa de Correio")) { openSystemDialogue(def.name, "Correio da Sede", "Jornal Resumido: Nenhuma tempestade de Vento Leste prevista para hoje."); return; }
+  if (cat.startsWith("Recuperação Sensorial")) { showToast("Sobrecarga do Sentido aliviada."); return; }
+  openSystemDialogue(def.name, cat, def.text || "Interagiu com a mobília.");
+}
+
+function handleMapObjectInteract(map, p, def) {
+  const cat = def.category || "";
+  if (cat.startsWith("Recurso Coletável")) {
+    const key = `${map.id}_${p.uid}`;
+    if (!objRuntime[key]) objRuntime[key] = { hp: def.hp || 3, shake: 0, breaking: false, breakFrame: 0 };
+    const rt = objRuntime[key]; rt.hp--; rt.shake = 1;
+    if (rt.hp > 0) { showToast(`${def.name} (${def.tool}): ${rt.hp} golpe(s) restante(s)`); return; }
+    rt.breaking = true; rt.breakFrame = 0; state.brokenObjects = state.brokenObjects || {}; state.brokenObjects[key] = { day: state.totalDays };
+    const got = [];
+    (def.drops || []).forEach(d => {
+      if (Math.random() * 100 <= (d.chance ?? 100)) {
+        const min = Number(d.min) || 1, max = Math.max(min, Number(d.max) || min), qty = min + Math.floor(Math.random() * (max - min + 1));
+        addItemToInventory(d.itemId, qty);
+        got.push(`+${qty} ${WORLD.items.find(i => i.id === d.itemId)?.name || d.itemId}`);
+      }
+    });
+    gainSkillXp("oficio", 15); showToast(got.length ? `Coletado: ${got.join(", ")}` : `${def.name} derrubado.`); saveGame(); return;
   }
+  if (cat.startsWith("Área de Aula")) {
+    if (state.minutes >= 19 * 60) openSystemDialogue("Academia", "Encerrado", "As aulas do dia já terminaram.");
+    else { state.minutes += 240; const sk = SKILL_META[(state.day - 1) % 7]; gainSkillXp(sk.id, 45); openSystemDialogue("Aula", sk.guild, `Aula de ${sk.name} concluída (+45 XP).`); updateHUD(); }
+    return;
+  }
+  if (cat.startsWith("Ponto de Pesca")) { gainSkillXp("biologia", 20); showToast("+20 XP em Biologia (Pesca)"); return; }
+  openSystemDialogue(def.name, cat, def.text || "...");
 }
 
 function handleInteract() {
-  if (ui.modal) return;
+  if (ui.modal || ui.furnMode) return;
   if (ui.dialogueOpen) { closeDialogue(); return; }
-  const px = state.player.x + 16, py = state.player.y + 16;
-  const map = getCurrentMap();
-
+  const px = state.player.x + 16, py = state.player.y + 16, map = getCurrentMap();
   for (const npc of WORLD.npcs) {
-    const rt = npcRuntime[npc.id];
-    if (!rt || rt.mapId !== map.id) continue;
-    if (Math.hypot(px - (rt.x + 16), py - (rt.y + 16)) < 54) {
-      if (!state.talkedToday[npc.id]) { state.talkedToday[npc.id] = true; addHearts(npc, 0.5); }
-      openNpcDialogue(npc, pickDialogue(npc));
-      return;
-    }
+    const rt = npcRuntime[npc.id]; if (!rt || rt.mapId !== map.id) continue;
+    if (Math.hypot(px - (rt.x + 16), py - (rt.y + 16)) < 54) { if (!state.talkedToday[npc.id]) { state.talkedToday[npc.id] = true; addHearts(npc, 0.5); } openNpcDialogue(npc, pickDialogue(npc)); return; }
   }
-
-  for (const o of (map.objects || [])) {
-    if (Math.hypot(px - (o.x * 40 + 20), py - (o.y * 40 + 20)) < 56) {
-      if (o.action === "sleep") advanceDay("Você descansou até o amanhecer. Um novo dia começa.");
-      else if (o.action === "class") {
-        if (state.minutes >= 19 * 60) openSystemDialogue("Academia", "Horário Encerrado", "As aulas do dia já terminaram. Descanse no Alojamento.");
-        else {
-          state.minutes += 240;
-          const sk = SKILL_META[(state.day - 1) % 7];
-          gainSkillXp(sk.id, 45);
-          openSystemDialogue("Aula Concluída", `Guilda ${sk.guild}`, `Você concluiu a aula de ${sk.name} (+45 XP). O relógio avançou 4 horas.`);
-          updateHUD();
-        }
-      } else if (o.action === "fish") {
-        gainSkillXp("biologia", 20);
-        openSystemDialogue(o.label, "Prática Viridis", `${o.text} (+20 XP em Sobrevivência e Biologia — minigame completo na Fase 3!)`);
-      } else if (o.action === "forge") {
-        gainSkillXp("oficio", 20);
-        openSystemDialogue(o.label, "Prática Aurantius", `${o.text} (+20 XP em Ofício e Rastreamento — minigame completo na Fase 3!)`);
-      } else {
-        openSystemDialogue(o.label, map.name, o.text || "...");
-      }
-      return;
+  for (const p of (map.placedObjects || [])) {
+    const def = WORLD.mapObjects.find(x => x.id === p.objId); if (!def || isObjBroken(map.id, p.uid, def)) continue;
+    const cx = p.x + (def.w || 48) / 2, cy = p.y + (def.h || 48) / 2;
+    if (Math.hypot(px - cx, py - cy) < Math.max(def.w || 48, def.h || 48) * 0.85) { handleMapObjectInteract(map, p, def); return; }
+  }
+  for (const f of getCurrentFurnitureList()) {
+    if (Math.hypot(px - (f.x * 40 + 20), py - (f.y * 40 + 20)) < 56) {
+      const def = WORLD.furniture.find(d => d.id === f.furnId);
+      if (def && !def.category.startsWith("Decoração") && !def.category.startsWith("Caminho")) { handleFurnitureCategory(def); return; }
     }
   }
 }
@@ -733,12 +876,11 @@ function handleInteract() {
 function addHearts(npc, amount) { state.hearts[npc.id] = Math.max(0, Math.min(getMaxHearts(npc), Number(((state.hearts[npc.id] || 0) + amount).toFixed(1)))); }
 function giveGiftToCurrentNpc(itemId) {
   const npc = ui.dialogueNpc; if (!npc || !itemId) return;
-  const slot = state.inventory.find(s => s.id === itemId && s.qty > 0), item = WORLD.items.find(i => i.id === itemId);
-  if (!slot || !item) return;
+  const slot = state.inventory.find(s => s.id === itemId && s.qty > 0), item = WORLD.items.find(i => i.id === itemId); if (!slot || !item) return;
   slot.qty--; state.inventory = state.inventory.filter(s => s.qty > 0);
   const love = (item.giftLove || "").split(",").map(s => s.trim()), hate = (item.giftHate || "").split(",").map(s => s.trim());
   let delta = 1, reaction = `Obrigado por ${item.name}. (+1 ❤)`;
-  if (love.includes(npc.id)) { delta = 2; reaction = `Você lembrou! Eu realmente precisava de ${item.name}. (+2 ❤)`; }
+  if (love.includes(npc.id)) { delta = 2; reaction = `Eu realmente precisava de ${item.name}! (+2 ❤)`; }
   else if (hate.includes(npc.id)) { delta = -1; reaction = `Não tenho uso para ${item.name}... (-1 ❤)`; }
   addHearts(npc, delta); openNpcDialogue(npc, reaction);
 }
@@ -746,18 +888,14 @@ function openNpcDialogue(npc, text) {
   ui.dialogueOpen = true; ui.dialogueNpc = npc;
   const portBox = document.getElementById("dialogue-portrait"), portImg = document.getElementById("dialogue-portrait-img");
   if (npc.portrait) { portImg.src = resolveImageUrl(npc.portrait); portBox.style.display = "block"; } else portBox.style.display = "none";
-  document.getElementById("dialogue-name").innerText = npc.name;
-  document.getElementById("dialogue-hearts").innerText = `❤ ${state.hearts[npc.id] || 0} / ${getMaxHearts(npc)}`;
-  document.getElementById("dialogue-role").innerText = `${npc.affiliation || npc.guild} • ${npc.role || ""} (${npc.kind || "Colega"})`;
-  document.getElementById("dialogue-text").innerText = text;
+  document.getElementById("dialogue-name").innerText = npc.name; document.getElementById("dialogue-hearts").innerText = `❤ ${state.hearts[npc.id] || 0} / ${getMaxHearts(npc)}`;
+  document.getElementById("dialogue-role").innerText = `${npc.affiliation || npc.guild} • ${npc.role || ""}`; document.getElementById("dialogue-text").innerText = text;
   const giftable = state.inventory.map(s => ({ s, it: WORLD.items.find(i => i.id === s.id) })).filter(x => x.it && x.it.giftable);
-  document.getElementById("dialogue-gift-bar").innerHTML = giftable.length
-    ? `<select id="gift-select">${giftable.map(x => `<option value="${x.it.id}">${x.it.name} (x${x.s.qty})</option>`).join("")}</select><button class="primary" onclick="giveGiftToCurrentNpc(document.getElementById('gift-select').value)">Dar Presente</button>` : "";
+  document.getElementById("dialogue-gift-bar").innerHTML = giftable.length ? `<select id="gift-select">${giftable.map(x => `<option value="${x.it.id}">${x.it.name} (x${x.s.qty})</option>`).join("")}</select><button class="primary" onclick="giveGiftToCurrentNpc(document.getElementById('gift-select').value)">Presentear</button>` : "";
   document.getElementById("dialogue-box").style.display = "flex";
 }
 function openSystemDialogue(title, sub, text) {
-  ui.dialogueOpen = true; ui.dialogueNpc = null;
-  document.getElementById("dialogue-portrait").style.display = "none";
+  ui.dialogueOpen = true; ui.dialogueNpc = null; document.getElementById("dialogue-portrait").style.display = "none";
   document.getElementById("dialogue-name").innerText = title; document.getElementById("dialogue-hearts").innerText = "";
   document.getElementById("dialogue-role").innerText = sub; document.getElementById("dialogue-text").innerText = text;
   document.getElementById("dialogue-gift-bar").innerHTML = ""; document.getElementById("dialogue-box").style.display = "flex";
@@ -765,210 +903,468 @@ function openSystemDialogue(title, sub, text) {
 function closeDialogue() { ui.dialogueOpen = false; ui.dialogueNpc = null; document.getElementById("dialogue-box").style.display = "none"; }
 
 function advanceDay(msg) {
-  state.day++; state.talkedToday = {};
+  state.day++; state.totalDays = (state.totalDays || 1) + 1; state.talkedToday = {};
   if (state.day > 28) { state.day = 1; state.seasonIdx++; if (state.seasonIdx > 3) { state.seasonIdx = 0; state.year++; state.age++; } }
   state.minutes = 7 * 60; saveGame(); updateHUD(); openSystemDialogue("Alojamento", "Amanhecer", msg);
 }
-function gainSkillXp(id, amount) { const s = state.skills[id]; s.xp += amount; if (s.xp >= 100 && s.lvl < 10) { s.xp -= 100; s.lvl++; } }
-
-function toggleModal(id) {
-  if (ui.dialogueOpen) return;
-  if (ui.modal === id) { closeModals(); return; }
-  closeModals(); ui.modal = id;
-  if (id === "modal-skills") renderSkills();
-  if (id === "modal-inv") renderInventory();
-  if (id === "modal-rel") renderRelations();
-  if (id === "modal-profile") renderProfile();
-  document.getElementById(id).style.display = "block";
+function getSkillCap() {
+  if (state.phase !== "Sede") return 5; // Academia: Ciclos 1 a 3
+  const n = (state.completedNations || []).length;
+  return Math.min(50, 10 + n * 10);
 }
-function closeModals() { ui.modal = null; document.querySelectorAll(".modal").forEach(m => m.style.display = "none"); }
+function getXpForNextLevel(lvl) {
+  const baseTable = { 1: 100, 2: 200, 3: 350, 4: 500, 5: 750, 6: 1000, 7: 1300, 8: 1650, 9: 2000 };
+  if (baseTable[lvl]) return baseTable[lvl];
+  return 2000 + (lvl - 9) * 350;
+}
+function getDifficultyTier() {
+  const n = (state.completedNations || []).length;
+  const mults = [1.0, 1.45, 1.95, 2.55, 3.2];
+  const labels = [
+    "Faixa 1 — Nação da Caçada (Jogo Base)",
+    "Faixa 2 — 1ª Nação em Curso",
+    "Faixa 3 — 2ª Nação em Curso",
+    "Faixa 4 — 3ª Nação em Curso",
+    "Faixa 5 — Endgame Sincronizado + Oriente Desbloqueado"
+  ];
+  return { tier: n + 1, mult: mults[Math.min(4, n)], label: labels[Math.min(4, n)], orienteUnlocked: n >= 4 };
+}
+function gainSkillXp(id, amount) {
+  const s = state.skills[id]; if (!s) return;
+  const cap = getSkillCap();
+  if (s.lvl >= cap) { s.xp = 0; return; }
+  s.xp += amount;
+  while (s.lvl < cap && s.xp >= getXpForNextLevel(s.lvl)) {
+    s.xp -= getXpForNextLevel(s.lvl);
+    s.lvl++;
+    const marco = s.lvl % 5 === 0 ? " ★ MARCO DE SKILL!" : "";
+    showToast(`${SKILL_META.find(m=>m.id===id)?.name || id} subiu para Nv. ${s.lvl}!${marco}`);
+    if (s.lvl >= cap) { s.xp = 0; break; }
+  }
+}
 
+function toggleModal(id) { if (ui.dialogueOpen || ui.furnMode) return; if (ui.modal === id) { closeModals(); return; } closeModals(); ui.modal = id; if (id === "modal-skills") renderSkills(); if (id === "modal-inv") renderInventory(); if (id === "modal-rel") renderRelations(); if (id === "modal-bestiary") renderBestiary(); if (id === "modal-profile") renderProfile(); document.getElementById(id).style.display = "block"; }
+function closeModals() { ui.modal = null; document.querySelectorAll(".modal").forEach(m => m.style.display = "none"); }
 function renderSkills() {
+  const cap = getSkillCap(), dt = getDifficultyTier();
+  document.getElementById("skills-cap-banner").innerText = `Teto Atual: Nv. ${cap} / 50 (${state.phase === "Sede" ? dt.label : "Academia — gradue para liberar até Nv. 10"}) • Marcos a cada 5 níveis.`;
   document.getElementById("skills-content").innerHTML = SKILL_META.map(m => {
-    const s = state.skills[m.id];
-    return `<div class="skill-row"><div><strong>${m.name}</strong> <span style="color:#858f87; font-size:11px;">(${m.guild})</span></div><div style="display:flex; align-items:center; gap:10px;"><span>Nv. ${s.lvl}</span><div class="bar"><div class="bar-fill" style="width:${s.xp}%"></div></div></div></div>`;
+    const s = state.skills[m.id], need = getXpForNextLevel(s.lvl);
+    const pct = s.lvl >= cap ? 100 : Math.min(100, Math.round((s.xp / need) * 100));
+    const txt = s.lvl >= cap ? "MÁX. DA FASE" : `${s.xp}/${need} XP`;
+    return `<div class="skill-row"><div><strong>${m.name}</strong> <span style="color:#858f87; font-size:11px;">(${m.guild})</span></div><div style="display:flex; align-items:center; gap:10px;"><span>Nv. ${s.lvl}/${cap}</span><div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div><span style="font-size:11px; color:#8f9a92; width:82px; text-align:right;">${txt}</span></div></div>`;
   }).join("");
 }
+function renderBestiary() {
+  const dt = getDifficultyTier(), senseLvl = state.skills.sentido?.lvl || 1;
+  document.getElementById("bestiary-tier-banner").innerText = `${dt.label} (Escala ${dt.mult.toFixed(2)}×) • Seu Sentido: Nv. ${senseLvl}`;
+  document.getElementById("bestiary-content").innerHTML = WORLD.creatures.map(c => {
+    const hp = Math.round((c.hp || 50) * dt.mult);
+    const dmg = Math.round((c.damage || 10) * dt.mult);
+    const def = Math.round((c.defense || 0) * dt.mult);
+    const xp = Math.round((c.xp || 30) * dt.mult);
+    const bio = Number(c.bioSignature) || 3;
+    const detectPx = Math.round((60 + bio * 45) * (1 + senseLvl * 0.04));
+    const dropsTxt = (c.drops || []).map(d => {
+      const it = WORLD.items.find(i => i.id === d.itemId);
+      return `${it?.name || d.itemId} (${d.min}–${d.max}, ${d.chance}%)`;
+    }).join(", ") || "Nenhum";
+    const archCol = c.archetype === "Titã" ? "#a84438" : c.archetype === "Espreitador" ? "#4a6c82" : "#517056";
+    return `<div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <strong style="color:#c7a97b; font-size:13px;">${c.name}</strong>
+        <span style="font-size:10px; padding:2px 6px; border-radius:2px; background:${archCol}; color:#fff;">${c.archetype}</span>
+      </div>
+      <div style="font-size:11px; color:#8f9a92; margin-bottom:6px;">${c.locomotion} • ${c.region} • Setor ${c.minSector || 1}+</div>
+      <div style="font-size:11px; color:#d0d6ce; line-height:1.35; margin-bottom:6px;">${c.description || "Sem notas da Viridis."}</div>
+      <div style="font-size:11px; color:#b8c2ba;"><strong>Atributos (${dt.mult.toFixed(1)}×):</strong> HP ${hp} | Dano ${dmg} | Def ${def} | Vel ${c.speed} | XP ${xp}</div>
+      <div style="font-size:11px; color:#b8c2ba;"><strong>Sentido:</strong> Assinatura ${bio}/5 (~${detectPx}px) | <strong>Fraqueza:</strong> ${c.weakness || "Nenhuma"}</div>
+      <div style="font-size:11px; color:#b8c2ba;"><strong>Combate:</strong> ${c.ai} • ${c.attackType}${c.statusEffect && c.statusEffect !== "Nenhum" ? " • " + c.statusEffect : ""}${c.fieldDominance ? " • ⚡ Dominância de Campo" : ""}</div>
+      <div style="font-size:11px; color:#9eb0a5; margin-top:4px;"><strong>Drops:</strong> ${dropsTxt}</div>
+    </div>`;
+  }).join("") || "<p>Nenhum Hostil cadastrado no Estúdio.</p>";
+}
 function renderInventory() {
-  const el = document.getElementById("inv-content");
-  if (!state.inventory.length) { el.innerHTML = "<p>Inventário vazio.</p>"; return; }
+  const el = document.getElementById("inv-content"); if (!state.inventory.length) { el.innerHTML = "<p>Mochila vazia.</p>"; return; }
   el.innerHTML = state.inventory.map(slot => {
     const item = WORLD.items.find(i => i.id === slot.id); if (!item) return "";
     const imgHtml = item.sprite ? `<img class="inv-icon" src="${resolveImageUrl(item.sprite)}">` : `<div class="inv-icon" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:#777;">Item</div>`;
-    return `<div class="card inv-card">${imgHtml}<div><div style="font-weight:bold; color:#c7a97b;">${item.name} (x${slot.qty})</div><div style="font-size:11px; color:#949e96;">${item.category} • ${item.price} moedas</div></div></div>`;
+    const maxS = item.stackable === false ? 1 : (item.maxStack || 99);
+    return `<div class="card inv-card">${imgHtml}<div><div style="font-weight:bold; color:#c7a97b;">${item.name} (${slot.qty}/${maxS})</div><div style="font-size:11px; color:#949e96;">${item.category} • ${item.price} moedas</div></div></div>`;
   }).join("");
 }
-function toggleSquadMember(npcId) {
-  state.squadIds = state.squadIds || [];
-  if (state.squadIds.includes(npcId)) state.squadIds = state.squadIds.filter(id => id !== npcId);
-  else if (state.squadIds.length < 6) state.squadIds.push(npcId);
-  renderRelations();
-}
+function toggleSquadMember(id) { state.squadIds = state.squadIds || []; if (state.squadIds.includes(id)) state.squadIds = state.squadIds.filter(x => x !== id); else if (state.squadIds.length < 6) state.squadIds.push(id); renderRelations(); }
 function renderRelations() {
   document.getElementById("rel-content").innerHTML = WORLD.npcs.map(npc => {
-    const h = state.hearts[npc.id] || 0, maxH = getMaxHearts(npc), inSquad = (state.squadIds || []).includes(npc.id);
-    const sched = getActiveSchedule(npc);
-    const topSkills = SKILL_META.map(m => ({ n: m.name.split(" ")[0], v: getNpcCurrentSkill(npc, m.id) })).sort((a,b) => b.v - a.v).slice(0,3).map(x => `${x.n} ${x.v}`).join(" • ");
-    const squadBtn = npc.kind === "Companheiro" ? `<button class="small ${inSquad ? 'primary' : ''}" onclick="toggleSquadMember('${npc.id}')">${inSquad ? '★ No Esquadrão (15 ❤)' : '+ Recrutar'}</button>` : "";
-    return `<div class="card"><div style="display:flex; justify-content:space-between; margin-bottom:4px;"><strong style="color:#c7a97b;">${npc.name}</strong><span style="color:#d97c6c;">❤ ${h} / ${maxH}</span></div><div style="font-size:11px; color:#949e96;">${npc.affiliation || npc.guild}</div><div style="font-size:11px; color:#b8c2ba;"><strong>Skills:</strong> ${topSkills}</div><div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;"><span style="font-size:11px; color:#869189;">Sala: ${sched.location || "patio_academia"}</span>${squadBtn}</div></div>`;
+    const h = state.hearts[npc.id] || 0, maxH = getMaxHearts(npc), inS = (state.squadIds || []).includes(npc.id);
+    const top = SKILL_META.map(m => ({ n: m.name.split(" ")[0], v: getNpcCurrentSkill(npc, m.id) })).sort((a,b)=>b.v-a.v).slice(0,3).map(x=>`${x.n} ${x.v}`).join(" • ");
+    const btn = npc.kind === "Companheiro" ? `<button class="small ${inS?'primary':''}" onclick="toggleSquadMember('${npc.id}')">${inS?'★ Esquadrão (15 ❤)':'+ Recrutar'}</button>` : "";
+    return `<div class="card"><div style="display:flex; justify-content:space-between; margin-bottom:4px;"><strong style="color:#c7a97b;">${npc.name}</strong><span style="color:#d97c6c;">❤ ${h} / ${maxH}</span></div><div style="font-size:11px; color:#949e96;">${npc.affiliation}</div><div style="font-size:11px; color:#b8c2ba;"><strong>Skills:</strong> ${top}</div><div style="margin-top:6px;">${btn}</div></div>`;
   }).join("") || "<p>Nenhum NPC.</p>";
 }
 function renderProfile() {
-  document.getElementById("sim-phase").value = state.phase;
-  document.getElementById("sim-rep").value = state.reputationStatus;
-  document.getElementById("sim-weather").value = state.weather;
-  document.getElementById("legacy-info").innerText = `Legado #${state.legacyCount} • Ano ${state.year} • Idade: ${state.age} anos • Status: ${state.reputationStatus}.`;
+  const dt = getDifficultyTier(), cap = getSkillCap(), nats = state.completedNations || [];
+  document.getElementById("profile-summary").innerHTML = `
+    <div><strong>Nome:</strong> ${WORLD.protagonist?.name || "Aprendiz"}</div>
+    <div><strong>Fase:</strong> ${state.phase} • <strong>Idade:</strong> ${state.age} anos (Ano ${state.year})</div>
+    <div><strong>Status:</strong> ${state.reputationStatus}</div>
+    <div><strong>Clima Atual:</strong> ${state.weather}</div>
+    <div><strong>Moedas:</strong> ${state.coins}</div>
+  `;
+  document.getElementById("profile-sequela").innerHTML = state.sequela
+    ? `<span style="color:#f0a899; background:#3b1f1a; padding:4px 8px; border-radius:3px; display:inline-block;">⚠ Sequela Ativa: ${state.sequela}</span>`
+    : `<span style="color:#8ab89a;">✔ Sem sequelas físicas ou sensoriais.</span>`;
+  document.getElementById("modular-info").innerHTML = `
+    <div><strong>Teto de Skills:</strong> Nv. ${cap} / 50</div>
+    <div><strong>Escala:</strong> ${dt.label}</div>
+    <div><strong>Nações Concluídas (${nats.length}/4):</strong> ${nats.length ? nats.join(", ") : "Nenhuma ainda"}</div>
+    <div><strong>Oriente:</strong> ${dt.orienteUnlocked ? "✔ Desbloqueado (Itens Únicos)" : "🔒 Conclua as 4 Nações"}</div>
+  `;
+  document.getElementById("legacy-info").innerText = `Legado #${state.legacyCount} — Ao iniciar um Novo Legado, você retorna ao 1º Ciclo aos 16 anos mantendo parte das moedas.`;
 }
-function setSimPhase(v) { state.phase = v; updateHUD(); renderProfile(); }
-function setSimRep(v) { state.reputationStatus = v; renderProfile(); }
-function setSimWeather(v) { state.weather = v; updateHUD(); renderProfile(); }
-function startLegacyRun() {
-  const coins = Math.round(state.coins * 0.5) + 50;
-  const relics = state.inventory.filter(slot => { const it = WORLD.items.find(i => i.id === slot.id); return it && (it.category === "Relíquia / Especial" || it.category === "Arma"); });
-  state = createFreshState(coins, (state.legacyCount || 1) + 1, relics);
-  saveGame(); closeModals(); updateHUD();
-  openSystemDialogue("Novo Legado", `Legado #${state.legacyCount}`, `Retorno ao 1º Ciclo aos 16 anos com ${coins} moedas e ${relics.length} relíquia(s).`);
+function toggleNation(name) {
+  state.completedNations = state.completedNations || [];
+  if (state.completedNations.includes(name)) state.completedNations = state.completedNations.filter(x => x !== name);
+  else state.completedNations.push(name);
+  saveGame(); refreshDevPanel(); if (ui.modal === "modal-profile") renderProfile(); if (ui.modal === "modal-bestiary") renderBestiary();
 }
+
+// ==================== HOSTIS NO MAPA (SPAWN, MOVIMENTO & SENTIDO) ====================
+function getHostileDetectRadius(bioSignature) {
+  const senseLvl = state.skills.sentido?.lvl || 1;
+  const bio = Number(bioSignature) || 3;
+  const weatherMod = state.weather === "Chuva" ? 0.65 : 1.0;
+  return Math.round((60 + bio * 45) * (1 + senseLvl * 0.04) * weatherMod);
+}
+
+function updateHostiles(dt) {
+  const map = getCurrentMap(), px = state.player.x + 17, py = state.player.y + 17;
+  for (const h of activeHostiles) {
+    const def = h.def, cx = h.x + h.w / 2, cy = h.y + h.h / 2;
+    const dx = px - cx, dy = py - cy, dist = Math.hypot(dx, dy);
+    const aggroRange = def.ai === "Emboscador / Furtivo" ? 130 : 280;
+    const stopDist = def.ai === "À Distância" ? 140 : 28;
+    if (dist < aggroRange) h.alerted = true;
+    else if (dist > aggroRange * 1.45) h.alerted = false;
+
+    let mvX = 0, mvY = 0;
+    if (h.alerted && dist > stopDist) {
+      const spd = (Number(def.speed) || 3) * 26 * dt;
+      mvX = (dx / dist) * spd;
+      mvY = (dy / dist) * spd;
+    } else if (h.alerted && def.ai === "À Distância" && dist < 95) {
+      const spd = (Number(def.speed) || 3) * 20 * dt;
+      mvX = -(dx / dist) * spd;
+      mvY = -(dy / dist) * spd;
+    }
+
+    if (mvX !== 0 || mvY !== 0) {
+      const nx = h.x + mvX, ny = h.y + mvY;
+      const canX = !isTileBlocked(map, Math.floor((nx + h.w / 2) / 40), Math.floor((h.y + h.h * 0.8) / 40));
+      const canY = !isTileBlocked(map, Math.floor((h.x + h.w / 2) / 40), Math.floor((ny + h.h * 0.8) / 40));
+      if (canX) h.x = nx;
+      if (canY) h.y = ny;
+      h.dir = Math.abs(mvX) > Math.abs(mvY) ? (mvX < 0 ? 1 : 2) : (mvY < 0 ? 3 : 0);
+      h.moving = true;
+      h.frame = Math.floor(ui.pulse * 2.5) % 4;
+    } else {
+      h.moving = false;
+      h.frame = 0;
+    }
+  }
+}
+
+// ==================== MODO DESENVOLVEDOR ====================
+function toggleDevPanel(force = null) {
+  ui.devOpen = force !== null ? force : !ui.devOpen;
+  document.getElementById("dev-panel").style.display = ui.devOpen ? "block" : "none";
+  if (ui.devOpen) refreshDevPanel();
+}
+function switchDevTab(tab) {
+  ["mundo","skills","itens","hostis","npcs"].forEach(t => {
+    document.getElementById(`dtab-${t}`).classList.toggle("active", t === tab);
+    document.getElementById(`dsec-${t}`).classList.toggle("active", t === tab);
+  });
+  refreshDevPanel();
+}
+function updateDevHostileCount() {
+  const el = document.getElementById("dev-hostile-count");
+  if (el) el.innerText = `Hostis ativos no mapa: ${activeHostiles.length}`;
+}
+function refreshDevPanel() {
+  if (!ui.devOpen) return;
+  document.getElementById("dev-phase").value = state.phase;
+  document.getElementById("dev-weather").value = state.weather;
+  document.getElementById("dev-rep").value = state.reputationStatus;
+  document.getElementById("dev-coins").value = state.coins;
+  document.getElementById("dev-god").checked = ui.godMode;
+  document.getElementById("dev-god-badge").style.display = ui.godMode ? "inline-block" : "none";
+  document.getElementById("dev-debug-overlay").checked = ui.debugOverlay;
+  ["Oeste","Sul","Norte","Leste"].forEach(n => { const el = document.getElementById("dev-nat-" + n); if (el) el.checked = (state.completedNations || []).includes(n); });
+  document.getElementById("dev-tp-map").innerHTML = WORLD.maps.map(m => `<option value="${m.id}" ${m.id===state.currentMapId?'selected':''}>${m.name} (${m.cols||20}×${m.rows||12})</option>`).join("");
+  document.getElementById("dev-item-sel").innerHTML = WORLD.items.map(i => `<option value="${i.id}">${i.name}</option>`).join("");
+  document.getElementById("dev-furn-sel").innerHTML = WORLD.furniture.map(f => `<option value="${f.id}">${f.name} [${f.environment}]</option>`).join("");
+  document.getElementById("dev-cr-sel").innerHTML = WORLD.creatures.map(c => `<option value="${c.id}">${c.name} (${c.archetype} • Bio ${c.bioSignature}/5)</option>`).join("");
+  document.getElementById("dev-npc-sel").innerHTML = WORLD.npcs.length ? WORLD.npcs.map(n => `<option value="${n.id}">${n.name} (❤ ${state.hearts[n.id]||0})</option>`).join("") : `<option value="">Nenhum NPC</option>`;
+  document.getElementById("dev-skills-grid").innerHTML = SKILL_META.map(m => `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; font-size:11px;">
+      <span>${m.name.split(" ")[0]}</span>
+      <input type="number" min="1" max="50" value="${state.skills[m.id]?.lvl || 1}" style="width:52px; padding:2px 4px;" onchange="devSetSkill('${m.id}', this.value)">
+    </div>`).join("");
+  updateDevHostileCount();
+}
+
+function devSetTime(h, m) { state.minutes = h * 60 + m; updateHUD(); showToast(`Hora ajustada para ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`); }
+function devNextSeason() { state.day = 1; state.seasonIdx++; if (state.seasonIdx > 3) { state.seasonIdx = 0; state.year++; state.age++; } updateHUD(); saveGame(); showToast(`Estação: ${SEASONS[state.seasonIdx]} (Ano ${state.year})`); }
+function devSetPhase(v) { state.phase = v; updateHUD(); saveGame(); }
+function devSetWeather(v) { state.weather = v; saveGame(); showToast(`Clima: ${v}`); }
+function devSetRep(v) { state.reputationStatus = v; saveGame(); showToast(`Status: ${v}`); }
+function devTeleport() { const mid = document.getElementById("dev-tp-map").value; const m = WORLD.maps.find(x => x.id === mid); if (m) changeMap(m.id, Math.floor((m.cols||20)/2), Math.floor((m.rows||12)/2)); }
+function devSetSkill(id, val) { state.skills[id] = { lvl: Math.max(1, Math.min(50, Number(val) || 1)), xp: 0 }; saveGame(); if (ui.modal === "modal-skills") renderSkills(); if (ui.modal === "modal-bestiary") renderBestiary(); }
+function devSetAllSkills(lvl) { SKILL_META.forEach(m => state.skills[m.id] = { lvl, xp: 0 }); saveGame(); refreshDevPanel(); showToast(`Todas as skills em Nv. ${lvl}`); }
+function devSetCoins() { state.coins = Math.max(0, Number(document.getElementById("dev-coins").value) || 0); updateHUD(); saveGame(); }
+function devAddCoins(n) { state.coins += n; updateHUD(); saveGame(); refreshDevPanel(); }
+function devToggleGod() { ui.godMode = document.getElementById("dev-god").checked; document.getElementById("dev-god-badge").style.display = ui.godMode ? "inline-block" : "none"; }
+function devSimulateFaint() {
+  let lostTxt = "Mochila vazia (nada perdido).";
+  if (state.inventory.length > 0) {
+    const idx = Math.floor(Math.random() * state.inventory.length);
+    const lost = state.inventory.splice(idx, 1)[0];
+    const name = WORLD.items.find(i => i.id === lost.id)?.name || lost.id;
+    lostTxt = `Perdeu o slot inteiro: ${name} (x${lost.qty}).`;
+  }
+  advanceDay(`Desmaio nos Setores de Contenção! Você passou 1 dia na enfermaria. ${lostTxt}`);
+}
+function devToggleSequela() {
+  state.sequela = state.sequela ? null : "Sobrecarga Residual (-15% energia até tratamento da Viridis)";
+  saveGame(); showToast(state.sequela ? "Sequela ativada (veja no Perfil [P])" : "Sequela removida");
+}
+function devGiveItem() {
+  const id = document.getElementById("dev-item-sel").value, qty = Math.max(1, Number(document.getElementById("dev-item-qty").value) || 1);
+  if (!id) return; addItemToInventory(id, qty); saveGame(); showToast(`+${qty} ${WORLD.items.find(i=>i.id===id)?.name || id}`);
+}
+function devClearInv() { state.inventory = []; saveGame(); showToast("Mochila esvaziada."); }
+function devGiveFurn() {
+  const id = document.getElementById("dev-furn-sel").value, qty = Math.max(1, Number(document.getElementById("dev-furn-qty").value) || 1);
+  if (!id) return; state.furnitureBag[id] = (state.furnitureBag[id] || 0) + qty; saveGame(); showToast(`+${qty} ${WORLD.furniture.find(f=>f.id===id)?.name || id} na bolsa [M]`);
+}
+function devSpawnHostile() {
+  const cid = document.getElementById("dev-cr-sel").value, qty = Math.max(1, Math.min(5, Number(document.getElementById("dev-cr-qty").value) || 1));
+  const def = WORLD.creatures.find(c => c.id === cid); if (!def) return;
+  const map = getCurrentMap(), cols = map.cols || 20, rows = map.rows || 12, dt = getDifficultyTier();
+  let spawned = 0;
+  for (let i = 0; i < qty; i++) {
+    let sx = Math.max(48, Math.min((cols - 2) * 40, state.player.x + (Math.random() > 0.5 ? 1 : -1) * (90 + Math.random() * 110)));
+    let sy = Math.max(48, Math.min((rows - 2) * 40, state.player.y + (Math.random() - 0.5) * 140));
+    if (isTileBlocked(map, Math.floor(sx / 40), Math.floor(sy / 40))) { sx = state.player.x + 60; sy = state.player.y; }
+    activeHostiles.push({
+      uid: "h_" + Date.now() + "_" + i, def, x: sx, y: sy,
+      w: def.w || 36, h: def.h || 36, dir: 0, frame: 0, moving: false, alerted: false,
+      scaledHp: Math.round((def.hp || 50) * dt.mult)
+    });
+    spawned++;
+  }
+  updateDevHostileCount();
+  showToast(`Spawnou ${spawned}× ${def.name} (${dt.mult.toFixed(1)}×)`);
+}
+function devClearHostiles() { activeHostiles = []; updateDevHostileCount(); showToast("Hostis removidos do mapa."); }
+function devSetNpcHearts() {
+  const id = document.getElementById("dev-npc-sel").value, val = Math.max(0, Math.min(20, Number(document.getElementById("dev-npc-hearts").value) || 0));
+  if (!id) return; state.hearts[id] = val; saveGame(); refreshDevPanel(); showToast(`Corações ajustados para ${val} ❤`);
+}
+function devToggleNpcSquad() {
+  const id = document.getElementById("dev-npc-sel").value; if (!id) return;
+  toggleSquadMember(id); saveGame(); showToast("Esquadrão atualizado.");
+}
+function startLegacyRun() { const coins = Math.round(state.coins * 0.5) + 50; state = createFreshState(coins, (state.legacyCount || 1) + 1, []); saveGame(); closeModals(); updateHUD(); snapCamera(); openSystemDialogue("Novo Legado", `Legado #${state.legacyCount}`, `Retorno ao 1º Ciclo com ${coins} moedas.`); }
 
 function draw() {
-  const map = getCurrentMap();
-  ctx.fillStyle = map.floorColor || "#242925";
-  ctx.fillRect(0, 0, 800, 480);
+  const map = getCurrentMap(), cols = map.cols || 20, rows = map.rows || 12, mw = cols * 40, mh = rows * 40;
+  ctx.fillStyle = "#0b0d0c"; ctx.fillRect(0, 0, 800, 480);
 
+  ctx.save();
+  ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
+
+  // Camada 1: Fundo
+  ctx.fillStyle = map.floorColor || "#242925"; ctx.fillRect(0, 0, mw, mh);
   const bg = map.bgImage ? spriteCache[map.bgImage] : null;
-  if (bg && bg.complete && bg.naturalWidth > 0) {
-    ctx.drawImage(bg, 0, 0, 800, 480);
-  } else {
+  if (bg && bg.complete && bg.naturalWidth > 0) ctx.drawImage(bg, 0, 0, mw, mh);
+  else {
     ctx.strokeStyle = "rgba(255,255,255,0.04)";
-    for (let x = 0; x < 800; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 480); ctx.stroke(); }
-    for (let y = 0; y < 480; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(800, y); ctx.stroke(); }
-    ctx.fillStyle = "#151917";
-    (map.walls || []).forEach(([x, y]) => ctx.fillRect(x * 40, y * 40, 40, 40));
+    for (let x = 0; x <= mw; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, mh); ctx.stroke(); }
+    for (let y = 0; y <= mh; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(mw, y); ctx.stroke(); }
+    ctx.fillStyle = "#151917"; (map.walls || []).forEach(([x, y]) => ctx.fillRect(x * 40, y * 40, 40, 40));
   }
 
-  // Água animada (ondulação sutil mesmo por cima de imagem estática)
+  // Água animada (contida dentro do quadradinho 40x40)
   (map.water || []).forEach(([x, y]) => {
-    ctx.fillStyle = bg ? "rgba(42, 92, 122, 0.35)" : "#284d63";
-    ctx.fillRect(x * 40, y * 40, 40, 40);
-    const waveOffset = Math.sin(ui.pulse + x * 0.8 + y) * 5;
+    ctx.fillStyle = bg ? "rgba(42, 92, 122, 0.30)" : "#284d63"; ctx.fillRect(x * 40, y * 40, 40, 40);
+    const w = Math.sin(ui.pulse + x * 0.8 + y) * 4;
     ctx.fillStyle = "rgba(195, 224, 235, 0.28)";
-    ctx.fillRect(x * 40 + 6 + waveOffset, y * 40 + 12, 16, 2);
-    ctx.fillRect(x * 40 + 14 - waveOffset, y * 40 + 28, 14, 2);
+    ctx.fillRect(x * 40 + 8 + w, y * 40 + 12, 14, 2);
+    ctx.fillRect(x * 40 + 16 - w, y * 40 + 28, 12, 2);
   });
 
   // Portas
   (map.doors || []).forEach(d => {
-    ctx.fillStyle = "rgba(199, 169, 123, 0.22)";
-    ctx.fillRect(d.x * 40, d.y * 40, 40, 40);
-    ctx.strokeStyle = "rgba(199, 169, 123, 0.6)";
-    ctx.strokeRect(d.x * 40 + 2, d.y * 40 + 2, 36, 36);
-    ctx.fillStyle = "#d9c39c"; ctx.font = "10px sans-serif";
-    ctx.fillText(d.label, d.x * 40 + 2, d.y * 40 - 4);
+    ctx.fillStyle = "rgba(199, 169, 123, 0.22)"; ctx.fillRect(d.x * 40, d.y * 40, 40, 40);
+    ctx.strokeStyle = "rgba(199, 169, 123, 0.6)"; ctx.strokeRect(d.x * 40 + 2, d.y * 40 + 2, 36, 36);
+    ctx.fillStyle = "#d9c39c"; ctx.font = "10px sans-serif"; ctx.fillText(d.label, d.x * 40 + 2, d.y * 40 - 4);
   });
 
-  // Objetos Interativos
-  (map.objects || []).forEach(o => {
-    ctx.fillStyle = "rgba(75, 110, 88, 0.45)";
-    ctx.fillRect(o.x * 40 + 4, o.y * 40 + 4, 32, 32);
-    ctx.strokeStyle = "#8fc4a0";
-    ctx.strokeRect(o.x * 40 + 4, o.y * 40 + 4, 32, 32);
-    ctx.fillStyle = "#d6e6db"; ctx.font = "10px sans-serif";
-    ctx.fillText(`${o.label} [E]`, o.x * 40 - 4, o.y * 40 - 4);
+  // Mobílias de piso (Pathways)
+  getCurrentFurnitureList().forEach(f => {
+    const def = WORLD.furniture.find(d => d.id === f.furnId); if (!def || def.solid !== false) return;
+    const img = def.sprite ? spriteCache[def.sprite] : null;
+    if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img, f.x * 40, f.y * 40, 40, 40);
+    else { ctx.fillStyle = def.color || "#5c615d"; ctx.fillRect(f.x * 40 + 2, f.y * 40 + 2, 36, 36); }
   });
 
-  // NPCs na sala atual (com respiração parada e direção real na spritesheet 4x4)
+  // Camada 2: Objetos do Mapa
+  (map.placedObjects || []).forEach(p => {
+    const def = WORLD.mapObjects.find(x => x.id === p.objId); if (!def) return;
+    const key = `${map.id}_${p.uid}`, rt = objRuntime[key];
+    if (isObjBroken(map.id, p.uid, def) && !(rt && rt.breaking)) return;
+    const w = def.w || 48, h = def.h || 48, shakeX = rt && rt.shake > 0 ? Math.sin(rt.shake * 28) * 4 : 0;
+    if (rt && rt.breaking && def.animSprite && spriteCache[def.animSprite]?.complete) {
+      const aImg = spriteCache[def.animSprite], fw = aImg.width / 4;
+      ctx.drawImage(aImg, Math.min(3, Math.floor(rt.breakFrame)) * fw, 0, fw, aImg.height, p.x, p.y, w, h);
+    } else if (def.sprite && spriteCache[def.sprite]?.complete) ctx.drawImage(spriteCache[def.sprite], p.x + shakeX, p.y, w, h);
+    else { ctx.fillStyle = def.color || "#3d6146"; ctx.fillRect(p.x + shakeX, p.y, w, h); ctx.strokeStyle = "#9bd1a7"; ctx.strokeRect(p.x + shakeX, p.y, w, h); }
+    ctx.fillStyle = "#e3f2e7"; ctx.font = "10px sans-serif"; ctx.fillText(`${def.name} [E]`, p.x, p.y - 4);
+  });
+
+  // Camada 3: Mobílias sólidas
+  getCurrentFurnitureList().forEach(f => {
+    const def = WORLD.furniture.find(d => d.id === f.furnId); if (def && def.solid === false) return;
+    const img = def?.sprite ? spriteCache[def.sprite] : null;
+    if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img, f.x * 40 + 2, f.y * 40 + 2, 36, 36);
+    else { ctx.fillStyle = def?.color || "#7d5444"; ctx.fillRect(f.x * 40 + 4, f.y * 40 + 4, 32, 32); ctx.strokeStyle = "#e3c598"; ctx.strokeRect(f.x * 40 + 4, f.y * 40 + 4, 32, 32); }
+    ctx.fillStyle = "#f2dec0"; ctx.font = "10px sans-serif"; ctx.fillText(def?.name || "Mobília", f.x * 40, f.y * 40 - 4);
+  });
+
+  if (ui.furnMode) {
+    ctx.strokeStyle = "rgba(255,255,255,0.12)";
+    for (let x = 0; x <= mw; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, mh); ctx.stroke(); }
+    for (let y = 0; y <= mh; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(mw, y); ctx.stroke(); }
+    if (ui.hoverTile) {
+      const [hx, hy] = ui.hoverTile, hasF = getCurrentFurnitureList().some(f => f.x === hx && f.y === hy), def = WORLD.furniture.find(d => d.id === ui.selectedFurnId);
+      const ok = !isTileBlocked(map, hx, hy) && canPlaceFurnInMap(def, map);
+      ctx.fillStyle = hasF ? "rgba(210,90,70,0.35)" : ok ? "rgba(120,210,140,0.32)" : "rgba(200,50,50,0.28)";
+      ctx.fillRect(hx * 40, hy * 40, 40, 40);
+    }
+  }
+
   for (const npc of WORLD.npcs) {
-    const rt = npcRuntime[npc.id];
-    if (!rt || rt.mapId !== map.id) continue;
-    const sched = getActiveSchedule(npc);
-    if (sched.pace === "Indisponível / Missão") continue;
-
+    const rt = npcRuntime[npc.id]; if (!rt || rt.mapId !== map.id) continue;
+    const sched = getActiveSchedule(npc); if (sched.pace === "Indisponível / Missão") continue;
     const breathY = rt.moving ? 0 : (Math.sin(ui.pulse * 0.9 + npc.id.length) > 0.35 ? 1 : 0);
     const img = npc.sprite ? spriteCache[npc.sprite] : null;
     if (img && img.complete && img.naturalWidth > 0) {
-      if (npc.spriteMode === "sheet4x4") {
-        const fw = img.width / 4, fh = img.height / 4;
-        ctx.drawImage(img, rt.frame * fw, rt.dir * fh, fw, fh, rt.x, rt.y + breathY, 34, 34);
-      } else {
-        ctx.drawImage(img, rt.x, rt.y + breathY, 34, 34);
-      }
+      if (npc.spriteMode === "sheet4x4") { const fw = img.width / 4, fh = img.height / 4; ctx.drawImage(img, rt.frame * fw, rt.dir * fh, fw, fh, rt.x, rt.y + breathY, 34, 34); }
+      else ctx.drawImage(img, rt.x, rt.y + breathY, 34, 34);
+    } else { ctx.fillStyle = npc.color || "#6c8a7a"; ctx.fillRect(rt.x + 4, rt.y + 4 + breathY, 26, 26); }
+    ctx.fillStyle = "#dce0d7"; ctx.font = "11px sans-serif"; ctx.fillText(npc.name, rt.x - 2, rt.y - 4);
+  }
+
+  drawPaperDoll(ctx, WORLD.protagonist, state.player.x, state.player.y, 34, state.player.dir, state.player.frame, state.player.moving, ui.pulse, state.reputationStatus === "Substrato (Civil)");
+
+  // Hostis ativos no mapa (spawnados via Dev ou futuros Setores)
+  for (const h of activeHostiles) {
+    const def = h.def, img = def.sprite ? spriteCache[def.sprite] : null;
+    const breathY = h.moving ? 0 : (Math.sin(ui.pulse * 1.1 + h.x) > 0.35 ? 1 : 0);
+    if (img && img.complete && img.naturalWidth > 0) {
+      const fw = img.width / 4, fh = img.height / 4;
+      ctx.drawImage(img, h.frame * fw, h.dir * fh, fw, fh, h.x, h.y + breathY, h.w, h.h);
     } else {
-      ctx.fillStyle = npc.color || "#6c8a7a";
-      ctx.fillRect(rt.x + 4, rt.y + 4 + breathY, 26, 26);
+      ctx.fillStyle = def.color || "#7d3c3c";
+      ctx.fillRect(h.x, h.y + breathY, h.w, h.h);
+      ctx.strokeStyle = def.archetype === "Titã" ? "#ff7b6b" : "#e3a196";
+      ctx.lineWidth = def.archetype === "Titã" ? 2 : 1;
+      ctx.strokeRect(h.x, h.y + breathY, h.w, h.h);
+      ctx.lineWidth = 1;
     }
-    ctx.fillStyle = "#dce0d7"; ctx.font = "11px sans-serif";
-    ctx.fillText(npc.name, rt.x - 2, rt.y - 4);
+    ctx.fillStyle = "#f5d4cf"; ctx.font = "10px sans-serif";
+    ctx.fillText(`${def.name} (${def.archetype})`, h.x - 4, h.y - 4);
   }
 
-  // Protagonista (Paper Doll em camadas — Faixa bloqueada se Substrato Civil)
-  const isCivil = state.reputationStatus === "Substrato (Civil)";
-  drawPaperDoll(ctx, WORLD.protagonist, state.player.x, state.player.y, 34, state.player.dir, state.player.frame, state.player.moving, ui.pulse, isCivil);
-
-  // Partículas de Vento / Névoa
-  if (map.ambience === "Vento") {
-    ctx.fillStyle = "rgba(215, 224, 210, 0.25)";
-    windParticles.forEach(p => ctx.fillRect(p.x, p.y, 6, 1.5));
-  } else if (map.ambience === "Nevoa") {
-    ctx.fillStyle = "rgba(185, 190, 170, 0.14)";
-    windParticles.forEach(p => ctx.fillRect(p.x, p.y, 28, 6));
-  }
-
-  // Iluminação e Clima
-  const h = state.minutes / 60;
-  if (h >= 16 && h < 19) { ctx.fillStyle = "rgba(95, 55, 20, 0.16)"; ctx.fillRect(0, 0, 800, 480); }
-  else if (h >= 19) { ctx.fillStyle = "rgba(8, 12, 22, 0.45)"; ctx.fillRect(0, 0, 800, 480); }
-  if (state.weather === "Chuva") { ctx.fillStyle = "rgba(30, 50, 70, 0.18)"; ctx.fillRect(0, 0, 800, 480); }
-  else if (state.weather === "Vento Leste") { ctx.fillStyle = "rgba(120, 110, 60, 0.22)"; ctx.fillRect(0, 0, 800, 480); }
-
-  // Sentido (Shift)
-  if (ui.sense) {
+  // Overlay de Debug (Modo Dev)
+  if (ui.debugOverlay) {
+    ctx.strokeStyle = "rgba(255,255,255,0.12)";
+    for (let x = 0; x <= mw; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, mh); ctx.stroke(); }
+    for (let y = 0; y <= mh; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(mw, y); ctx.stroke(); }
     const px = state.player.x + 17, py = state.player.y + 17;
-    const maxRange = state.weather === "Chuva" ? 130 : 300;
-    const grad = ctx.createRadialGradient(px, py, 50, px, py, maxRange);
-    grad.addColorStop(0, "rgba(0,0,0,0)"); grad.addColorStop(1, "rgba(7,9,8,0.84)");
-    ctx.fillStyle = grad; ctx.fillRect(0, 0, 800, 480);
-    ctx.strokeStyle = "rgba(199, 169, 123, 0.65)"; ctx.lineWidth = 1.5;
+    for (const h of activeHostiles) {
+      const hx = h.x + h.w / 2, hy = h.y + h.h / 2, r = getHostileDetectRadius(h.def.bioSignature);
+      ctx.strokeStyle = "rgba(110, 215, 255, 0.45)"; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.arc(hx, hy, r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = Math.hypot(px - hx, py - hy) <= r ? "#70f5a0" : "rgba(255,255,255,0.2)";
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(hx, hy); ctx.stroke();
+    }
+  }
+
+  // Sentido (Shift): NPCs + Assinatura Bioelétrica dos Hostis
+  if (ui.sense) {
+    const px = state.player.x + 17, py = state.player.y + 17, maxR = state.weather === "Chuva" ? 130 : 300;
+    ctx.strokeStyle = "rgba(199,169,123,0.65)"; ctx.lineWidth = 1.5;
     for (const npc of WORLD.npcs) {
-      const rt = npcRuntime[npc.id];
-      if (!rt || rt.mapId !== map.id) continue;
-      if (Math.hypot(px - rt.x, py - rt.y) <= maxRange) {
-        ctx.beginPath(); ctx.arc(rt.x + 17, rt.y + 17, 17 + Math.sin(ui.pulse) * 4, 0, Math.PI * 2); ctx.stroke();
+      const rt = npcRuntime[npc.id]; if (!rt || rt.mapId !== map.id) continue;
+      if (Math.hypot(px - rt.x, py - rt.y) <= maxR) { ctx.beginPath(); ctx.arc(rt.x + 17, rt.y + 17, 17 + Math.sin(ui.pulse) * 4, 0, Math.PI * 2); ctx.stroke(); }
+    }
+    for (const h of activeHostiles) {
+      const hx = h.x + h.w / 2, hy = h.y + h.h / 2, detectR = getHostileDetectRadius(h.def.bioSignature);
+      if (Math.hypot(px - hx, py - hy) <= detectR) {
+        const isTitan = h.def.archetype === "Titã";
+        const isStalker = h.def.archetype === "Espreitador";
+        ctx.strokeStyle = isTitan ? "rgba(235, 85, 65, 0.85)" : isStalker ? "rgba(130, 185, 220, 0.55)" : "rgba(220, 145, 75, 0.78)";
+        ctx.lineWidth = isTitan ? 2.5 : 1.5;
+        ctx.beginPath(); ctx.arc(hx, hy, Math.max(h.w, h.h) * 0.65 + Math.sin(ui.pulse * 1.4) * 5, 0, Math.PI * 2); ctx.stroke();
+        if (h.def.fieldDominance) {
+          ctx.strokeStyle = "rgba(235, 85, 65, 0.25)"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(hx, hy, 110 + Math.sin(ui.pulse) * 6, 0, Math.PI * 2); ctx.stroke();
+        }
       }
     }
+    ctx.lineWidth = 1;
   }
 
+  ctx.restore();
+
+  // Efeitos de tela (Vento, Iluminação, Clima, Vinheta do Sentido)
+  if (map.ambience === "Vento") { ctx.fillStyle = "rgba(215,224,210,0.25)"; windParticles.forEach(p => ctx.fillRect(p.x, p.y, 6, 1.5)); }
+  else if (map.ambience === "Nevoa") { ctx.fillStyle = "rgba(185,190,170,0.14)"; windParticles.forEach(p => ctx.fillRect(p.x, p.y, 28, 6)); }
+
+  const h = state.minutes / 60;
+  if (h >= 16 && h < 19) { ctx.fillStyle = "rgba(95,55,20,0.16)"; ctx.fillRect(0, 0, 800, 480); }
+  else if (h >= 19) { ctx.fillStyle = "rgba(8,12,22,0.45)"; ctx.fillRect(0, 0, 800, 480); }
+  if (state.weather === "Chuva") { ctx.fillStyle = "rgba(30,50,70,0.18)"; ctx.fillRect(0, 0, 800, 480); }
+  else if (state.weather === "Vento Leste") { ctx.fillStyle = "rgba(120,110,60,0.22)"; ctx.fillRect(0, 0, 800, 480); }
+
+  if (ui.sense) {
+    const sx = state.player.x + 17 - cam.x, sy = state.player.y + 17 - cam.y, maxR = state.weather === "Chuva" ? 130 : 300;
+    const grad = ctx.createRadialGradient(sx, sy, 50, sx, sy, maxR); grad.addColorStop(0, "rgba(0,0,0,0)"); grad.addColorStop(1, "rgba(7,9,8,0.84)");
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, 800, 480);
+  }
   if (ui.fadeAlpha > 0) { ctx.fillStyle = `rgba(10,12,11,${ui.fadeAlpha})`; ctx.fillRect(0, 0, 800, 480); }
 }
 
 function updateHUD() {
-  const wd = WEEKDAYS[(state.day - 1) % 7];
-  const hh = String(Math.floor(state.minutes / 60)).padStart(2, "0");
-  const mm = String(state.minutes % 60).padStart(2, "0");
+  const wd = WEEKDAYS[(state.day - 1) % 7], hh = String(Math.floor(state.minutes / 60)).padStart(2, "0"), mm = String(state.minutes % 60).padStart(2, "0");
   document.getElementById("hud-date").innerText = `${SEASONS[state.seasonIdx]} — Dia ${state.day} (${wd})`;
   document.getElementById("hud-clock").innerText = `${hh}:${mm}`;
-  document.getElementById("hud-weather").innerText = `Clima: ${state.weather}`;
-  document.getElementById("hud-phase").innerText = `${state.phase} • Idade ${state.age}`;
+  document.getElementById("hud-phase").innerText = `${state.phase} • ${state.age} anos`;
   document.getElementById("hud-coins").innerText = `${state.coins} moedas`;
 }
 
-function saveGame() { localStorage.setItem("prothelos_save_v4", JSON.stringify(state)); document.getElementById("status-msg").innerText = "Save atualizado!"; }
-function loadSave() {
-  const raw = localStorage.getItem("prothelos_save_v4") || localStorage.getItem("prothelos_save_v3");
-  if (raw) state = { ...createFreshState(), ...JSON.parse(raw), saveVersion: 4 };
-  updateHUD();
-}
-function resetSave() { ["v1","v2","v3","v4"].forEach(v => localStorage.removeItem("prothelos_save_" + v)); location.reload(); }
+function saveGame() { localStorage.setItem("prothelos_save_v6", JSON.stringify(state)); document.getElementById("status-msg").innerText = "Save atualizado!"; }
+function loadSave() { const raw = localStorage.getItem("prothelos_save_v6") || localStorage.getItem("prothelos_save_v5"); if (raw) state = { ...createFreshState(), ...JSON.parse(raw), saveVersion: 6 }; updateHUD(); }
+function resetSave() { ["v1","v2","v3","v4","v5","v6"].forEach(v => localStorage.removeItem("prothelos_save_" + v)); location.reload(); }
 
-function loop(now) {
-  const dt = Math.min((now - lastTime) / 1000, 0.1);
-  lastTime = now;
-  update(dt);
-  draw();
-  requestAnimationFrame(loop);
-}
+function loop(now) { const dt = Math.min((now - lastTime) / 1000, 0.1); lastTime = now; update(dt); draw(); requestAnimationFrame(loop); }
 
 loadSave();
 loadWorldData();
+if (new URLSearchParams(window.location.search).get("dev") === "1") toggleDevPanel(true);
 requestAnimationFrame(loop);
 </script>
 </body>
