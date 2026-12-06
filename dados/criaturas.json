@@ -53,7 +53,7 @@
     "damage": 24,
     "defense": 5,
     "speed": 3.5,
-    "bioSignature": 2,
+    "bioSignature": 1,
     "knockbackRes": 35,
     "xp": 95,
     "ai": "Emboscador / Furtivo",
