@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Prothelos — RPG v0.14 (Inventário em Grade, Silhuetas, Tooltip & Upgrades)</title>
+  <title>Prothelos — RPG v0.16 (Bloco 1: Energia, Enxada/Regador, Drops, Pesca & Baús)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
@@ -13,7 +13,7 @@
     #hud {
       width: 800px; background: #191e1c; border: 1px solid #303834;
       padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 8px; font-size: 13px; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 0; font-size: 13px; flex-wrap: wrap; gap: 8px;
     }
     .hud-left, .hud-right { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .pill { background: #252d28; border: 1px solid #3f4a43; padding: 3px 8px; font-size: 12px; color: #c7a97b; border-radius: 2px; }
@@ -153,8 +153,76 @@
       width: 40px; height: 40px; background: rgba(25, 32, 28, 0.9); border: 1px solid #c7a97b;
       border-radius: 4px; align-items: center; justify-content: center; transform: translate(-50%, -50%);
     }
-    .map-node { background: #141917; border: 1px solid #344039; padding: 10px; border-radius: 4px; font-size: 12px; }
-    .map-node.current { border-color: #c7a97b; background: #212824; }
+    .modal.inv-dynamic { top: 50%; bottom: auto; left: 36px; right: 36px; transform: translateY(-50%); max-height: 456px; padding: 14px 16px; }
+    .rm-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .rm-canvas-wrap {
+      position: relative; width: 100%; height: 310px; background: #121c22;
+      border: 1px solid #3d4b44; border-radius: 4px; overflow: hidden; margin-bottom: 8px;
+    }
+    .rm-canvas-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .rm-pin {
+      position: absolute; transform: translate(-50%, -50%); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; z-index: 5;
+    }
+    .rm-dot {
+      width: 14px; height: 14px; border-radius: 50%; border: 2px solid #0e1210;
+      box-shadow: 0 0 6px rgba(0,0,0,0.7); transition: transform 0.15s;
+    }
+    .rm-pin:hover .rm-dot { transform: scale(1.25); }
+    .rm-dot.here {
+      background: #f5d380 !important; border-color: #fff;
+      box-shadow: 0 0 0 4px rgba(245, 211, 128, 0.35), 0 0 12px #f5d380;
+      animation: pulsePin 1.3s infinite;
+    }
+    @keyframes pulsePin {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(245, 211, 128, 0.45), 0 0 10px #f5d380; }
+      50% { box-shadow: 0 0 0 9px rgba(245, 211, 128, 0.1), 0 0 16px #f5d380; }
+    }
+    .rm-label {
+      background: rgba(12, 16, 14, 0.9); border: 1px solid #424f47; color: #e8ece6;
+      padding: 1px 6px; font-size: 10px; border-radius: 3px; white-space: nowrap;
+    }
+    .rm-label.here { border-color: #f5d380; color: #ffe5a3; font-weight: bold; }
+    .vitals-bar-row {
+      width: 800px; background: #141917; border: 1px solid #303834; border-top: none;
+      padding: 5px 14px; display: flex; align-items: center; gap: 16px; margin-bottom: 8px; font-size: 11px;
+    }
+    .vital-item { display: flex; align-items: center; gap: 6px; }
+    .vital-track { width: 120px; height: 9px; background: #0b0e0d; border: 1px solid #3a453f; border-radius: 2px; overflow: hidden; }
+    .vital-fill-hp { height: 100%; background: #9c4338; transition: width 0.15s; }
+    .vital-fill-en { height: 100%; background: #bfa04b; transition: width 0.15s; }
+    .vital-fill-en.exhausted { background: #a83c32; }
+    .inv-hotbar-row { display: flex; gap: 8px; align-items: stretch; }
+    .inv-hotbar-row .slot-grid-9 { flex: 1; }
+    .trash-slot {
+      width: 50px; min-height: 44px; background: #1b1313; border: 1px solid #6b3939; border-radius: 3px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 16px; color: #d49090; user-select: none;
+    }
+    .trash-slot:hover { background: #301b1b; border-color: #c75c5c; color: #fff; }
+    .chest-swatches { display: flex; gap: 5px; align-items: center; }
+    .chest-swatch {
+      width: 18px; height: 18px; border-radius: 3px; border: 2px solid #222; cursor: pointer;
+    }
+    .chest-swatch.active { border-color: #f5e2c4; transform: scale(1.12); }
+    #sleep-modal {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 340px; background: rgba(16, 20, 18, 0.98); border: 2px solid #c7a97b;
+      border-radius: 4px; padding: 16px; display: none; z-index: 60; text-align: center;
+    }
+    #fishing-overlay {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 440px; background: rgba(14, 19, 18, 0.97); border: 2px solid #729c8a;
+      border-radius: 5px; padding: 14px 16px; display: none; z-index: 65;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.75);
+    }
+    .fish-arena {
+      position: relative; height: 96px; background: #13252e; border: 1px solid #355866;
+      border-radius: 4px; overflow: hidden; margin: 8px 0;
+    }
+    .fish-bar-track { width: 100%; height: 10px; background: #0c100f; border: 1px solid #394640; border-radius: 3px; overflow: hidden; }
+    .fish-bar-prog { height: 100%; background: #6ab586; transition: width 0.05s linear; }
+    .fish-bar-tens { height: 100%; background: #c98636; transition: width 0.05s linear; }
   </style>
 </head>
 <body>
@@ -177,6 +245,20 @@
     <button onclick="loadWorldData()" title="Sincronizar do GitHub">↻</button>
     <button onclick="saveGame()">Salvar</button>
   </div>
+</div>
+<div class="vitals-bar-row">
+  <div class="vital-item">
+    <strong style="color:#d47a70;">HP</strong>
+    <div class="vital-track"><div id="bar-hp" class="vital-fill-hp" style="width:100%;"></div></div>
+    <span id="txt-hp">100/100</span>
+  </div>
+  <div class="vital-item">
+    <strong style="color:#d9be6c;">Energia</strong>
+    <div class="vital-track"><div id="bar-en" class="vital-fill-en" style="width:100%;"></div></div>
+    <span id="txt-en">100/100</span>
+  </div>
+  <span id="txt-exhausted" style="display:none; color:#f09489; font-weight:bold;">⚠ EXAUSTO (Coma ou durma)</span>
+  <span id="txt-tool-extra" style="margin-left:auto; color:#8fb0c2;"></span>
 </div>
 
 <div id="stage">
@@ -206,11 +288,11 @@
   </div>
 
   <div id="modal-skills" class="modal"><h2>Skills das Sete Guildas</h2><div id="skills-cap-banner" style="font-size:12px; color:#9eb0a5; margin-bottom:10px;"></div><div id="skills-content"></div><button style="margin-top:14px;" onclick="closeModals()">Fechar [Esc]</button></div>
-  <div id="modal-inv" class="modal" style="top:14px; bottom:14px; left:36px; right:36px; padding:14px 16px;">
+  <div id="modal-inv" class="modal inv-dynamic">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #323a35; padding-bottom:6px; margin-bottom:10px;">
       <h2 style="margin:0; border:none; padding:0;">Inventário</h2>
       <div style="display:flex; gap:6px; align-items:center;">
-        <button class="small" onclick="sortBackpack()" title="Ordena e empilha os itens da mochila">⇅ Organizar</button>
+        <button id="btn-sort-bag" class="small" onclick="sortBackpack()" title="Ordena e empilha os itens da mochila">⇅ Organizar</button>
         <button class="small" onclick="closeModals()">Fechar [Esc]</button>
       </div>
     </div>
@@ -238,19 +320,83 @@
       </div>
     </div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
-      <span style="font-size:11px; color:#9aa69e;">Mochila (linhas bloqueadas exigem upgrade)</span>
-      <span id="inv-cap-lbl" style="font-size:11px; color:#c7a97b;"></span>
+    <div id="inv-backpack-wrap" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+        <span style="font-size:11px; color:#9aa69e;">Mochila</span>
+        <span id="inv-cap-lbl" style="font-size:11px; color:#c7a97b;"></span>
+      </div>
+      <div id="inv-backpack-grid" class="slot-grid-9"></div>
+      <div class="slot-sep"></div>
     </div>
-    <div id="inv-backpack-grid" class="slot-grid-9"></div>
-    <div class="slot-sep"></div>
-    <div id="inv-hotbar-grid" class="slot-grid-9"></div>
+    <div class="inv-hotbar-row">
+      <div id="inv-hotbar-grid" class="slot-grid-9"></div>
+      <div class="trash-slot" onclick="handleTrashClick()" onmouseenter="showSlotTooltip(null, event, 'Lixeira — Segure um item no cursor e clique aqui para descartar')" onmouseleave="hideTooltip()">
+        <span>🗑</span>
+      </div>
+    </div>
   </div>
-  <div id="modal-map" class="modal">
-    <h2>Mapa da Região</h2>
-    <div id="map-modal-sub" style="font-size:12px; color:#9eb0a5; margin-bottom:10px;"></div>
-    <div id="map-modal-content" class="grid-2"></div>
-    <button style="margin-top:14px;" onclick="closeModals()">Fechar [Esc]</button>
+
+  <!-- MODAL BAÚ (27 SLOTS + CORES + EMPILHAR) -->
+  <div id="modal-chest" class="modal" style="top:12px; bottom:12px; left:30px; right:30px; padding:12px 16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #323a35; padding-bottom:6px; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <h2 id="chest-title" style="margin:0; border:none; padding:0;">Baú</h2>
+        <div id="chest-swatches" class="chest-swatches"></div>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="small primary" onclick="stackIntoCurrentChest()" title="Move itens do seu inventário que já existem neste baú">↓ Empilhar no Baú</button>
+        <button class="small" onclick="closeModals()">Fechar [Esc]</button>
+      </div>
+    </div>
+    <div style="font-size:10px; color:#9aa69e; margin-bottom:4px;">Conteúdo do Baú (27 slots) — Clique para mover ou Shift+Clique para transferir rápido</div>
+    <div id="chest-grid" class="slot-grid-9" style="margin-bottom:8px;"></div>
+    <div class="slot-sep"></div>
+    <div style="font-size:10px; color:#9aa69e; margin-bottom:4px;">Seu Inventário & Hotbar</div>
+    <div id="chest-player-grid" class="slot-grid-9"></div>
+  </div>
+
+  <!-- POP-UP CONFIRMAÇÃO DE DORMIR -->
+  <div id="sleep-modal">
+    <h3 style="color:#c7a97b; font-size:15px; margin-bottom:8px;">Descansar até o Amanhecer?</h3>
+    <p style="font-size:12px; color:#cfd6cb; margin-bottom:14px; line-height:1.45;">Deseja dormir e avançar para o dia seguinte? Seu HP e sua Energia serão totalmente restaurados.</p>
+    <div style="display:flex; justify-content:center; gap:10px;">
+      <button class="primary" onclick="confirmSleep(true)">Sim, dormir</button>
+      <button onclick="confirmSleep(false)">Não</button>
+    </div>
+  </div>
+
+  <!-- MINIGAME DE PESCA: OPÇÃO C (CABO DE GUERRA DIRECIONAL) -->
+  <div id="fishing-overlay">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <strong id="fish-title" style="color:#c7a97b; font-size:14px;">🎣 Fisgou!</strong>
+      <span id="fish-meta" style="font-size:11px; color:#9eb8ad;"></span>
+    </div>
+    <div class="fish-arena">
+      <canvas id="fish-canvas" width="404" height="96"></canvas>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:8px; font-size:11px;">
+      <div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span>Progresso (Recolher)</span><span id="fish-prog-txt">0%</span></div>
+        <div class="fish-bar-track"><div id="fish-prog-bar" class="fish-bar-prog" style="width:0%;"></div></div>
+      </div>
+      <div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span>Tensão da Linha</span><span id="fish-tens-txt">0%</span></div>
+        <div class="fish-bar-track"><div id="fish-tens-bar" class="fish-bar-tens" style="width:0%;"></div></div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#b8c7bf;">
+      <span id="fish-hint">Segure <strong>A / D</strong> no sentido OPOSTO ao peixe + <strong>Espaço / Clique</strong> p/ puxar!</span>
+      <button class="small" onclick="endFishing(false, 'Você soltou a linha.')">Soltar [Esc]</button>
+    </div>
+  </div>
+  <div id="modal-map" class="modal" style="top:16px; bottom:16px; left:36px; right:36px; padding:14px 16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #323a35; padding-bottom:6px; margin-bottom:8px;">
+      <h2 id="map-modal-title" style="margin:0; border:none; padding:0;">Mapa da Região</h2>
+      <button class="small" onclick="closeModals()">Fechar [Esc]</button>
+    </div>
+    <div id="rm-tabs" class="rm-tabs"></div>
+    <div id="rm-stage" class="rm-canvas-wrap"></div>
+    <div id="map-modal-sub" style="font-size:11px; color:#9eb0a5;"></div>
   </div>
   <div id="modal-rel" class="modal"><h2>Relações e Esquadrão</h2><div id="rel-content" class="grid-2"></div><button style="margin-top:14px;" onclick="closeModals()">Fechar [Esc]</button></div>
 
@@ -287,7 +433,7 @@
 <div id="hotbar"></div>
 
 <div id="controls">
-  <span><strong>WASD:</strong> Mover | <strong>1–9 / Tab:</strong> Hotbar | <strong>E:</strong> Interagir | <strong>C:</strong> Mobília | <strong>M:</strong> Mapa | <strong>I/K/R/B/P:</strong> Menus | <strong>Shift:</strong> Sentido</span>
+  <span><strong>WASD:</strong> Mover | <strong>1–9 / Tab:</strong> Hotbar | <strong>E / Clique:</strong> Usar Ferramenta / Interagir | <strong>C:</strong> Mobília | <strong>M:</strong> Mapa | <strong>I/K/R/B/P:</strong> Menus | <strong>Shift:</strong> Sentido</span>
   <span id="status-msg">Carregando...</span>
 </div>
 
@@ -323,10 +469,14 @@
           <button class="small primary" onclick="advanceDay('Dia avançado pelo Modo Dev.')">+1 Dia</button>
           <button class="small" onclick="devNextSeason()">+1 Estação</button>
         </div>
-        <span class="dev-label">Teleporte Rápido</span>
+        <span class="dev-label">Teleporte Rápido & Água do Mapa (Pesca)</span>
         <div class="dev-row" style="margin-bottom:0;">
           <select id="dev-tp-map" style="flex:1;"></select>
           <button class="small primary" onclick="devTeleport()">Ir p/ Mapa</button>
+          <select id="dev-water-type" onchange="devSetMapWaterType(this.value)" title="Alternar água do mapa atual para testar peixes">
+            <option value="Água Doce">Água Doce</option>
+            <option value="Água Salgada">Água Salgada</option>
+          </select>
         </div>
       </div>
 
@@ -401,6 +551,8 @@
         </div>
         <div class="dev-row">
           <label style="cursor:pointer;"><input type="checkbox" id="dev-god" onchange="devToggleGod()"> Invencível (God Mode)</label>
+          <button class="small primary" onclick="devRestoreVitals()">HP/Energia 100%</button>
+          <button class="small" onclick="devDrainEnergy()">Zerar Energia</button>
         </div>
         <div class="dev-row" style="margin-bottom:0;">
           <button class="small" onclick="devSimulateFaint()">Simular Desmaio (-1 slot + Enfermaria)</button>
@@ -439,6 +591,7 @@
         <div class="dev-row">
           <select id="dev-eq-sel" style="flex:2;"></select>
           <button class="small primary" onclick="devGiveEquip()">+ Dar</button>
+          <button class="small" onclick="devGiveBlock1Kit()" title="Dá Espada, Machado, Picareta, Foice, Enxada, Regador, Vara de Pesca e Ração">+ Kit Bloco 1</button>
         </div>
         <span class="dev-label">Adicionar Mobília na Bolsa [C]</span>
         <div class="dev-row" style="margin-bottom:0;">
@@ -617,8 +770,14 @@ const FALLBACK_ITEMS = [
   { id: "item_resina", name: "Resina de Pinheiro", category: "Material", price: 12, stackable: true, maxStack: 999 },
   { id: "item_amostra_quitina", name: "Placa de Quitina Biológica", category: "Material", price: 28, stackable: true, maxStack: 999 },
   { id: "item_espora_ossea", name: "Espora Óssea Afiada", category: "Material", price: 65, stackable: true, maxStack: 999 },
-  { id: "item_sucata_liga", name: "Sucata de Liga Naval", category: "Material", price: 140, stackable: true, maxStack: 999 }
+  { id: "item_sucata_liga", name: "Sucata de Liga Naval", category: "Material", price: 140, stackable: true, maxStack: 999 },
+  { id: "item_racao_campo", name: "Ração de Campo", category: "Alimento", price: 25, effectType: "Energia", effectVal: "+35", effect: "Energia +35", stackable: true, maxStack: 99, giftable: true, description: "Restaura 35 de Energia." },
+  { id: "peixe_lambari_cinza", name: "Lambari-de-Cinza", category: "Peixe / Coleta", price: 18, effectType: "Energia", effectVal: "+15", effect: "Energia +15", stackable: true, maxStack: 99, giftable: true, description: "Peixe pequeno e calmo de lagoas vulcânicas.", fish: { waterType: "Água Doce", weight: 2, agility: 3, stamina: 2, region: "Nação da Caçada" } },
+  { id: "peixe_truta_basalto", name: "Truta-de-Basalto", category: "Peixe / Coleta", price: 42, effectType: "Energia", effectVal: "+25", effect: "Energia +25", stackable: true, maxStack: 99, giftable: true, description: "Ágil: faz fintas rápidas nas correntezas.", fish: { waterType: "Água Doce", weight: 4, agility: 8, stamina: 4, region: "Nação da Caçada" } },
+  { id: "peixe_robalo_uivantes", name: "Robalo-dos-Uivantes", category: "Peixe / Coleta", price: 75, effectType: "Energia", effectVal: "+40", effect: "Energia +40", stackable: true, maxStack: 99, giftable: true, description: "Peixe costeiro pesado e teimoso.", fish: { waterType: "Água Salgada", weight: 8, agility: 4, stamina: 7, region: "Nação da Caçada" } },
+  { id: "peixe_enguia_termal", name: "Enguia-Geotérmica", category: "Peixe / Coleta", price: 130, effectType: "Energia", effectVal: "+55", effect: "Energia +55", stackable: true, maxStack: 99, giftable: true, description: "Rara: ágil, pesada e incansável.", fish: { waterType: "Ambos", weight: 7, agility: 9, stamina: 8, region: "Nação da Caçada" } }
 ];
+const CHEST_COLORS = ["#8c6d46", "#6b4c35", "#386641", "#2d5678", "#8c322b", "#bfa036", "#613b6e", "#5c6461"];
 const FALLBACK_CREATURES = [
   {
     id: "hostil_rastejador_quitina", name: "Rastejador de Quitina", archetype: "Enxame", locomotion: "Híbrido / Anfíbio",
@@ -660,11 +819,15 @@ const BODY_SLOTS = [
   { key: "acessorio", label: "Acessório" }
 ];
 const FALLBACK_EQUIPMENTS = [
-  { id: "eq_machado_basalto", name: "Machado de Basalto", slot: "Ferramenta", damage: 8, defense: 0, dmgType: "Corte / Obsidiana", range: 44, price: 45, durability: 120, bonus: "Derruba árvores" },
-  { id: "eq_picareta_ferro", name: "Picareta de Ferro", slot: "Ferramenta", damage: 9, defense: 0, dmgType: "Impacto", range: 44, price: 55, durability: 120, bonus: "Quebra rochas e sucata" },
-  { id: "eq_lamina_treino", name: "Lâmina de Treino", slot: "Arma", damage: 14, defense: 0, dmgType: "Corte / Obsidiana", range: 52, price: 70, durability: 150, bonus: "+10% XP em duelos" },
-  { id: "eq_botas_isolantes", name: "Botas de Solado Isolante", slot: "Botas", damage: 0, defense: 4, dmgType: "Nenhum", range: 0, price: 95, durability: 200, bonus: "-20% sobrecarga do Sentido" },
-  { id: "eq_colete_academia", name: "Colete Tático da Academia", slot: "Peitoral", damage: 0, defense: 6, dmgType: "Nenhum", range: 0, price: 110, durability: 220, bonus: "Proteção leve padrão" }
+  { id: "eq_lamina_treino", name: "Lâmina de Treino", slot: "Arma", damage: 14, defense: 0, dmgType: "Corte / Obsidiana", range: 52, price: 70, durability: 0, bonus: "+10% XP em duelos (0 Energia)" },
+  { id: "eq_machado_basalto", name: "Machado de Basalto", slot: "Ferramenta", damage: 8, defense: 0, dmgType: "Corte / Obsidiana", range: 44, price: 45, durability: 0, bonus: "Derruba árvores (2 Energia)" },
+  { id: "eq_picareta_ferro", name: "Picareta de Basalto", slot: "Ferramenta", damage: 9, defense: 0, dmgType: "Impacto", range: 44, price: 45, durability: 0, bonus: "Quebra rochas e sucata (2 Energia)" },
+  { id: "eq_foice_basalto", name: "Foice de Basalto", slot: "Ferramenta", damage: 6, defense: 0, dmgType: "Corte / Obsidiana", range: 48, price: 35, durability: 0, bonus: "Corta mato e ervas (0 Energia)" },
+  { id: "eq_enxada_basalto", name: "Enxada de Basalto", slot: "Ferramenta", damage: 5, defense: 0, dmgType: "Impacto", range: 44, price: 40, durability: 0, bonus: "Ara solo externo (2 Energia)" },
+  { id: "eq_regador_basalto", name: "Regador de Basalto", slot: "Ferramenta", damage: 0, defense: 0, dmgType: "Nenhum", range: 44, price: 40, durability: 0, bonus: "Rega solo arado (2 Energia • 20 cargas)" },
+  { id: "eq_vara_pesca", name: "Vara de Pesca Simples", slot: "Ferramenta", damage: 0, defense: 0, dmgType: "Nenhum", range: 56, price: 50, durability: 0, bonus: "Pesca em água doce e salgada (4 Energia)" },
+  { id: "eq_botas_isolantes", name: "Botas de Solado Isolante", slot: "Botas", damage: 0, defense: 4, dmgType: "Nenhum", range: 0, price: 95, durability: 0, bonus: "-20% sobrecarga do Sentido" },
+  { id: "eq_colete_academia", name: "Colete Tático da Academia", slot: "Peitoral", damage: 0, defense: 6, dmgType: "Nenhum", range: 0, price: 110, durability: 0, bonus: "Proteção leve padrão" }
 ];
 const FALLBACK_FURNITURE = [
   { id: "mob_cama_simples", name: "Cama Simples", category: "Leito (Descanso)", environment: "Interno", price: 60, solid: true, stackable: false, maxStack: 1, color: "#7d5444", text: "Descansar até o amanhecer." },
@@ -691,11 +854,40 @@ const FALLBACK_MAPS = [
     placedObjects: [], furniture: [{ furnId: "mob_cama_simples", x: 3, y: 3 }, { furnId: "mob_bau_madeira", x: 5, y: 3 }]
   }
 ];
+const FALLBACK_REGIONAL_MAPS = [
+  {
+    id: "reg_arquipelago_geral", name: "Arquipélago da Caçada (Geral)", region: "Nação da Caçada", level: "Geral",
+    bgColor: "#182832", bgImage: "",
+    pins: [
+      { id: "pin_academia", label: "Ilha da Academia", type: "regmap", targetId: "reg_ilha_academia", x: 30, y: 58 },
+      { id: "pin_sede", label: "Ilha da Sede", type: "regmap", targetId: "reg_ilha_sede", x: 56, y: 42 },
+      { id: "pin_specula", label: "Specula (Contenção)", type: "poi", targetId: "", x: 76, y: 28 },
+      { id: "pin_nascens", label: "Nascens (Vulcânica)", type: "poi", targetId: "", x: 74, y: 72 }
+    ]
+  },
+  {
+    id: "reg_ilha_academia", name: "Ilha da Academia", region: "Nação da Caçada", level: "Sub-região",
+    bgColor: "#1f2e25", bgImage: "",
+    pins: [
+      { id: "pin_patio", label: "Pátio da Academia", type: "map", targetId: "patio_academia", x: 48, y: 55 },
+      { id: "pin_aloj", label: "Alojamentos", type: "map", targetId: "alojamento", x: 28, y: 46 },
+      { id: "pin_voltar_arq", label: "← Porto (Arquipélago)", type: "regmap", targetId: "reg_arquipelago_geral", x: 14, y: 80 }
+    ]
+  },
+  {
+    id: "reg_ilha_sede", name: "Ilha da Sede", region: "Nação da Caçada", level: "Sub-região",
+    bgColor: "#262a26", bgImage: "",
+    pins: [
+      { id: "pin_porto_sede", label: "← Porto (Arquipélago)", type: "regmap", targetId: "reg_arquipelago_geral", x: 16, y: 78 }
+    ]
+  }
+];
 const FALLBACK_PROTAG = { name: "Aprendiz", bodyType: "Feminino", skinColor: "#d1ad90", hairStyle: "Trança", hairColor: "#3a2b23", topStyle: "Camisa Tática", topColor: "#4c564b", bottomStyle: "Calça Tática", bottomColor: "#343734", sashStyle: "Enrolada no pescoço (cachecol)", sashColor: "#6e7370" };
 
-let WORLD = { npcs: [], items: structuredClone(FALLBACK_ITEMS), equipments: structuredClone(FALLBACK_EQUIPMENTS), furniture: structuredClone(FALLBACK_FURNITURE), mapObjects: structuredClone(FALLBACK_OBJECTS), creatures: structuredClone(FALLBACK_CREATURES), maps: structuredClone(FALLBACK_MAPS), protagonist: structuredClone(FALLBACK_PROTAG) };
+let WORLD = { npcs: [], items: structuredClone(FALLBACK_ITEMS), equipments: structuredClone(FALLBACK_EQUIPMENTS), furniture: structuredClone(FALLBACK_FURNITURE), mapObjects: structuredClone(FALLBACK_OBJECTS), creatures: structuredClone(FALLBACK_CREATURES), maps: structuredClone(FALLBACK_MAPS), regionalMaps: structuredClone(FALLBACK_REGIONAL_MAPS), protagonist: structuredClone(FALLBACK_PROTAG) };
 const spriteCache = {}, npcRuntime = {}, objRuntime = {};
 let activeHostiles = []; // Hostis spawnados no mapa atual
+let worldDrops = []; // Drops físicos no chão do mapa atual
 const windParticles = Array.from({ length: 28 }, () => ({ x: Math.random() * 800, y: Math.random() * 480, spd: 25 + Math.random() * 35 }));
 const cam = { x: 0, y: 0 };
 
@@ -714,19 +906,27 @@ function createFreshState(legacyCoins = 100, legacyCount = 1, keptInventory = []
       arr[0] = { kind: "equip", id: "eq_lamina_treino", qty: 1 };
       arr[1] = { kind: "equip", id: "eq_machado_basalto", qty: 1 };
       arr[2] = { kind: "equip", id: "eq_picareta_ferro", qty: 1 };
-      let idx = 3;
+      arr[3] = { kind: "equip", id: "eq_foice_basalto", qty: 1 };
+      arr[4] = { kind: "equip", id: "eq_enxada_basalto", qty: 1 };
+      arr[5] = { kind: "equip", id: "eq_regador_basalto", qty: 1 };
+      arr[6] = { kind: "equip", id: "eq_vara_pesca", qty: 1 };
+      arr[7] = { kind: "item", id: "item_racao_campo", qty: 3 };
+      let idx = 8;
       (keptInventory || []).forEach(s => { if (idx < 36) arr[idx++] = { kind: "item", id: s.id, qty: s.qty || 1 }; });
       return arr;
     })(),
     furnitureBag: { mob_cama_simples: 1, mob_bau_madeira: 1, mob_piso_pedra: 10, mob_boneco_treino: 1 },
     placedFurniture: {}, brokenObjects: {}, completedNations: [], sequela: null,
     equipped: { cabeca: null, peitoral: "eq_colete_academia", calca: null, botas: null, acessorio: null },
-    activeHotbarIdx: 0
+    activeHotbarIdx: 0,
+    hp: 100, maxHp: 100, energy: 100, maxEnergy: 100, exhausted: false,
+    wateringCanWater: 20, wateringCanMax: 20,
+    tilledSoil: {}, chests: {}
   };
 }
 
 let state = createFreshState();
-let ui = { sense: false, dialogueNpc: null, dialogueOpen: false, modal: null, pulse: 0, fadeAlpha: 0, furnMode: false, selectedFurnId: null, hoverTile: null, devOpen: false, godMode: false, debugOverlay: false, heldSlot: null };
+let ui = { sense: false, dialogueNpc: null, dialogueOpen: false, modal: null, pulse: 0, fadeAlpha: 0, furnMode: false, selectedFurnId: null, hoverTile: null, devOpen: false, godMode: false, debugOverlay: false, heldSlot: null, viewingRegMapId: null, swing: { active: false, timer: 0, duration: 0.24, toolKind: "Mãos", dir: 0 }, activeChestKey: null, sleepPrompt: false, fishing: null, mouseDownAt: 0 };
 const keys = {};
 const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
 ctx.imageSmoothingEnabled = false;
@@ -757,18 +957,22 @@ function preload(p) { if (p && !spriteCache[p]) { const img = new Image(); img.c
 
 async function loadWorldData() {
   document.getElementById("status-msg").innerText = "Sincronizando...";
-  const [npcsD, itemsD, eqD, furnD, objsD, crD, mapsD, protagD] = await Promise.all([
+  const [npcsD, itemsD, eqD, furnD, objsD, crD, mapsD, rmD, protagD] = await Promise.all([
     fetchJsonSmart("dados/npcs.json", []), fetchJsonSmart("dados/itens.json", null), fetchJsonSmart("dados/equipamentos.json", null),
     fetchJsonSmart("dados/mobilia.json", null), fetchJsonSmart("dados/objetos.json", null),
-    fetchJsonSmart("dados/criaturas.json", null), fetchJsonSmart("dados/mapas.json", null), fetchJsonSmart("dados/protagonista.json", null)
+    fetchJsonSmart("dados/criaturas.json", null), fetchJsonSmart("dados/mapas.json", null), fetchJsonSmart("dados/mapas_regionais.json", null), fetchJsonSmart("dados/protagonista.json", null)
   ]);
   WORLD.npcs = Array.isArray(npcsD) ? npcsD : [];
   WORLD.items = Array.isArray(itemsD) && itemsD.length ? itemsD : structuredClone(FALLBACK_ITEMS);
+  // Garante os peixes e ração de teste caso o JSON do GitHub ainda não tenha sido atualizado
+  FALLBACK_ITEMS.forEach(fb => { if (!WORLD.items.some(i => i.id === fb.id)) WORLD.items.push(structuredClone(fb)); });
   WORLD.equipments = Array.isArray(eqD) && eqD.length ? eqD : structuredClone(FALLBACK_EQUIPMENTS);
+  FALLBACK_EQUIPMENTS.forEach(fb => { if (!WORLD.equipments.some(e => e.id === fb.id)) WORLD.equipments.push(structuredClone(fb)); });
   WORLD.furniture = Array.isArray(furnD) && furnD.length ? furnD : structuredClone(FALLBACK_FURNITURE);
   WORLD.mapObjects = Array.isArray(objsD) && objsD.length ? objsD : structuredClone(FALLBACK_OBJECTS);
   WORLD.creatures = Array.isArray(crD) && crD.length ? crD : structuredClone(FALLBACK_CREATURES);
   WORLD.maps = Array.isArray(mapsD) && mapsD.length ? mapsD : structuredClone(FALLBACK_MAPS);
+  WORLD.regionalMaps = Array.isArray(rmD) && rmD.length ? rmD : structuredClone(FALLBACK_REGIONAL_MAPS);
   WORLD.protagonist = protagD ? { ...FALLBACK_PROTAG, ...protagD } : structuredClone(FALLBACK_PROTAG);
 
   WORLD.maps.forEach(m => { m.cols = Number(m.cols) || 20; m.rows = Number(m.rows) || 12; if (!state.placedFurniture[m.id]) state.placedFurniture[m.id] = structuredClone(m.furniture || []); preload(m.bgImage); });
@@ -777,6 +981,7 @@ async function loadWorldData() {
   WORLD.mapObjects.forEach(o => { preload(o.sprite); preload(o.animSprite); });
   WORLD.creatures.forEach(c => { preload(c.sprite); preload(c.animSprite); });
   WORLD.equipments.forEach(e => { preload(e.sprite); preload(e.animSprite); });
+  WORLD.regionalMaps.forEach(rm => preload(rm.bgImage));
   if (!WORLD.maps.some(m => m.id === state.currentMapId)) state.currentMapId = WORLD.maps[0].id;
   updateRoomBanner(); snapCamera();
   document.getElementById("status-msg").innerText = `Pronto (${WORLD.npcs.length} NPCs, ${WORLD.creatures.length} Hostis, ${WORLD.maps.length} mapas)`;
@@ -898,8 +1103,14 @@ canvas.addEventListener("mousemove", (e) => {
   const wy = (e.clientY - r.top) * (canvas.height / r.height) + cam.y;
   ui.hoverTile = [Math.floor(wx / 40), Math.floor(wy / 40)];
 });
-canvas.addEventListener("mousedown", () => {
-  if (!ui.furnMode || !ui.hoverTile) return;
+canvas.addEventListener("mousedown", (e) => {
+  if (ui.fishing) { if (e.button === 0) ui.fishing.reeling = true; return; }
+  if (ui.sleepPrompt) return;
+  if (!ui.furnMode) {
+    if (e.button === 0 && !ui.dialogueOpen && !ui.modal) { ui.mouseDownAt = performance.now(); useEquippedHotbarTool(); }
+    return;
+  }
+  if (!ui.hoverTile) return;
   const [tx, ty] = ui.hoverTile, map = getCurrentMap(), list = getCurrentFurnitureList();
   const exIdx = list.findIndex(f => f.x === tx && f.y === ty);
   if (exIdx >= 0) { const rem = list.splice(exIdx, 1)[0]; state.furnitureBag[rem.furnId] = (state.furnitureBag[rem.furnId] || 0) + 1; saveGame(); renderFurnitureBar(); return; }
@@ -965,6 +1176,15 @@ window.addEventListener("keydown", (e) => {
   if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
   const k = e.key.toLowerCase(); keys[k] = true;
   if (e.key === "Shift") ui.sense = true;
+  if (ui.fishing) {
+    if (e.key === " ") { e.preventDefault(); ui.fishing.reeling = true; }
+    if (e.key === "Escape") endFishing(false, "Você soltou a linha.");
+    return;
+  }
+  if (ui.sleepPrompt) {
+    if (e.key === "Escape") confirmSleep(false);
+    return;
+  }
   if (k === "e" || e.key === " ") { e.preventDefault(); handleInteract(); }
   if (k === "c") toggleFurnitureMode();
   if (k === "m") toggleModal("modal-map");
@@ -973,11 +1193,12 @@ window.addEventListener("keydown", (e) => {
   if (k === "r") toggleModal("modal-rel");
   if (k === "b") toggleModal("modal-bestiary");
   if (k === "p") toggleModal("modal-profile");
-  if (k >= "1" && k <= "9") { state.activeHotbarIdx = Number(k) - 1; renderHotbar(); if (ui.modal === "modal-inv") renderInventory(); }
+  if (k >= "1" && k <= "9") { state.activeHotbarIdx = Number(k) - 1; renderHotbar(); updateHUD(); if (ui.modal === "modal-inv") renderInventory(); }
   if (e.key === "Tab" && !ui.modal && !ui.dialogueOpen) { e.preventDefault(); rotateHotbarRows(); }
   if (e.key === "Escape") { if (ui.furnMode) toggleFurnitureMode(); closeModals(); }
 });
-window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; if (e.key === "Shift") ui.sense = false; });
+window.addEventListener("mouseup", () => { ui.mouseDownAt = 0; if (ui.fishing) ui.fishing.reeling = false; });
+window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; if (e.key === "Shift") ui.sense = false; if (ui.fishing && e.key === " ") ui.fishing.reeling = false; });
 
 let lastTime = performance.now(), clockAcc = 0, walkTick = 0;
 function canPlayerMoveTo(nx, ny) {
@@ -989,23 +1210,28 @@ function changeMap(targetMapId, tx, ty) {
   state.currentMapId = dest.id;
   state.player.x = Math.min((dest.cols || 20) - 2, Math.max(1, tx)) * 40 + 4;
   state.player.y = Math.min((dest.rows || 12) - 2, Math.max(1, ty)) * 40 + 4;
-  activeHostiles = []; ui.fadeAlpha = 1; updateRoomBanner(); snapCamera(); updateDevHostileCount();
+  activeHostiles = []; worldDrops = []; ui.fadeAlpha = 1; updateRoomBanner(); snapCamera(); updateDevHostileCount();
 }
 
 function update(dt) {
   ui.pulse += dt * 3;
   if (ui.fadeAlpha > 0) ui.fadeAlpha = Math.max(0, ui.fadeAlpha - dt * 2.5);
+  if (ui.swing.active) { ui.swing.timer += dt; if (ui.swing.timer >= ui.swing.duration) ui.swing.active = false; }
   Object.values(objRuntime).forEach(r => { if (r.shake > 0) r.shake = Math.max(0, r.shake - dt * 5); if (r.breaking) { r.breakFrame += dt * 10; if (r.breakFrame >= 4) r.breaking = false; } });
   const map = getCurrentMap();
   if (map.ambience === "Vento" || map.ambience === "Nevoa") windParticles.forEach(p => { p.x += p.spd * dt; if (p.x > 800) { p.x = -10; p.y = Math.random() * 480; } });
-  if (ui.dialogueOpen || ui.modal || ui.furnMode) return;
+  if (ui.fishing) { updateFishing(dt); return; }
+  if (ui.dialogueOpen || ui.modal || ui.furnMode || ui.sleepPrompt) return;
 
   clockAcc += dt;
   if (clockAcc >= 6) { clockAcc = 0; state.minutes += 10; if (state.minutes >= 23 * 60) advanceDay("Você ficou acordado até tarde e voltou ao alojamento."); updateHUD(); }
   updateNpcs(dt);
   updateHostiles(dt);
+  updateWorldDrops(dt);
 
-  let dx = 0, dy = 0; const spd = ui.sense ? state.player.speed * 0.65 : state.player.speed;
+  let dx = 0, dy = 0;
+  let spd = ui.sense ? state.player.speed * 0.65 : state.player.speed;
+  if (state.exhausted) spd *= 0.5;
   if (keys["w"] || keys["arrowup"]) { dy -= spd; state.player.dir = 3; }
   if (keys["s"] || keys["arrowdown"]) { dy += spd; state.player.dir = 0; }
   if (keys["a"] || keys["arrowleft"]) { dx -= spd; state.player.dir = 1; }
@@ -1022,10 +1248,19 @@ function update(dt) {
   updateCamera(dt);
 }
 
-function handleFurnitureCategory(def) {
+function openSleepPrompt() {
+  ui.sleepPrompt = true;
+  document.getElementById("sleep-modal").style.display = "block";
+}
+function confirmSleep(yes) {
+  ui.sleepPrompt = false;
+  document.getElementById("sleep-modal").style.display = "none";
+  if (yes) advanceDay("Você descansou até o amanhecer. HP e Energia totalmente restaurados!");
+}
+function handleFurnitureCategory(def, furnEntry) {
   const cat = def.category || "";
-  if (cat.startsWith("Leito")) { advanceDay("Você descansou até o amanhecer."); return; }
-  if (cat.startsWith("Contêiner")) { toggleModal("modal-inv"); return; }
+  if (cat.startsWith("Leito")) { openSleepPrompt(); return; }
+  if (cat.startsWith("Contêiner")) { openChestModal(furnEntry, def); return; }
   if (cat.startsWith("Equipamento de Treino")) { const sk = def.skill || "combate"; gainSkillXp(sk, 25); showToast(`+25 XP em ${sk}`); return; }
   if (cat.startsWith("Mesa Tática")) { toggleModal("modal-rel"); return; }
   if (cat.startsWith("Caixa de Correio")) { openSystemDialogue(def.name, "Correio da Sede", "Jornal Resumido: Nenhuma tempestade de Vento Leste prevista para hoje."); return; }
@@ -1033,31 +1268,411 @@ function handleFurnitureCategory(def) {
   openSystemDialogue(def.name, cat, def.text || "Interagiu com a mobília.");
 }
 
+function spendEnergy(cost) {
+  if (cost <= 0 || ui.godMode) return true;
+  if (state.exhausted || state.energy <= 0) {
+    state.exhausted = true;
+    showToast("Você está exausto! Coma algo ou durma na cama.");
+    updateHUD();
+    return false;
+  }
+  state.energy = Math.max(0, state.energy - cost);
+  if (state.energy <= 0) {
+    state.exhausted = true;
+    showToast("⚠ Energia zerada! Você entrou em Exaustão.");
+  }
+  updateHUD();
+  return true;
+}
+
+function getFacingTile() {
+  const px = state.player.x + 17, py = state.player.y + 22;
+  const ox = state.player.dir === 1 ? -34 : state.player.dir === 2 ? 34 : 0;
+  const oy = state.player.dir === 3 ? -34 : state.player.dir === 0 ? 34 : 0;
+  return [Math.floor((px + ox) / 40), Math.floor((py + oy) / 40)];
+}
+
+function getActiveHotbarToolInfo() {
+  ensureSlotsArray();
+  const entry = state.slots[state.activeHotbarIdx || 0];
+  if (!entry) return { kind: "Mãos", name: "Mãos Livres", def: null, entry: null };
+  if (entry.kind === "item") {
+    const def = WORLD.items.find(i => i.id === entry.id);
+    return { kind: "Item", name: def?.name || entry.id, def, entry };
+  }
+  const def = WORLD.equipments.find(e => e.id === entry.id);
+  const n = (def?.name || "").toLowerCase();
+  let kind = "Arma";
+  if (n.includes("machado")) kind = "Machado";
+  else if (n.includes("picareta")) kind = "Picareta";
+  else if (n.includes("foice")) kind = "Foice";
+  else if (n.includes("enxada")) kind = "Enxada";
+  else if (n.includes("regador")) kind = "Regador";
+  else if (n.includes("vara") || n.includes("pesca")) kind = "Vara";
+  else if (def?.slot === "Arma" || n.includes("lâmina") || n.includes("espada")) kind = "Lâmina";
+  return { kind, name: def?.name || entry.id, def, entry };
+}
+
+function triggerToolSwing(toolKind) {
+  if (ui.swing.active) return;
+  ui.swing = { active: true, timer: 0, duration: 0.24, toolKind: toolKind || "Mãos", dir: state.player.dir };
+}
+
+function spawnWorldDrop(itemId, qty, x, y) {
+  const angle = Math.random() * Math.PI * 2;
+  const spd = 45 + Math.random() * 45;
+  worldDrops.push({
+    id: itemId, qty, x, y,
+    vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd,
+    z: 6, vz: 130 + Math.random() * 40,
+    age: 0
+  });
+}
+
+function canAcceptItemInSlots(itemId) {
+  ensureSlotsArray();
+  const def = WORLD.items.find(i => i.id === itemId);
+  const stackable = def ? (def.stackable !== false) : true;
+  const maxS = stackable ? (Number(def?.maxStack) || 99) : 1;
+  for (let i = 0; i < state.bagSize; i++) {
+    const s = state.slots[i];
+    if (!s) return true;
+    if (stackable && s.kind === "item" && s.id === itemId && s.qty < maxS) return true;
+  }
+  return false;
+}
+
+function updateWorldDrops(dt) {
+  const px = state.player.x + 17, py = state.player.y + 20;
+  for (let i = worldDrops.length - 1; i >= 0; i--) {
+    const d = worldDrops[i];
+    d.age += dt;
+    if (d.z > 0 || d.vz > 0) {
+      d.x += d.vx * dt; d.y += d.vy * dt;
+      d.z += d.vz * dt; d.vz -= 420 * dt;
+      if (d.z <= 0) { d.z = 0; d.vz = 0; d.vx *= 0.2; d.vy *= 0.2; }
+    }
+    // Magnetismo curto (~42px = ~1 tile) após 0.28s do salto
+    if (d.age > 0.28) {
+      const dist = Math.hypot(px - d.x, py - d.y);
+      if (dist < 44 && canAcceptItemInSlots(d.id)) {
+        const pull = 220 * dt;
+        if (dist <= 14) {
+          addItemToInventory(d.id, d.qty);
+          const nm = WORLD.items.find(x => x.id === d.id)?.name || d.id;
+          showToast(`+${d.qty} ${nm}`);
+          worldDrops.splice(i, 1);
+          saveGame();
+        } else {
+          d.x += ((px - d.x) / dist) * pull;
+          d.y += ((py - d.y) / dist) * pull;
+        }
+      }
+    }
+  }
+}
+
+function consumeActiveHotbarItem(tool) {
+  const def = tool.def; if (!def) return false;
+  if (!["Alimento", "Consumível", "Medicina / Alquimia", "Peixe / Coleta"].includes(def.category)) return false;
+  const val = parseInt((def.effectVal || def.effect || "").replace(/[^\d-]/g, ""), 10) || 15;
+  const isHp = def.effectType === "Vida";
+  if (isHp) {
+    if (state.hp >= state.maxHp) { showToast("HP já está cheio."); return true; }
+    state.hp = Math.min(state.maxHp, state.hp + val);
+    showToast(`Usou ${def.name}: +${val} HP`);
+  } else {
+    if (state.energy >= state.maxEnergy && !state.exhausted) { showToast("Energia já está cheia."); return true; }
+    state.energy = Math.min(state.maxEnergy, state.energy + val);
+    if (state.energy > 0) state.exhausted = false;
+    showToast(`Comeu ${def.name}: +${val} Energia`);
+  }
+  const idx = state.activeHotbarIdx || 0;
+  state.slots[idx].qty--;
+  if (state.slots[idx].qty <= 0) state.slots[idx] = null;
+  renderHotbar(); updateHUD(); saveGame();
+  return true;
+}
+
+function useHoeAt(tx, ty) {
+  const map = getCurrentMap();
+  if ((map.environment || "Externo") === "Interno") { showToast("Não é possível arar o chão em ambiente interno."); return; }
+  if (isTileBlocked(map, tx, ty) || (map.doors || []).some(d => d.x === tx && d.y === ty)) { showToast("Este quadradinho não pode ser arado."); return; }
+  if (!spendEnergy(2)) return;
+  triggerToolSwing("Enxada");
+  state.tilledSoil = state.tilledSoil || {};
+  state.tilledSoil[map.id] = state.tilledSoil[map.id] || {};
+  const key = `${tx},${ty}`;
+  if (state.tilledSoil[map.id][key]) { showToast("Este solo já está arado."); return; }
+  state.tilledSoil[map.id][key] = { watered: state.weather === "Chuva" };
+  gainSkillXp("biologia", 4);
+  saveGame();
+}
+
+function useWateringCanAt(tx, ty) {
+  const map = getCurrentMap();
+  const isWater = (map.water || []).some(([wx, wy]) => wx === tx && wy === ty);
+  if (isWater) {
+    triggerToolSwing("Regador");
+    state.wateringCanWater = state.wateringCanMax || 20;
+    showToast(`💧 Regador cheio (${state.wateringCanWater}/${state.wateringCanMax || 20})`);
+    updateHUD(); saveGame(); return;
+  }
+  if ((state.wateringCanWater || 0) <= 0) { showToast("Regador vazio! Use de frente para a água para encher."); return; }
+  if (!spendEnergy(2)) return;
+  triggerToolSwing("Regador");
+  state.wateringCanWater--;
+  state.tilledSoil = state.tilledSoil || {};
+  const soil = state.tilledSoil[map.id]?.[`${tx},${ty}`];
+  if (soil) {
+    soil.watered = true;
+    gainSkillXp("biologia", 3);
+  } else {
+    showToast("Use a Enxada primeiro para arar a terra!");
+  }
+  updateHUD(); saveGame();
+}
+
+function tryStartFishingAt(tx, ty) {
+  const map = getCurrentMap();
+  const isWater = (map.water || []).some(([wx, wy]) => wx === tx && wy === ty);
+  const px = state.player.x + 17, py = state.player.y + 17;
+  const nearFishSpot = (map.placedObjects || []).some(p => {
+    const d = WORLD.mapObjects.find(x => x.id === p.objId);
+    return d && d.category === "Ponto de Pesca" && Math.hypot(px - (p.x + 20), py - (p.y + 20)) < 75;
+  });
+  if (!isWater && !nearFishSpot) { showToast("Fique de frente para a água ou um Ponto de Pesca!"); return; }
+  if (!spendEnergy(4)) return;
+  triggerToolSwing("Vara");
+  startFishingMinigame(map.waterType || "Água Doce");
+}
+
+function useEquippedHotbarTool() {
+  const tool = getActiveHotbarToolInfo();
+  if (tool.kind === "Item") { consumeActiveHotbarItem(tool); return; }
+  const [ftx, fty] = getFacingTile();
+  if (tool.kind === "Enxada") { useHoeAt(ftx, fty); return; }
+  if (tool.kind === "Regador") { useWateringCanAt(ftx, fty); return; }
+  if (tool.kind === "Vara") { tryStartFishingAt(ftx, fty); return; }
+
+  // Verifica se há objeto coletável na frente/perto da protagonista
+  const map = getCurrentMap(), px = state.player.x + 17, py = state.player.y + 17;
+  const reachX = state.player.dir === 1 ? -26 : state.player.dir === 2 ? 26 : 0;
+  const reachY = state.player.dir === 3 ? -26 : state.player.dir === 0 ? 26 : 0;
+  const hx = px + reachX, hy = py + reachY;
+  for (const p of (map.placedObjects || [])) {
+    const def = WORLD.mapObjects.find(x => x.id === p.objId);
+    if (!def || isObjBroken(map.id, p.uid, def)) continue;
+    const cat = def.category || "";
+    const isCollectible = cat.startsWith("Recurso Coletável") || ["Árvore / Flora", "Rocha / Minério / Sucata", "Arbusto / Coleta Rápida"].includes(cat);
+    if (!isCollectible) continue;
+    const cx = p.x + (def.w || 48) / 2, cy = p.y + (def.h || 48) / 2;
+    if (Math.hypot(hx - cx, hy - cy) < Math.max(def.w || 48, def.h || 48) * 0.9 || Math.hypot(px - cx, py - cy) < Math.max(def.w || 48, def.h || 48) * 0.85) {
+      handleMapObjectInteract(map, p, def);
+      return;
+    }
+  }
+  // Golpe no ar (Machado/Picareta gasta 2, Foice/Lâmina gasta 0)
+  const swingCost = (tool.kind === "Machado" || tool.kind === "Picareta") ? 2 : 0;
+  if (swingCost > 0 && !spendEnergy(swingCost)) return;
+  triggerToolSwing(tool.kind);
+}
+
+function toolMatchesRequirement(reqTool, activeTool) {
+  if (!reqTool || reqTool === "Mãos") return true;
+  if (reqTool === "Machado") return activeTool.kind === "Machado";
+  if (reqTool === "Picareta") return activeTool.kind === "Picareta";
+  if (reqTool === "Foice") return activeTool.kind === "Foice" || activeTool.kind === "Lâmina";
+  return true;
+}
+
 function handleMapObjectInteract(map, p, def) {
   const cat = def.category || "";
   if (cat.startsWith("Recurso Coletável") || ["Árvore / Flora", "Rocha / Minério / Sucata", "Arbusto / Coleta Rápida"].includes(cat)) {
+    const activeTool = getActiveHotbarToolInfo();
+    if (!toolMatchesRequirement(def.tool, activeTool)) {
+      triggerToolSwing(activeTool.kind);
+      showToast(`Equipe um(a) ${def.tool} na Hotbar para coletar ${def.name}!`);
+      return;
+    }
+    const cost = (activeTool.kind === "Machado" || activeTool.kind === "Picareta") ? 2 : 0;
+    if (!spendEnergy(cost)) return;
+    triggerToolSwing(activeTool.kind);
+
     const key = `${map.id}_${p.uid}`;
     if (!objRuntime[key]) objRuntime[key] = { hp: def.hp || 3, shake: 0, breaking: false, breakFrame: 0 };
     const rt = objRuntime[key]; rt.hp--; rt.shake = 1;
-    if (rt.hp > 0) { showToast(`${def.name} (${def.tool}): ${rt.hp} golpe(s) restante(s)`); return; }
+    if (rt.hp > 0) { showToast(`${def.name} (${activeTool.name}): ${rt.hp} golpe(s) restante(s)`); return; }
     rt.breaking = true; rt.breakFrame = 0; state.brokenObjects = state.brokenObjects || {}; state.brokenObjects[key] = { day: state.totalDays };
-    const got = [];
+    const cx = p.x + (def.w || 48) / 2, cy = p.y + (def.h || 48) / 2;
     (def.drops || []).forEach(d => {
       if (Math.random() * 100 <= (d.chance ?? 100)) {
         const min = Number(d.min) || 1, max = Math.max(min, Number(d.max) || min), qty = min + Math.floor(Math.random() * (max - min + 1));
-        addItemToInventory(d.itemId, qty);
-        got.push(`+${qty} ${WORLD.items.find(i => i.id === d.itemId)?.name || d.itemId}`);
+        spawnWorldDrop(d.itemId, qty, cx, cy);
       }
     });
-    gainSkillXp("oficio", 15); showToast(got.length ? `Coletado: ${got.join(", ")}` : `${def.name} derrubado.`); saveGame(); return;
+    gainSkillXp("oficio", 15);
+    saveGame(); return;
   }
   if (cat.startsWith("Área de Aula")) {
     if (state.minutes >= 19 * 60) openSystemDialogue("Academia", "Encerrado", "As aulas do dia já terminaram.");
     else { state.minutes += 240; const sk = SKILL_META[(state.day - 1) % 7]; gainSkillXp(sk.id, 45); openSystemDialogue("Aula", sk.guild, `Aula de ${sk.name} concluída (+45 XP).`); updateHUD(); }
     return;
   }
-  if (cat.startsWith("Ponto de Pesca")) { gainSkillXp("biologia", 20); showToast("+20 XP em Biologia (Pesca)"); return; }
+  if (cat.startsWith("Ponto de Pesca")) {
+    const activeTool = getActiveHotbarToolInfo();
+    if (activeTool.kind !== "Vara") { showToast("Equipe a Vara de Pesca na Hotbar para pescar!"); return; }
+    if (!spendEnergy(4)) return;
+    startFishingMinigame(map.waterType || "Água Doce");
+    return;
+  }
   openSystemDialogue(def.name, cat, def.text || "...");
+}
+
+// ==================== MINIGAME DE PESCA: OPÇÃO C (CABO DE GUERRA DIRECIONAL) ====================
+function startFishingMinigame(waterType) {
+  const candidates = WORLD.items.filter(it => it.category === "Peixe / Coleta" && it.fish && (it.fish.waterType === "Ambos" || it.fish.waterType === waterType));
+  const pool = candidates.length ? candidates : WORLD.items.filter(it => it.category === "Peixe / Coleta");
+  const fishItem = pool[Math.floor(Math.random() * pool.length)] || FALLBACK_ITEMS.find(i => i.fish);
+  const f = fishItem.fish || { waterType, weight: 3, agility: 3, stamina: 3 };
+  const bioLvl = state.skills.biologia?.lvl || 1;
+
+  ui.fishing = {
+    item: fishItem,
+    weight: Number(f.weight) || 3,
+    agility: Number(f.agility) || 3,
+    stamina: Number(f.stamina) || 3,
+    bioLvl,
+    fishDir: Math.random() < 0.5 ? -1 : 1, // -1 esquerda, +1 direita
+    switchTimer: Math.max(0.65, 2.4 - (Number(f.agility) || 3) * 0.16),
+    fishX: 202,
+    progress: 26,
+    tension: 12,
+    fatigue: 0,
+    reeling: false,
+    bubbles: []
+  };
+  document.getElementById("fish-title").innerText = `🎣 ${fishItem.name}`;
+  document.getElementById("fish-meta").innerText = `${waterType} • Peso ${ui.fishing.weight} | Agil ${ui.fishing.agility} | Fôlego ${ui.fishing.stamina} • Bio Nv.${bioLvl}`;
+  document.getElementById("fishing-overlay").style.display = "block";
+}
+
+function endFishing(won, msg) {
+  const f = ui.fishing;
+  ui.fishing = null;
+  document.getElementById("fishing-overlay").style.display = "none";
+  if (won && f?.item) {
+    const xp = 18 + Math.round((f.weight + f.agility + f.stamina) * 2.5);
+    gainSkillXp("biologia", xp);
+    if (!addItemToInventory(f.item.id, 1)) {
+      spawnWorldDrop(f.item.id, 1, state.player.x + 17, state.player.y + 17);
+    }
+    showToast(`🎣 Capturou ${f.item.name}! (+${xp} XP Biologia)`);
+    saveGame();
+  } else if (msg) {
+    showToast(msg);
+  }
+}
+
+function updateFishing(dt) {
+  const f = ui.fishing; if (!f) return;
+  const skillBonus = 1 + (f.bioLvl - 1) * 0.035; // Biologia facilita controle e recolhimento
+
+  // Troca de direção baseada na Agilidade
+  f.switchTimer -= dt;
+  if (f.switchTimer <= 0) {
+    f.fishDir *= -1;
+    const baseInterval = Math.max(0.45, 2.45 - f.agility * 0.19);
+    f.switchTimer = baseInterval * (0.7 + Math.random() * 0.65);
+  }
+
+  // Fadiga do peixe baseada no Fôlego (stamina)
+  f.fatigue = Math.min(0.45, f.fatigue + dt * (0.045 / Math.max(1, f.stamina * 0.28)));
+  const effWeight = f.weight * (1 - f.fatigue);
+
+  const holdLeft = !!(keys["a"] || keys["arrowleft"]);
+  const holdRight = !!(keys["d"] || keys["arrowright"]);
+  const counterCorrect = (f.fishDir === 1 && holdLeft && !holdRight) || (f.fishDir === -1 && holdRight && !holdLeft);
+  const wrongDir = (f.fishDir === 1 && holdRight) || (f.fishDir === -1 && holdLeft);
+
+  if (f.reeling) {
+    if (counterCorrect) {
+      // Puxando certo: ganha progresso, tensão controlada
+      const reelSpeed = Math.max(10, (34 - effWeight * 2.3) * skillBonus);
+      f.progress += reelSpeed * dt;
+      f.tension += Math.max(4, (14 + effWeight * 1.9) / skillBonus) * dt;
+    } else if (wrongDir) {
+      // Puxando na direção errada: tensão dispara!
+      f.progress -= (8 + effWeight * 1.4) * dt;
+      f.tension += (48 + effWeight * 3.2) * dt;
+    } else {
+      // Recolhendo sem contrapeso: sobe tensão mais rápido e ganha pouco
+      f.progress += Math.max(3, (12 - effWeight * 1.1) * skillBonus) * dt;
+      f.tension += (34 + effWeight * 2.6) * dt;
+    }
+  } else {
+    // Dando folga na linha: alivia tensão, mas peixe pesado puxa de volta
+    f.tension = Math.max(0, f.tension - (38 * skillBonus) * dt);
+    const pullBack = counterCorrect ? (3 + effWeight * 0.5) : (8 + effWeight * 1.5);
+    f.progress -= pullBack * dt;
+  }
+
+  f.fishX = Math.max(48, Math.min(356, f.fishX + f.fishDir * (55 + f.agility * 9) * dt));
+  if (Math.random() < 0.35) f.bubbles.push({ x: f.fishX, y: 54 + (Math.random() - 0.5) * 14, r: 2 + Math.random() * 2.5, life: 0.6 });
+  f.bubbles.forEach(b => { b.y -= 28 * dt; b.life -= dt; });
+  f.bubbles = f.bubbles.filter(b => b.life > 0);
+
+  f.progress = Math.max(0, Math.min(100, f.progress));
+  f.tension = Math.max(0, Math.min(100, f.tension));
+
+  document.getElementById("fish-prog-bar").style.width = f.progress.toFixed(0) + "%";
+  document.getElementById("fish-prog-txt").innerText = f.progress.toFixed(0) + "%";
+  document.getElementById("fish-tens-bar").style.width = f.tension.toFixed(0) + "%";
+  document.getElementById("fish-tens-bar").style.background = f.tension > 75 ? "#c94a3c" : "#c98636";
+  document.getElementById("fish-tens-txt").innerText = f.tension.toFixed(0) + "%";
+
+  const reqKey = f.fishDir === 1 ? "A (←)" : "D (→)";
+  document.getElementById("fish-hint").innerHTML = counterCorrect
+    ? `<span style="color:#8ae0a5;">✔ Contrapeso certo (${reqKey})! Segure Espaço/Clique p/ puxar!</span>`
+    : `Peixe puxando p/ <strong>${f.fishDir === 1 ? "DIREITA →" : "← ESQUERDA"}</strong> — Segure <strong>${reqKey}</strong>!`;
+
+  drawFishingCanvas(f, counterCorrect);
+
+  if (f.progress >= 100) endFishing(true);
+  else if (f.tension >= 100) endFishing(false, "A linha estourou! Dê folga quando a tensão passar de 80%.");
+  else if (f.progress <= 0) endFishing(false, "O peixe escapou da linha!");
+}
+
+function drawFishingCanvas(f, counterCorrect) {
+  const cv = document.getElementById("fish-canvas"); if (!cv) return;
+  const g = cv.getContext("2d");
+  g.clearRect(0, 0, cv.width, cv.height);
+  // Ondas sutis
+  g.fillStyle = "#183340"; g.fillRect(0, 32, cv.width, 64);
+  g.strokeStyle = "rgba(180,220,235,0.18)";
+  for (let x = 0; x < cv.width; x += 48) {
+    const wy = 34 + Math.sin(ui.pulse * 1.8 + x * 0.05) * 2;
+    g.beginPath(); g.moveTo(x, wy); g.lineTo(x + 28, wy); g.stroke();
+  }
+  // Bolhas
+  g.fillStyle = "rgba(200,235,245,0.45)";
+  f.bubbles.forEach(b => { g.beginPath(); g.arc(b.x, b.y, b.r, 0, Math.PI * 2); g.fill(); });
+  // Linha da vara até o peixe
+  g.strokeStyle = f.tension > 75 ? "#f06e5e" : counterCorrect ? "#8ae0a5" : "#d9cfa8";
+  g.lineWidth = f.reeling ? 2.5 : 1.5;
+  g.beginPath(); g.moveTo(202, 4); g.lineTo(f.fishX, 58); g.stroke();
+  // Peixe (silhueta direcional)
+  g.save();
+  g.translate(f.fishX, 58);
+  if (f.fishDir === -1) g.scale(-1, 1);
+  g.fillStyle = "#c7a97b";
+  g.beginPath(); g.ellipse(0, 0, 16, 8, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.moveTo(-14, 0); g.lineTo(-24, -7); g.lineTo(-24, 7); g.closePath(); g.fill();
+  g.fillStyle = "#111"; g.fillRect(7, -3, 3, 3);
+  g.restore();
+  // Seta de direção do peixe
+  g.fillStyle = "#ffd9a8"; g.font = "bold 12px sans-serif";
+  g.fillText(f.fishDir === 1 ? "PEIXE →" : "← PEIXE", f.fishDir === 1 ? 326 : 16, 22);
 }
 
 function handleInteract() {
@@ -1076,9 +1691,11 @@ function handleInteract() {
   for (const f of getCurrentFurnitureList()) {
     if (Math.hypot(px - (f.x * 40 + 20), py - (f.y * 40 + 20)) < 56) {
       const def = WORLD.furniture.find(d => d.id === f.furnId);
-      if (def && !def.category.startsWith("Decoração") && !def.category.startsWith("Caminho")) { handleFurnitureCategory(def); return; }
+      if (def && !def.category.startsWith("Decoração") && !def.category.startsWith("Caminho")) { handleFurnitureCategory(def, f); return; }
     }
   }
+  const activeTool = getActiveHotbarToolInfo();
+  if (activeTool.kind !== "Mãos") useEquippedHotbarTool();
 }
 
 function addHearts(npc, amount) { state.hearts[npc.id] = Math.max(0, Math.min(getMaxHearts(npc), Number(((state.hearts[npc.id] || 0) + amount).toFixed(1)))); }
@@ -1125,7 +1742,17 @@ function closeDialogue() { ui.dialogueOpen = false; ui.dialogueNpc = null; docum
 function advanceDay(msg) {
   state.day++; state.totalDays = (state.totalDays || 1) + 1; state.talkedToday = {};
   if (state.day > 28) { state.day = 1; state.seasonIdx++; if (state.seasonIdx > 3) { state.seasonIdx = 0; state.year++; state.age++; } }
-  state.minutes = 7 * 60; saveGame(); updateHUD(); openSystemDialogue("Alojamento", "Amanhecer", msg);
+  state.minutes = 7 * 60;
+  state.hp = state.maxHp || 100;
+  state.energy = state.maxEnergy || 100;
+  state.exhausted = false;
+  // Seca o solo arado no amanhecer (exceto se estiver chovendo)
+  if (state.tilledSoil) {
+    Object.values(state.tilledSoil).forEach(mSoil => {
+      Object.values(mSoil).forEach(tile => { tile.watered = state.weather === "Chuva"; });
+    });
+  }
+  saveGame(); updateHUD(); openSystemDialogue("Alojamento", "Amanhecer", msg);
 }
 function getSkillCap() {
   if (state.phase !== "Sede") return 5; // Academia: Ciclos 1 a 3
@@ -1319,6 +1946,7 @@ function cancelHeldSlot() {
   if (!ui.heldSlot) return;
   const h = ui.heldSlot; ui.heldSlot = null;
   if (h.fromType === "slot" && !state.slots[h.fromKey]) state.slots[h.fromKey] = h.entry;
+  else if (h.fromType === "chest" && ui.activeChestKey && !getOrCreateChestData(ui.activeChestKey).slots[h.fromKey]) getOrCreateChestData(ui.activeChestKey).slots[h.fromKey] = h.entry;
   else if (h.fromType === "body" && !state.equipped[h.fromKey]) state.equipped[h.fromKey] = h.entry.id;
   else {
     const free = state.slots.findIndex((s, i) => i < state.bagSize && !s);
@@ -1463,6 +2091,22 @@ function renderHotbar() {
 function drawInvPaperDoll() {
   const cv = document.getElementById("inv-doll-canvas"); if (!cv) return;
   const g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height);
+  // Drops físicos no chão
+  for (const d of worldDrops) {
+    const def = WORLD.items.find(i => i.id === d.id);
+    const bob = d.z === 0 ? Math.sin(ui.pulse * 2 + d.x) * 2 : 0;
+    ctx.fillStyle = "rgba(0,0,0,0.38)";
+    ctx.beginPath(); ctx.ellipse(d.x, d.y + 8, 8, 4, 0, 0, Math.PI * 2); ctx.fill();
+    const img = def?.sprite ? spriteCache[def.sprite] : null;
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx.drawImage(img, d.x - 10, d.y - 10 - d.z + bob, 20, 20);
+    } else {
+      ctx.fillStyle = "#c7a97b";
+      ctx.fillRect(d.x - 6, d.y - 6 - d.z + bob, 12, 12);
+      ctx.strokeStyle = "#161817"; ctx.strokeRect(d.x - 6, d.y - 6 - d.z + bob, 12, 12);
+    }
+  }
+
   const sashInfo = getSashAppearance();
   drawPaperDoll(g, { ...WORLD.protagonist, sashColor: sashInfo.color || WORLD.protagonist.sashColor }, 4, 14, 76, 0, 0, false, ui.pulse, sashInfo.isCivil);
   const lbl = document.getElementById("inv-sash-lbl");
@@ -1502,15 +2146,28 @@ function renderInventory() {
   `;
   document.getElementById("inv-cap-lbl").innerText = `${used} / ${state.bagSize} slots usados`;
 
-  // Grade principal da mochila (slots 9..35)
-  const lockHints = { 1: "Bloqueado — Upgrade na Academia (+9)", 2: "Bloqueado — Upgrade I na Sede (+9)", 3: "Bloqueado — Upgrade II na Sede (+9)" };
-  document.getElementById("inv-backpack-grid").innerHTML = Array.from({ length: 27 }, (_, k) => {
-    const idx = 9 + k, locked = idx >= state.bagSize, entry = state.slots[idx];
-    const rowTier = Math.floor(idx / 9);
-    if (locked) return `<div class="inv-slot locked" onmouseenter="showSlotTooltip(null, event, '${lockHints[rowTier]}')" onmouseleave="hideTooltip()"><span class="slot-lock">🔒</span></div>`;
-    const isOrigin = ui.heldSlot && ui.heldSlot.fromType === "slot" && ui.heldSlot.fromKey === idx;
-    return `<div class="inv-slot ${isOrigin?'held-origin':''}" onclick="handleInvSlotClick(${idx}, event)" onmouseenter="showSlotTooltip(state.slots[${idx}], event)" onmouseleave="hideTooltip()">${renderSlotInnerHtml(entry)}</div>`;
-  }).join("");
+  // Grade da mochila: sem cadeados visíveis; expande de baixo para cima logo acima da Hotbar!
+  const extraRows = Math.max(0, Math.floor((state.bagSize - 9) / 9));
+  const wrap = document.getElementById("inv-backpack-wrap");
+  const sortBtn = document.getElementById("btn-sort-bag");
+  if (extraRows === 0) {
+    wrap.style.display = "none";
+    if (sortBtn) sortBtn.style.display = "none";
+  } else {
+    wrap.style.display = "block";
+    if (sortBtn) sortBtn.style.display = "inline-block";
+    // Linhas renderizadas de cima para baixo em ordem decrescente (row 3 -> row 2 -> row 1),
+    // fazendo a 1ª expansão (slots 9..17) aparecer logo acima da Hotbar!
+    const htmlRows = [];
+    for (let r = extraRows; r >= 1; r--) {
+      for (let c = 0; c < 9; c++) {
+        const idx = r * 9 + c, entry = state.slots[idx];
+        const isOrigin = ui.heldSlot && ui.heldSlot.fromType === "slot" && ui.heldSlot.fromKey === idx;
+        htmlRows.push(`<div class="inv-slot ${isOrigin?'held-origin':''}" onclick="handleInvSlotClick(${idx}, event)" onmouseenter="showSlotTooltip(state.slots[${idx}], event)" onmouseleave="hideTooltip()">${renderSlotInnerHtml(entry)}</div>`);
+      }
+    }
+    document.getElementById("inv-backpack-grid").innerHTML = htmlRows.join("");
+  }
 
   // Espelho da Hotbar (slots 0..8)
   document.getElementById("inv-hotbar-grid").innerHTML = Array.from({ length: 9 }, (_, idx) => {
@@ -1520,25 +2177,205 @@ function renderInventory() {
   }).join("");
 }
 
-function renderMapModal() {
+
+function handleTrashClick() {
+  if (!ui.heldSlot) { showToast("Pegue um item com o clique e clique na Lixeira para descartar."); return; }
+  const entry = ui.heldSlot.entry, def = getEntryDef(entry);
+  if (entry.kind === "equip") {
+    if (!confirm(`Tem certeza que deseja descartar permanentemente "${def?.name || entry.id}"?`)) return;
+  }
+  ui.heldSlot = null;
+  updateHeldCursorEl();
+  saveGame(); renderInventory(); renderHotbar();
+  showToast(`🗑 Descartado: ${def?.name || entry.id}`);
+}
+
+function getChestKey(mapId, x, y) { return `${mapId}_${x}_${y}`; }
+function getOrCreateChestData(key) {
+  state.chests = state.chests || {};
+  if (!state.chests[key]) state.chests[key] = { color: "#8c6d46", slots: Array(27).fill(null) };
+  if (!Array.isArray(state.chests[key].slots) || state.chests[key].slots.length !== 27) state.chests[key].slots = Array(27).fill(null);
+  return state.chests[key];
+}
+
+function openChestModal(furnEntry, def) {
+  if (!furnEntry) return;
+  const map = getCurrentMap();
+  const key = getChestKey(map.id, furnEntry.x, furnEntry.y);
+  ui.activeChestKey = key;
+  getOrCreateChestData(key);
+  closeModals();
+  ui.activeChestKey = key;
+  ui.modal = "modal-chest";
+  document.getElementById("chest-title").innerText = def?.name || "Baú";
+  renderChestModal();
+  document.getElementById("modal-chest").style.display = "block";
+}
+
+function setCurrentChestColor(hex) {
+  if (!ui.activeChestKey) return;
+  const ch = getOrCreateChestData(ui.activeChestKey);
+  ch.color = hex;
+  saveGame(); renderChestModal();
+}
+
+function stackIntoCurrentChest() {
+  if (!ui.activeChestKey) return;
+  ensureSlotsArray();
+  const ch = getOrCreateChestData(ui.activeChestKey);
+  const chestItemIds = new Set(ch.slots.filter(s => s && s.kind === "item").map(s => s.id));
+  let moved = 0;
+  for (let i = 0; i < state.bagSize; i++) {
+    const s = state.slots[i];
+    if (!s || s.kind !== "item" || !chestItemIds.has(s.id)) continue;
+    const maxS = getEntryMaxStack(s);
+    for (let j = 0; j < 27 && s.qty > 0; j++) {
+      const cs = ch.slots[j];
+      if (cs && cs.kind === "item" && cs.id === s.id && cs.qty < maxS) {
+        const add = Math.min(s.qty, maxS - cs.qty); cs.qty += add; s.qty -= add; moved += add;
+      }
+    }
+    for (let j = 0; j < 27 && s.qty > 0; j++) {
+      if (!ch.slots[j]) { ch.slots[j] = { kind: "item", id: s.id, qty: s.qty }; moved += s.qty; s.qty = 0; }
+    }
+    if (s.qty <= 0) state.slots[i] = null;
+  }
+  saveGame(); renderChestModal(); renderHotbar();
+  showToast(moved > 0 ? `↓ Empilhou ${moved} item(ns) no baú!` : "Nenhum item correspondente para empilhar.");
+}
+
+function handleChestSlotClick(area, idx, ev) {
+  if (!ui.activeChestKey) return;
+  ensureSlotsArray();
+  const ch = getOrCreateChestData(ui.activeChestKey);
+  const arr = area === "chest" ? ch.slots : state.slots;
+  const cur = arr[idx];
+
+  // Shift + Clique: transfere rápido entre Baú <-> Inventário
+  if (ev && ev.shiftKey && !ui.heldSlot && cur) {
+    const targetArr = area === "chest" ? state.slots : ch.slots;
+    const limit = area === "chest" ? state.bagSize : 27;
+    if (cur.kind === "item") {
+      const maxS = getEntryMaxStack(cur);
+      for (let j = 0; j < limit && cur.qty > 0; j++) {
+        const ts = targetArr[j];
+        if (ts && ts.kind === "item" && ts.id === cur.id && ts.qty < maxS) {
+          const add = Math.min(cur.qty, maxS - ts.qty); ts.qty += add; cur.qty -= add;
+        }
+      }
+    }
+    if (cur.qty > 0) {
+      for (let j = 0; j < limit; j++) {
+        if (!targetArr[j]) { targetArr[j] = cur; arr[idx] = null; break; }
+      }
+    } else arr[idx] = null;
+    saveGame(); renderChestModal(); renderHotbar(); return;
+  }
+
+  if (!ui.heldSlot) {
+    if (!cur) return;
+    ui.heldSlot = { entry: cur, fromType: area === "chest" ? "chest" : "slot", fromKey: idx };
+    arr[idx] = null;
+  } else {
+    const held = ui.heldSlot.entry;
+    if (!cur) {
+      arr[idx] = held; ui.heldSlot = null;
+    } else if (cur.kind === "item" && held.kind === "item" && cur.id === held.id) {
+      const maxS = getEntryMaxStack(cur), space = maxS - cur.qty;
+      if (space > 0) {
+        const move = Math.min(space, held.qty); cur.qty += move; held.qty -= move;
+        if (held.qty <= 0) ui.heldSlot = null;
+      } else { arr[idx] = held; ui.heldSlot.entry = cur; }
+    } else {
+      arr[idx] = held; ui.heldSlot = { entry: cur, fromType: area === "chest" ? "chest" : "slot", fromKey: idx };
+    }
+  }
+  updateHeldCursorEl(); saveGame(); renderChestModal(); renderHotbar();
+}
+
+function renderChestModal() {
+  if (!ui.activeChestKey) return;
+  ensureSlotsArray();
+  const ch = getOrCreateChestData(ui.activeChestKey);
+  document.getElementById("chest-swatches").innerHTML = CHEST_COLORS.map(hex =>
+    `<div class="chest-swatch ${ch.color === hex ? 'active' : ''}" style="background:${hex};" onclick="setCurrentChestColor('${hex}')" title="Pintar baú"></div>`
+  ).join("");
+  document.getElementById("chest-grid").innerHTML = ch.slots.map((entry, idx) => {
+    const isOrigin = ui.heldSlot && ui.heldSlot.fromType === "chest" && ui.heldSlot.fromKey === idx;
+    return `<div class="inv-slot ${isOrigin?'held-origin':''}" onclick="handleChestSlotClick('chest', ${idx}, event)" onmouseenter="showSlotTooltip(getOrCreateChestData(ui.activeChestKey).slots[${idx}], event)" onmouseleave="hideTooltip()">${renderSlotInnerHtml(entry)}</div>`;
+  }).join("");
+  // Mostra slots desbloqueados do jogador (mochila + hotbar)
+  const pHtml = [];
+  for (let i = 0; i < state.bagSize; i++) {
+    const entry = state.slots[i];
+    const isOrigin = ui.heldSlot && ui.heldSlot.fromType === "slot" && ui.heldSlot.fromKey === i;
+    pHtml.push(`<div class="inv-slot ${i < 9 ? 'hotbar-active' : ''} ${isOrigin?'held-origin':''}" onclick="handleChestSlotClick('player', ${i}, event)" onmouseenter="showSlotTooltip(state.slots[${i}], event)" onmouseleave="hideTooltip()">${i < 9 ? `<span class="slot-num">${i+1}</span>` : ''}${renderSlotInnerHtml(entry)}</div>`);
+  }
+  document.getElementById("chest-player-grid").innerHTML = pHtml.join("");
+}
+
+function regMapContainsPlayableMap(rmId, playableMapId, visited = new Set()) {
+  if (visited.has(rmId)) return false;
+  visited.add(rmId);
+  const rm = WORLD.regionalMaps.find(x => x.id === rmId);
+  if (!rm) return false;
+  for (const p of (rm.pins || [])) {
+    if (p.type === "map" && p.targetId === playableMapId) return true;
+    if (p.type === "regmap" && p.targetId && regMapContainsPlayableMap(p.targetId, playableMapId, visited)) return true;
+  }
+  return false;
+}
+
+function findBestRegMapForCurrentPos() {
+  const curId = state.currentMapId;
+  // Prioriza o mapa regional (sub-região/ilha) que contém diretamente o pino da sala atual
+  const direct = WORLD.regionalMaps.find(rm => (rm.pins || []).some(p => p.type === "map" && p.targetId === curId));
+  if (direct) return direct;
+  const general = WORLD.regionalMaps.find(rm => rm.level === "Geral");
+  return general || WORLD.regionalMaps[0];
+}
+
+function openRegionalMapView(rmId) {
+  ui.viewingRegMapId = rmId;
+  renderMapModal(false);
+}
+
+function renderMapModal(autoSelect = true) {
   const cur = getCurrentMap();
-  document.getElementById("map-modal-sub").innerText = `Região Atual: ${cur.region || "Nação da Caçada"} • Você está em: ${cur.name} (NPCs não são rastreados por GPS — use a rotina e o Sentido).`;
-  const sameRegion = WORLD.maps.filter(m => (m.region || "Nação da Caçada") === (cur.region || "Nação da Caçada"));
-  const list = sameRegion.length ? sameRegion : WORLD.maps;
-  document.getElementById("map-modal-content").innerHTML = list.map(m => {
-    const isCur = m.id === cur.id;
-    const exits = (m.doors || []).map(d => {
-      const target = WORLD.maps.find(x => x.id === d.targetMap);
-      return target ? target.name : d.targetMap;
-    });
-    return `<div class="map-node ${isCur?'current':''}">
-      <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-        <strong style="color:#c7a97b;">${isCur ? '📍 ' : ''}${m.name}</strong>
-        <span style="font-size:10px; color:#8f9b93;">${m.environment || "Externo"} • ${m.cols||20}×${m.rows||12}</span>
-      </div>
-      <div style="font-size:11px; color:#b8c2ba;">Conexões: ${exits.length ? exits.join(", ") : "Nenhuma porta configurada"}</div>
+  if (autoSelect || !ui.viewingRegMapId || !WORLD.regionalMaps.some(r => r.id === ui.viewingRegMapId)) {
+    ui.viewingRegMapId = findBestRegMapForCurrentPos()?.id || null;
+  }
+  const rm = WORLD.regionalMaps.find(r => r.id === ui.viewingRegMapId) || WORLD.regionalMaps[0];
+  if (!rm) return;
+
+  document.getElementById("map-modal-title").innerText = `Mapa — ${rm.name}`;
+  document.getElementById("rm-tabs").innerHTML = WORLD.regionalMaps.map(r => {
+    const isAct = r.id === rm.id;
+    const hasPlayer = (r.pins || []).some(p => p.type === "map" && p.targetId === cur.id);
+    return `<button class="small ${isAct ? 'primary' : ''}" onclick="openRegionalMapView('${r.id}')">${hasPlayer ? '📍 ' : ''}${r.name}</button>`;
+  }).join("");
+
+  const stage = document.getElementById("rm-stage");
+  stage.style.background = rm.bgColor || "#182832";
+  const bgHtml = rm.bgImage
+    ? `<img src="${resolveImageUrl(rm.bgImage)}" alt="${rm.name}">`
+    : `<div style="width:100%;height:100%;background:radial-gradient(circle at 50% 50%, rgba(255,255,255,0.06), transparent 72%);"></div>`;
+
+  const pinsHtml = (rm.pins || []).map(p => {
+    const isHereDirect = p.type === "map" && p.targetId === cur.id;
+    const isHereNested = p.type === "regmap" && p.targetId && regMapContainsPlayableMap(p.targetId, cur.id, new Set([rm.id]));
+    const isHere = isHereDirect || isHereNested;
+    const baseCol = p.type === "map" ? "#7be3a2" : p.type === "regmap" ? "#e8c07d" : "#9db8c9";
+    const clickAttr = p.type === "regmap" && p.targetId ? `onclick="openRegionalMapView('${p.targetId}')"` : "";
+    const titleAttr = p.type === "regmap" ? "Clique para abrir este mapa" : isHere ? "Você está aqui" : p.label;
+    return `<div class="rm-pin" style="left:${p.x}%; top:${p.y}%;" ${clickAttr} title="${titleAttr}">
+      <div class="rm-dot ${isHere ? 'here' : ''}" style="background:${baseCol};"></div>
+      <div class="rm-label ${isHere ? 'here' : ''}">${isHere ? '★ ' : ''}${p.label}${isHereDirect ? ' (Você)' : ''}</div>
     </div>`;
   }).join("");
+
+  stage.innerHTML = bgHtml + pinsHtml;
+  document.getElementById("map-modal-sub").innerText = `Local atual: ${cur.name} (${cur.region || "Nação da Caçada"}) • Clique nos pinos dourados para navegar entre o Mapa Geral e as Ilhas. NPCs não são rastreados por GPS.`;
 }
 function toggleSquadMember(id) { state.squadIds = state.squadIds || []; if (state.squadIds.includes(id)) state.squadIds = state.squadIds.filter(x => x !== id); else if (state.squadIds.length < 6) state.squadIds.push(id); renderRelations(); }
 function renderRelations() {
@@ -1651,6 +2488,7 @@ function refreshDevPanel() {
   document.getElementById("dev-debug-overlay").checked = ui.debugOverlay;
   ["Oeste","Sul","Norte","Leste"].forEach(n => { const el = document.getElementById("dev-nat-" + n); if (el) el.checked = (state.completedNations || []).includes(n); });
   document.getElementById("dev-tp-map").innerHTML = WORLD.maps.map(m => `<option value="${m.id}" ${m.id===state.currentMapId?'selected':''}>${m.name} (${m.cols||20}×${m.rows||12})</option>`).join("");
+  const wSel = document.getElementById("dev-water-type"); if (wSel) wSel.value = getCurrentMap().waterType || "Água Doce";
   document.getElementById("dev-item-sel").innerHTML = WORLD.items.map(i => `<option value="${i.id}">${i.name}</option>`).join("");
   const eqSel = document.getElementById("dev-eq-sel"); if (eqSel) eqSel.innerHTML = WORLD.equipments.map(e => `<option value="${e.id}">${e.name} (${e.slot})</option>`).join("");
   document.getElementById("dev-furn-sel").innerHTML = WORLD.furniture.map(f => `<option value="${f.id}">${f.name} [${f.environment}]</option>`).join("");
@@ -1659,7 +2497,7 @@ function refreshDevPanel() {
   document.getElementById("dev-skills-grid").innerHTML = SKILL_META.map(m => `
     <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; font-size:11px;">
       <span>${m.name.split(" ")[0]}</span>
-      <input type="number" min="1" max="50" value="${state.skills[m.id]?.lvl || 1}" style="width:52px; padding:2px 4px;" onchange="devSetSkill('${m.id}', this.value)">
+      <input type="number" min="1" max="50" value="${state.skills[m.id]?.lvl || 1}" style="width:52px; padding:2px 4px;" oninput="devSetSkill('${m.id}', this.value)" onchange="devSetSkill('${m.id}', this.value)">
     </div>`).join("");
   updateDevHostileCount();
 }
@@ -1675,6 +2513,17 @@ function devSetSkill(id, val) { state.skills[id] = { lvl: Math.max(1, Math.min(5
 function devSetAllSkills(lvl) { SKILL_META.forEach(m => state.skills[m.id] = { lvl, xp: 0 }); saveGame(); renderHotbar(); refreshDevPanel(); showToast(`Todas as skills em Nv. ${lvl}`); }
 function devSetCoins() { state.coins = Math.max(0, Number(document.getElementById("dev-coins").value) || 0); updateHUD(); saveGame(); }
 function devAddCoins(n) { state.coins += n; updateHUD(); saveGame(); renderHotbar(); refreshDevPanel(); }
+function devRestoreVitals() { state.hp = state.maxHp || 100; state.energy = state.maxEnergy || 100; state.exhausted = false; updateHUD(); saveGame(); showToast("HP e Energia restaurados para 100%!"); }
+function devDrainEnergy() { state.energy = 0; state.exhausted = true; updateHUD(); saveGame(); showToast("Energia zerada — Exaustão ativada!"); }
+function devSetMapWaterType(val) { getCurrentMap().waterType = val; showToast(`Água de ${getCurrentMap().name}: ${val}`); }
+function devGiveBlock1Kit() {
+  if ((state.bagSize || 9) < 18) state.bagSize = 18;
+  ["eq_lamina_treino", "eq_machado_basalto", "eq_picareta_ferro", "eq_foice_basalto", "eq_enxada_basalto", "eq_regador_basalto", "eq_vara_pesca"].forEach(id => {
+    if (!state.slots.some(s => s && s.kind === "equip" && s.id === id)) addEquipToInventory(id);
+  });
+  addItemToInventory("item_racao_campo", 5);
+  saveGame(); refreshDevPanel(); showToast("Kit de Ferramentas do Bloco 1 + Ração adicionados!");
+}
 function devToggleGod() { ui.godMode = document.getElementById("dev-god").checked; document.getElementById("dev-god-badge").style.display = ui.godMode ? "inline-block" : "none"; }
 function devSetBagSize(val) {
   state.bagSize = Number(val) || 9;
@@ -1738,6 +2587,75 @@ function devToggleNpcSquad() {
 }
 function startLegacyRun() { const coins = Math.round(state.coins * 0.5) + 50; state = createFreshState(coins, (state.legacyCount || 1) + 1, []); saveGame(); closeModals(); updateHUD(); snapCamera(); openSystemDialogue("Novo Legado", `Legado #${state.legacyCount}`, `Retorno ao 1º Ciclo com ${coins} moedas.`); }
 
+
+function drawToolSwing(ctx, px, py, size, dir, progress, toolKind) {
+  if (!toolKind || toolKind === "Mãos") return;
+  const cx = px + size / 2, cy = py + size * 0.58;
+  // Ângulo base pela direção: 0=baixo, 1=esq, 2=dir, 3=cima
+  const baseAngles = { 0: Math.PI * 0.5, 1: Math.PI, 2: 0, 3: -Math.PI * 0.5 };
+  const base = baseAngles[dir] ?? 0;
+  const sweep = (progress - 0.5) * 1.9; // arco de ~110 graus
+  const angle = base + sweep;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(angle);
+
+  // Rastro sutil de movimento
+  ctx.strokeStyle = "rgba(235, 225, 195, 0.32)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(0, 0, 22, -0.55, 0.05);
+  ctx.stroke();
+
+  // Cabo de madeira
+  ctx.fillStyle = "#7a5233";
+  ctx.fillRect(4, -2, 16, 4);
+
+  if (toolKind === "Machado") {
+    ctx.fillStyle = "#b8c0bc";
+    ctx.fillRect(15, -7, 7, 10);
+    ctx.fillStyle = "#e3e8e5";
+    ctx.fillRect(20, -6, 2, 8);
+  } else if (toolKind === "Picareta") {
+    ctx.fillStyle = "#9da8a6";
+    ctx.fillRect(16, -9, 4, 18);
+    ctx.fillStyle = "#d9e0de";
+    ctx.fillRect(18, -9, 3, 4);
+    ctx.fillRect(18, 5, 3, 4);
+  } else if (toolKind === "Foice") {
+    ctx.fillStyle = "#c8d1cd";
+    ctx.fillRect(16, -8, 4, 10);
+    ctx.fillRect(12, -10, 6, 3);
+  } else if (toolKind === "Enxada") {
+    ctx.fillStyle = "#9da8a6";
+    ctx.fillRect(16, -2, 4, 11);
+    ctx.fillStyle = "#cfd6d2";
+    ctx.fillRect(15, 7, 6, 3);
+  } else if (toolKind === "Regador") {
+    ctx.fillStyle = "#5c7a8a";
+    ctx.fillRect(10, -5, 10, 10);
+    ctx.fillStyle = "#8bc8e6";
+    ctx.fillRect(21, -2, 3, 2);
+    ctx.fillRect(23, 2, 3, 2);
+    ctx.fillRect(20, 5, 2, 2);
+  } else if (toolKind === "Vara") {
+    ctx.fillStyle = "#8a6642";
+    ctx.fillRect(4, -1, 24, 2);
+    ctx.strokeStyle = "rgba(220,235,245,0.65)";
+    ctx.beginPath(); ctx.moveTo(28, 0); ctx.lineTo(34, 10); ctx.stroke();
+  } else {
+    // Lâmina / Arma
+    ctx.fillStyle = "#4d453b";
+    ctx.fillRect(8, -5, 3, 10); // guarda
+    ctx.fillStyle = "#cfd6d2";
+    ctx.fillRect(11, -2.5, 17, 5);
+    ctx.fillStyle = "#f2f5f3";
+    ctx.fillRect(11, -1.5, 15, 2);
+  }
+  ctx.restore();
+}
+
 function draw() {
   const map = getCurrentMap(), cols = map.cols || 20, rows = map.rows || 12, mw = cols * 40, mh = rows * 40;
   ctx.fillStyle = "#0b0d0c"; ctx.fillRect(0, 0, 800, 480);
@@ -1772,6 +2690,28 @@ function draw() {
     ctx.fillStyle = "#d9c39c"; ctx.font = "10px sans-serif"; ctx.fillText(d.label, d.x * 40 + 2, d.y * 40 - 4);
   });
 
+  // Solo arado e regado (Enxada & Regador)
+  const mapSoil = state.tilledSoil?.[map.id] || {};
+  Object.entries(mapSoil).forEach(([k, tile]) => {
+    const [sx, sy] = k.split(",").map(Number);
+    ctx.fillStyle = tile.watered ? "#261b12" : "#423123";
+    ctx.fillRect(sx * 40 + 2, sy * 40 + 2, 36, 36);
+    ctx.fillStyle = tile.watered ? "#1a120c" : "#2e2117";
+    for (let row = 6; row <= 32; row += 8) ctx.fillRect(sx * 40 + 5, sy * 40 + row, 30, 3);
+    ctx.strokeStyle = tile.watered ? "rgba(110, 175, 210, 0.35)" : "rgba(199, 169, 123, 0.22)";
+    ctx.strokeRect(sx * 40 + 2.5, sy * 40 + 2.5, 35, 35);
+  });
+
+  // Destaque sutil do quadradinho alvo quando segurando Enxada ou Regador
+  const heldTool = getActiveHotbarToolInfo();
+  if (!ui.furnMode && !ui.modal && !ui.dialogueOpen && (heldTool.kind === "Enxada" || heldTool.kind === "Regador")) {
+    const [ftx, fty] = getFacingTile();
+    ctx.strokeStyle = heldTool.kind === "Regador" ? "rgba(120, 200, 235, 0.7)" : "rgba(215, 185, 130, 0.7)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(ftx * 40 + 2, fty * 40 + 2, 36, 36);
+    ctx.lineWidth = 1;
+  }
+
   // Mobílias de piso (Pathways)
   getCurrentFurnitureList().forEach(f => {
     const def = WORLD.furniture.find(d => d.id === f.furnId); if (!def || def.solid !== false) return;
@@ -1798,8 +2738,15 @@ function draw() {
   getCurrentFurnitureList().forEach(f => {
     const def = WORLD.furniture.find(d => d.id === f.furnId); if (def && def.solid === false) return;
     const img = def?.sprite ? spriteCache[def.sprite] : null;
-    if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img, f.x * 40 + 2, f.y * 40 + 2, 36, 36);
-    else { ctx.fillStyle = def?.color || "#7d5444"; ctx.fillRect(f.x * 40 + 4, f.y * 40 + 4, 32, 32); ctx.strokeStyle = "#e3c598"; ctx.strokeRect(f.x * 40 + 4, f.y * 40 + 4, 32, 32); }
+    const isChest = def?.category?.startsWith("Contêiner");
+    const chestCol = isChest ? (state.chests?.[getChestKey(map.id, f.x, f.y)]?.color || def?.color || "#8c6d46") : (def?.color || "#7d5444");
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx.drawImage(img, f.x * 40 + 2, f.y * 40 + 2, 36, 36);
+      if (isChest) { ctx.strokeStyle = chestCol; ctx.lineWidth = 2.5; ctx.strokeRect(f.x * 40 + 2, f.y * 40 + 2, 36, 36); ctx.lineWidth = 1; }
+    } else {
+      ctx.fillStyle = chestCol; ctx.fillRect(f.x * 40 + 4, f.y * 40 + 4, 32, 32);
+      ctx.strokeStyle = "#e3c598"; ctx.strokeRect(f.x * 40 + 4, f.y * 40 + 4, 32, 32);
+    }
     ctx.fillStyle = "#f2dec0"; ctx.font = "10px sans-serif"; ctx.fillText(def?.name || "Mobília", f.x * 40, f.y * 40 - 4);
   });
 
@@ -1827,7 +2774,27 @@ function draw() {
     ctx.fillStyle = "#dce0d7"; ctx.font = "11px sans-serif"; ctx.fillText(npc.name, rt.x - 2, rt.y - 4);
   }
 
-  const sashInfo = getSashAppearance(); drawPaperDoll(ctx, { ...WORLD.protagonist, sashColor: sashInfo.color || WORLD.protagonist.sashColor }, state.player.x, state.player.y, 34, state.player.dir, state.player.frame, state.player.moving, ui.pulse, sashInfo.isCivil);
+  // Drops físicos no chão
+  for (const d of worldDrops) {
+    const def = WORLD.items.find(i => i.id === d.id);
+    const bob = d.z === 0 ? Math.sin(ui.pulse * 2 + d.x) * 2 : 0;
+    ctx.fillStyle = "rgba(0,0,0,0.38)";
+    ctx.beginPath(); ctx.ellipse(d.x, d.y + 8, 8, 4, 0, 0, Math.PI * 2); ctx.fill();
+    const img = def?.sprite ? spriteCache[def.sprite] : null;
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx.drawImage(img, d.x - 10, d.y - 10 - d.z + bob, 20, 20);
+    } else {
+      ctx.fillStyle = "#c7a97b";
+      ctx.fillRect(d.x - 6, d.y - 6 - d.z + bob, 12, 12);
+      ctx.strokeStyle = "#161817"; ctx.strokeRect(d.x - 6, d.y - 6 - d.z + bob, 12, 12);
+    }
+  }
+
+  const sashInfo = getSashAppearance();
+  const pDir = ui.swing.active ? ui.swing.dir : state.player.dir;
+  if (ui.swing.active && pDir === 3) drawToolSwing(ctx, state.player.x, state.player.y, 34, pDir, ui.swing.timer / ui.swing.duration, ui.swing.toolKind);
+  drawPaperDoll(ctx, { ...WORLD.protagonist, sashColor: sashInfo.color || WORLD.protagonist.sashColor }, state.player.x, state.player.y, 34, pDir, state.player.frame, state.player.moving, ui.pulse, sashInfo.isCivil);
+  if (ui.swing.active && pDir !== 3) drawToolSwing(ctx, state.player.x, state.player.y, 34, pDir, ui.swing.timer / ui.swing.duration, ui.swing.toolKind);
 
   // Hostis ativos no mapa (spawnados via Dev ou futuros Setores)
   for (const h of activeHostiles) {
@@ -1914,6 +2881,17 @@ function updateHUD() {
   document.getElementById("hud-clock").innerText = `${hh}:${mm}`;
   document.getElementById("hud-phase").innerText = `${state.phase} • ${state.age} anos`;
   document.getElementById("hud-coins").innerText = `${state.coins} moedas`;
+  const hp = state.hp ?? 100, mhp = state.maxHp || 100, en = state.energy ?? 100, men = state.maxEnergy || 100;
+  document.getElementById("bar-hp").style.width = Math.max(0, Math.min(100, (hp / mhp) * 100)) + "%";
+  document.getElementById("txt-hp").innerText = `${Math.round(hp)}/${mhp}`;
+  const enBar = document.getElementById("bar-en");
+  enBar.style.width = Math.max(0, Math.min(100, (en / men) * 100)) + "%";
+  enBar.classList.toggle("exhausted", !!state.exhausted);
+  document.getElementById("txt-en").innerText = `${Math.round(en)}/${men}`;
+  document.getElementById("txt-exhausted").style.display = state.exhausted ? "inline" : "none";
+  const tool = getActiveHotbarToolInfo();
+  const extraEl = document.getElementById("txt-tool-extra");
+  if (extraEl) extraEl.innerText = tool.kind === "Regador" ? `💧 Regador: ${state.wateringCanWater ?? 20}/${state.wateringCanMax || 20}` : "";
 }
 
 function saveGame() { localStorage.setItem("prothelos_save_v6", JSON.stringify(state)); document.getElementById("status-msg").innerText = "Save atualizado!"; }

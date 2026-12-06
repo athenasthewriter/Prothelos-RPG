@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Estúdio Prothelos v3.8</title>
+  <title>Estúdio Prothelos v3.10</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { background: #111413; color: #d8dcd3; padding: 18px; max-width: 1280px; margin: 0 auto; }
@@ -135,7 +135,7 @@
 
 <header>
   <div>
-    <h1>ESTÚDIO PROTHELOS v3.8</h1>
+    <h1>ESTÚDIO PROTHELOS v3.10</h1>
     <div class="subtitle">Seres · Catálogo · Mundo · Modelos</div>
   </div>
   <div class="header-actions">
@@ -181,7 +181,8 @@
   <div class="nav-group" id="nav-mundo">
     <button type="button" class="nav-btn" id="btn-nav-mundo" onclick="toggleNavGroup('mundo', event)">Mundo<span id="lbl-nav-mundo"></span> ▾</button>
     <div class="nav-menu">
-      <div class="nav-item" id="tab-mapas" onclick="switchTab('mapas')">Mapas</div>
+      <div class="nav-item" id="tab-mapas" onclick="switchTab('mapas')">Mapas (Salas / Áreas)</div>
+      <div class="nav-item" id="tab-regmaps" onclick="switchTab('regmaps')">Mapas Regionais</div>
       <div class="nav-item" id="tab-objetos" onclick="switchTab('objetos')">Objetos de Mapa</div>
     </div>
   </div>
@@ -321,7 +322,7 @@
     <div class="grid-3">
       <div><label>ID Fixo</label><input id="item-id"></div>
       <div><label>Nome</label><input id="item-name"></div>
-      <div><label>Categoria</label><select id="item-cat" onchange="suggestItemStack()"></select></div>
+      <div><label>Categoria</label><select id="item-cat" onchange="suggestItemStack(); toggleFishSection()"></select></div>
     </div>
     <div class="grid-4">
       <div><label>Preço Base</label><input id="item-price" type="number" value="10" oninput="renderQualityPreview()"></div>
@@ -374,6 +375,28 @@
         <div class="preview-box" id="prev-item-move"><span class="subtitle">—</span></div>
         <input type="file" id="file-item-move" accept="image/png,image/webp" onchange="uploadAsset(event, 'item', 'moveSprite')">
         <div class="subtitle" id="lbl-item-move" style="margin-top:4px;">Sem arquivo</div>
+      </div>
+    </div>
+
+        <div id="fish-section" class="hidden">
+      <h3>2.5. Atributos de Pesca (Cabo de Guerra)</h3>
+      <div class="info-note">Define o comportamento deste peixe no minigame de Cabo de Guerra. Quanto maiores Peso, Agilidade e Fôlego, maior o desafio e o XP de Biologia.</div>
+      <div class="grid-4">
+        <div>
+          <label>Tipo de Água</label>
+          <select id="fish-water">
+            <option value="Água Doce">Água Doce</option>
+            <option value="Água Salgada">Água Salgada</option>
+            <option value="Ambos">Ambos</option>
+          </select>
+        </div>
+        <div><label>Peso / Resistência (1–10)</label><input id="fish-weight" type="number" min="1" max="10" value="3"></div>
+        <div><label>Agilidade / Trocas (1–10)</label><input id="fish-agility" type="number" min="1" max="10" value="3"></div>
+        <div><label>Fôlego / Estamina (1–10)</label><input id="fish-stamina" type="number" min="1" max="10" value="3"></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Região Principal</label><select id="fish-region"></select></div>
+        <div class="subtitle" style="padding-top:18px;">Dica: Peso 2–3 = leve • Peso 7–9 = pesado • Agilidade 7–9 = arisco.</div>
       </div>
     </div>
 
@@ -947,6 +970,10 @@
         <div><strong>Mapa Aberto na Aba Mapas</strong><div class="model-meta">Exporta o mapa atual já com paredes, água e portas pintadas na grade exata.</div></div>
         <div style="display:flex; gap:6px;"><button class="primary small" onclick="exportMapBlueprint()">⬇ Baixar Mapa Atual</button></div>
       </div>
+      <div class="model-card">
+        <div><strong>Mapa Regional / Ilha (Ilustração)</strong><div class="model-meta">720×420 px (sem grade de colisão)<br>Mapa geral do arquipélago, ilhas ou nações para pinos.</div></div>
+        <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlSingleTemplate('mapa_regional_720x420',720,420,'Mapa Regional 720×420')">⬇ Molde</button><button class="small" onclick="copyAiPrompt('mapa_regional')">📋 Prompt</button></div>
+      </div>
     </div>
 
     <h3>2. Personagens & Hostis</h3>
@@ -1019,6 +1046,72 @@
   </div>
 </div>
 
+<!-- ==================== ABA MAPAS REGIONAIS (GERAL / ILHAS + PINOS) ==================== -->
+<div id="view-regmaps" class="workspace hidden">
+  <div class="panel">
+    <button class="primary" style="width:100%; margin-bottom:10px;" onclick="newRegMap()">+ Novo Mapa Regional</button>
+    <div id="regmap-list" class="list-scroll"></div>
+    <div class="info-note" style="margin-top:10px;">
+      <strong>Como funciona no jogo [M]:</strong><br>
+      Crie um <strong>Mapa Geral</strong> (ex: Arquipélago) com pinos apontando para cada <strong>Ilha / Sub-região</strong>, e em cada ilha coloque pinos ligados às <strong>Salas/Áreas</strong> jogáveis. A posição da protagonista pisca automaticamente no pino certo!
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3 style="margin-top:0;">1. Dados do Mapa Regional</h3>
+    <div class="grid-4">
+      <div><label>ID Fixo</label><input id="rm-id" oninput="updateCurrentRegMapMeta()"></div>
+      <div><label>Nome</label><input id="rm-name" oninput="updateCurrentRegMapMeta()"></div>
+      <div><label>Região</label><select id="rm-region" onchange="updateCurrentRegMapMeta()"></select></div>
+      <div>
+        <label>Nível / Escala</label>
+        <select id="rm-level" onchange="updateCurrentRegMapMeta()">
+          <option value="Geral">Mapa Geral (Arquipélago / Nação)</option>
+          <option value="Sub-região">Ilha / Sub-região</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-3" style="align-items:end; margin-bottom:10px;">
+      <div><label>Imagem do Mapa Regional (720×420 .png/.webp)</label><input type="file" id="file-rm-bg" accept="image/png,image/webp,image/jpeg" onchange="uploadRegMapBg(event)"></div>
+      <div><label>Cor do Fundo / Mar (se sem imagem)</label><input type="color" id="rm-bg-color" value="#1b2a33" style="height:34px; padding:2px;" oninput="updateCurrentRegMapMeta()"></div>
+      <div style="display:flex; gap:6px; align-items:center; justify-content:space-between;">
+        <span class="subtitle" id="lbl-rm-bg" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Sem imagem</span>
+        <button class="danger small" onclick="clearRegMapBg()">Limpar</button>
+      </div>
+    </div>
+
+    <h3>2. Colocar Pinos (Clique na imagem abaixo)</h3>
+    <div class="sub-card">
+      <div class="grid-4" style="margin-bottom:0; align-items:end;">
+        <div>
+          <label>Tipo de Vínculo do Pino</label>
+          <select id="rm-pin-type" onchange="refreshRegMapTargetOpts()">
+            <option value="map">Sala / Área Jogável (posiciona a protagonista)</option>
+            <option value="regmap">Outro Mapa Regional (ex: clicar na ilha abre o zoom)</option>
+            <option value="poi">Apenas Rótulo / Ponto de Interesse</option>
+          </select>
+        </div>
+        <div><label>Destino Vinculado</label><select id="rm-pin-target"></select></div>
+        <div><label>Nome do Pino no Mapa</label><input id="rm-pin-label" placeholder="ex: Pátio da Academia"></div>
+        <div class="subtitle" style="padding-bottom:6px;">👆 Clique no mapa abaixo para marcar</div>
+      </div>
+    </div>
+
+    <div style="background:#0c0f0e; border:2px solid #3c4741; border-radius:3px; padding:6px; display:inline-block;">
+      <canvas id="regmap-canvas" width="720" height="420" style="display:block; max-width:100%; cursor:crosshair;"></canvas>
+    </div>
+
+    <h3>3. Pinos Cadastrados neste Mapa</h3>
+    <div id="rm-pins-list" class="placed-list"></div>
+
+    <div class="actions-row">
+      <button class="danger" onclick="deleteCurrentRegMap()">Excluir Mapa Regional</button>
+      <span class="subtitle">Clique em "☁ Salvar no GitHub" no topo para gravar tudo.</span>
+    </div>
+  </div>
+</div>
+
 <!-- ==================== ABA MAPAS (TAMANHO LIVRE + MOLDE IA + RETÂNGULO) ==================== -->
 <div id="view-mapas" class="workspace hidden">
   <div class="panel">
@@ -1035,6 +1128,10 @@
       <div><label>Nome</label><input id="map-name" oninput="updateCurrentMapMeta()"></div>
       <div><label>Localização</label><select id="map-region" onchange="updateCurrentMapMeta()"></select></div>
       <div><label>Ambiente</label><select id="map-env" onchange="updateCurrentMapMeta()"><option value="Externo">Externo</option><option value="Interno">Interno</option></select></div>
+    </div>
+    <div class="grid-4" style="margin-bottom:8px;">
+      <div><label>Tipo de Água (Pesca)</label><select id="map-water-type" onchange="updateCurrentMapMeta()"><option value="Água Doce">Água Doce</option><option value="Água Salgada">Água Salgada</option></select></div>
+      <div style="grid-column:span 3; display:flex; align-items:center; padding-top:14px;"><span class="subtitle">Define quais espécies de peixes podem ser pescadas nos tiles de água deste mapa.</span></div>
     </div>
 
     <!-- Tamanho Predefinido / Livre (Quadradinho fixo 40x40) -->
@@ -1319,7 +1416,12 @@ const DEFAULT_ITEMS = [
   { id: "item_resina", name: "Resina de Pinheiro", category: "Material", price: 12, durability: 0, effectType: "Alquimia", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Seiva densa usada pela Viridis." },
   { id: "item_amostra_quitina", name: "Placa de Quitina Biológica", category: "Material", price: 28, durability: 0, effectType: "Alquimia", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Amostra resistente coletada de Rastejadores de Quitina. Comprada pela Viridis e Aurantius." },
   { id: "item_espora_ossea", name: "Espora Óssea Afiada", category: "Material", price: 65, durability: 0, effectType: "Forja", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Osso fundido de Pescador de Aço, usado na forja de lâminas." },
-  { id: "item_sucata_liga", name: "Sucata de Liga Naval", category: "Material", price: 140, durability: 0, effectType: "Forja", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Aço recuperado incrustado em Golens de Sucata." }
+  { id: "item_sucata_liga", name: "Sucata de Liga Naval", category: "Material", price: 140, durability: 0, effectType: "Forja", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Aço recuperado incrustado em Golens de Sucata." },
+  { id: "item_racao_campo", name: "Ração de Campo", category: "Alimento", price: 25, durability: 0, effectType: "Energia", effectVal: "+35", effect: "Energia +35", stackable: true, maxStack: 99, giftable: true, description: "Ração compacta da Academia. Restaura 35 de Energia." },
+  { id: "peixe_lambari_cinza", name: "Lambari-de-Cinza", category: "Peixe / Coleta", price: 18, durability: 0, effectType: "Energia", effectVal: "+15", effect: "Energia +15", stackable: true, maxStack: 99, giftable: true, description: "Peixe pequeno e calmo de lagoas vulcânicas. Ideal para iniciantes.", fish: { waterType: "Água Doce", weight: 2, agility: 3, stamina: 2, region: "Nação da Caçada" } },
+  { id: "peixe_truta_basalto", name: "Truta-de-Basalto", category: "Peixe / Coleta", price: 42, durability: 0, effectType: "Energia", effectVal: "+25", effect: "Energia +25", stackable: true, maxStack: 99, giftable: true, description: "Muito ágil: muda de direção em fintas rápidas nas correntezas.", fish: { waterType: "Água Doce", weight: 4, agility: 8, stamina: 4, region: "Nação da Caçada" } },
+  { id: "peixe_robalo_uivantes", name: "Robalo-dos-Uivantes", category: "Peixe / Coleta", price: 75, durability: 0, effectType: "Energia", effectVal: "+40", effect: "Energia +40", stackable: true, maxStack: 99, giftable: true, description: "Peixe costeiro pesado e teimoso que testa a resistência da linha.", fish: { waterType: "Água Salgada", weight: 8, agility: 4, stamina: 7, region: "Nação da Caçada" } },
+  { id: "peixe_enguia_termal", name: "Enguia-Geotérmica", category: "Peixe / Coleta", price: 130, durability: 0, effectType: "Energia", effectVal: "+55", effect: "Energia +55", stackable: true, maxStack: 99, giftable: true, description: "Espécie rara de águas aquecidas por fumarolas. Ágil, pesada e incansável.", fish: { waterType: "Ambos", weight: 7, agility: 9, stamina: 8, region: "Nação da Caçada" } }
 ];
 
 const DEFAULT_CREATURES = [
@@ -1365,7 +1467,11 @@ const DEFAULT_FURNITURE = [
 ];
 const DEFAULT_EQUIPMENTS = [
   { id: "eq_machado_basalto", name: "Machado de Basalto", slot: "Ferramenta", damage: 8, defense: 0, dmgType: "Corte / Obsidiana", range: 44, price: 45, durability: 120, bonus: "Derruba árvores e coleta madeira", hasQuality: true, craftable: true, description: "Ferramenta básica forjada na Ilha da Academia.", sprite: "", animSprite: "", craft: { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 55, recipe: [{ itemId: "item_madeira", qty: 3 }] } },
-  { id: "eq_picareta_ferro", name: "Picareta de Ferro", slot: "Ferramenta", damage: 9, defense: 0, dmgType: "Impacto", range: 44, price: 55, durability: 120, bonus: "Quebra rochas, minérios e sucata", hasQuality: true, craftable: true, description: "Picareta resistente para extração mineral.", sprite: "", animSprite: "", craft: { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 55, recipe: [{ itemId: "item_madeira", qty: 2 }] } },
+  { id: "eq_picareta_ferro", name: "Picareta de Basalto", slot: "Ferramenta", damage: 9, defense: 0, dmgType: "Impacto", range: 44, price: 45, durability: 0, bonus: "Quebra rochas, minérios e sucata", hasQuality: true, craftable: true, description: "Picareta básica de basalto para extração mineral.", sprite: "", animSprite: "", craft: { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 55, recipe: [{ itemId: "item_madeira", qty: 2 }] } },
+  { id: "eq_foice_basalto", name: "Foice de Basalto", slot: "Ferramenta", damage: 6, defense: 0, dmgType: "Corte / Obsidiana", range: 48, price: 35, durability: 0, bonus: "Corta mato e ervas sem gastar energia", hasQuality: true, craftable: true, description: "Foice leve para roçar mato e colher fibras.", sprite: "", animSprite: "", craft: { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 50, recipe: [{ itemId: "item_madeira", qty: 2 }] } },
+  { id: "eq_enxada_basalto", name: "Enxada de Basalto", slot: "Ferramenta", damage: 5, defense: 0, dmgType: "Impacto", range: 44, price: 40, durability: 0, bonus: "Ara o solo externo para cultivo", hasQuality: true, craftable: true, description: "Enxada simples para preparar terraços e canteiros.", sprite: "", animSprite: "", craft: { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 50, recipe: [{ itemId: "item_madeira", qty: 2 }] } },
+  { id: "eq_regador_basalto", name: "Regador de Basalto", slot: "Ferramenta", damage: 0, defense: 0, dmgType: "Nenhum", range: 44, price: 40, durability: 0, bonus: "Rega solo arado (20 cargas; enche na água)", hasQuality: true, craftable: true, description: "Recipiente de pedra e metal para regar cultivos.", sprite: "", animSprite: "", craft: { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 50, recipe: [{ itemId: "item_madeira", qty: 2 }] } },
+  { id: "eq_vara_pesca", name: "Vara de Pesca Simples", slot: "Ferramenta", damage: 0, defense: 0, dmgType: "Nenhum", range: 56, price: 50, durability: 0, bonus: "Pesca em água doce e salgada (Cabo de Guerra)", hasQuality: true, craftable: true, description: "Vara flexível usada nas lagoas e encostas do arquipélago.", sprite: "", animSprite: "", craft: { skill: "oficio", minLevel: 1, minigame: "nenhum", minScore: 0, recipe: [{ itemId: "item_madeira", qty: 3 }] } },
   { id: "eq_lamina_treino", name: "Lâmina de Treino", slot: "Arma", damage: 14, defense: 0, dmgType: "Corte / Obsidiana", range: 52, price: 70, durability: 150, bonus: "+10% XP em duelos da Academia", hasQuality: true, craftable: true, description: "Lâmina balanceada usada nos primeiros ciclos da Academia.", sprite: "", animSprite: "", craft: { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 60, recipe: [{ itemId: "item_madeira", qty: 2 }] } },
   { id: "eq_botas_isolantes", name: "Botas de Solado Isolante", slot: "Botas", damage: 0, defense: 4, dmgType: "Nenhum", range: 0, price: 95, durability: 200, bonus: "-20% sobrecarga do Sentido", hasQuality: true, craftable: true, description: "Solado de borracha e couro tratado que reduz interferência bioelétrica do solo.", sprite: "", animSprite: "", craft: { skill: "engenharia", minLevel: 2, minigame: "engenharia", minScore: 60, recipe: [{ itemId: "item_resina", qty: 2 }] } },
   { id: "eq_colete_academia", name: "Colete Tático da Academia", slot: "Peitoral", damage: 0, defense: 6, dmgType: "Nenhum", range: 0, price: 110, durability: 220, bonus: "Proteção leve padrão dos aprendizes", hasQuality: true, craftable: false, description: "Colete de couro reforçado entregue no 1º Ciclo.", sprite: "", animSprite: "", craft: { skill: "oficio", minLevel: 1, minigame: "nenhum", minScore: 0, recipe: [] } }
@@ -1408,8 +1514,36 @@ const DEFAULT_MAPS = [
   }
 ];
 
-let npcs = [], items = structuredClone(DEFAULT_ITEMS), equipments = structuredClone(DEFAULT_EQUIPMENTS), furniture = structuredClone(DEFAULT_FURNITURE), mapObjects = structuredClone(DEFAULT_MAP_OBJECTS), creatures = structuredClone(DEFAULT_CREATURES), maps = structuredClone(DEFAULT_MAPS), protagonist = structuredClone(DEFAULT_PROTAG);
-let selectedNpcIdx = -1, selectedItemIdx = 0, selectedEqIdx = 0, selectedFurnIdx = 0, selectedObjIdx = 0, selectedCrIdx = 0, selectedMapIdx = 0;
+const DEFAULT_REGIONAL_MAPS = [
+  {
+    id: "reg_arquipelago_geral", name: "Arquipélago da Caçada (Geral)", region: "Nação da Caçada", level: "Geral",
+    bgColor: "#182832", bgImage: "",
+    pins: [
+      { id: "pin_academia", label: "Ilha da Academia", type: "regmap", targetId: "reg_ilha_academia", x: 30, y: 58 },
+      { id: "pin_sede", label: "Ilha da Sede", type: "regmap", targetId: "reg_ilha_sede", x: 56, y: 42 },
+      { id: "pin_specula", label: "Specula (Contenção / Prisão)", type: "poi", targetId: "", x: 76, y: 28 },
+      { id: "pin_nascens", label: "Nascens (Ilha Vulcânica)", type: "poi", targetId: "", x: 74, y: 72 }
+    ]
+  },
+  {
+    id: "reg_ilha_academia", name: "Ilha da Academia", region: "Nação da Caçada", level: "Sub-região",
+    bgColor: "#1f2e25", bgImage: "",
+    pins: [
+      { id: "pin_patio", label: "Pátio da Academia", type: "map", targetId: "patio_academia", x: 48, y: 55 },
+      { id: "pin_aloj", label: "Alojamentos", type: "map", targetId: "alojamento", x: 28, y: 46 },
+      { id: "pin_voltar_arq", label: "← Porto (Ver Arquipélago)", type: "regmap", targetId: "reg_arquipelago_geral", x: 14, y: 80 }
+    ]
+  },
+  {
+    id: "reg_ilha_sede", name: "Ilha da Sede", region: "Nação da Caçada", level: "Sub-região",
+    bgColor: "#262a26", bgImage: "",
+    pins: [
+      { id: "pin_porto_sede", label: "← Porto (Ver Arquipélago)", type: "regmap", targetId: "reg_arquipelago_geral", x: 16, y: 78 }
+    ]
+  }
+];
+let npcs = [], items = structuredClone(DEFAULT_ITEMS), equipments = structuredClone(DEFAULT_EQUIPMENTS), furniture = structuredClone(DEFAULT_FURNITURE), mapObjects = structuredClone(DEFAULT_MAP_OBJECTS), creatures = structuredClone(DEFAULT_CREATURES), maps = structuredClone(DEFAULT_MAPS), regionalMaps = structuredClone(DEFAULT_REGIONAL_MAPS), protagonist = structuredClone(DEFAULT_PROTAG);
+let selectedNpcIdx = -1, selectedItemIdx = 0, selectedEqIdx = 0, selectedFurnIdx = 0, selectedObjIdx = 0, selectedCrIdx = 0, selectedMapIdx = 0, selectedRegMapIdx = 0;
 let pendingImages = {}, isDirty = false;
 let currentTraits = [], currentSkills = {}, currentSchedule = [], currentDialogues = [], currentRecipe = [], currentEqRecipe = [], currentFurnRecipe = [], currentObjDrops = [], currentCrDrops = [];
 let previewAnimTimer = null, crPreviewAnimTimer = null, protagAnimMoving = true, protagTick = 0;
@@ -1436,7 +1570,8 @@ function initStaticUI() {
   populateSelect("npc-aff", AFFILIATIONS); populateSelect("f-npc-aff", AFFILIATIONS, true);
   populateSelect("npc-region", LOCATIONS); populateSelect("f-npc-region", LOCATIONS, true);
   populateSelect("map-region", LOCATIONS);
-  populateSelect("item-cat", ITEM_CATEGORIES); populateSelect("f-item-cat", ITEM_CATEGORIES, true);
+  populateSelect("rm-region", LOCATIONS);
+  populateSelect("item-cat", ITEM_CATEGORIES); populateSelect("f-item-cat", ITEM_CATEGORIES, true); populateSelect("fish-region", LOCATIONS);
   populateSelect("furn-cat", FURN_CATEGORIES); populateSelect("f-furn-cat", FURN_CATEGORIES, true);
   populateSelect("eq-slot", EQUIP_SLOTS); populateSelect("f-eq-slot", EQUIP_SLOTS, true);
   populateSelect("obj-cat", MAP_OBJ_CATEGORIES); populateSelect("f-obj-cat", MAP_OBJ_CATEGORIES, true);
@@ -1452,6 +1587,7 @@ function initStaticUI() {
   renderCreatureList(); selectCreature(0);
   loadProtagToForm();
   renderMapList(); selectMap(0);
+  renderRegMapList(); selectRegMap(0);
 }
 
 function defaultSkillsObj(isApp = true) { const o = {}; SKILLS_META.forEach(s => o[s.id] = { base: isApp ? 1 : 5, growth: isApp ? 1 : 0 }); return o; }
@@ -1498,7 +1634,7 @@ function normalizeItem(it) {
   const cat = ITEM_CATEGORIES.includes(it.category) ? it.category : "Material";
   const defStackable = !["Arma","Armadura / Roupa","Bolsa / Mochila","Ferramenta"].includes(cat);
   const defMax = !defStackable ? 1 : cat === "Material" ? 999 : 99;
-  return { id: it.id || "item_sem_id", name: it.name || "Novo Item", category: cat, price: Number(it.price) || 0, durability: Number(it.durability) || 0, effectType: it.effectType || "Nenhum", effectVal: it.effectVal || it.effect || "", effect: it.effect || "", stackable: it.stackable ?? defStackable, maxStack: Number(it.maxStack) || defMax, giftable: it.giftable ?? true, giftLove: it.giftLove || "", giftHate: it.giftHate || "", hasQuality: !!it.hasQuality, craftable: !!it.craftable, craft: it.craft || { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 60, recipe: [] }, sprite: it.sprite || "", moveSprite: it.moveSprite || "", description: it.description || "" };
+  return { id: it.id || "item_sem_id", name: it.name || "Novo Item", category: cat, price: Number(it.price) || 0, durability: Number(it.durability) || 0, effectType: it.effectType || "Nenhum", effectVal: it.effectVal || it.effect || "", effect: it.effect || "", stackable: it.stackable ?? defStackable, maxStack: Number(it.maxStack) || defMax, giftable: it.giftable ?? true, giftLove: it.giftLove || "", giftHate: it.giftHate || "", hasQuality: !!it.hasQuality, craftable: !!it.craftable, craft: it.craft || { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 60, recipe: [] }, sprite: it.sprite || "", moveSprite: it.moveSprite || "", description: it.description || "", fish: it.fish ? { waterType: it.fish.waterType || "Água Doce", weight: Math.min(10, Math.max(1, Number(it.fish.weight) || 3)), agility: Math.min(10, Math.max(1, Number(it.fish.agility) || 3)), stamina: Math.min(10, Math.max(1, Number(it.fish.stamina) || 3)), region: LOCATIONS.includes(it.fish.region) ? it.fish.region : "Nação da Caçada" } : null };
 }
 function normalizeFurniture(f) {
   const cat = FURN_CATEGORIES.includes(f.category) ? f.category : "Decoração Pura";
@@ -1544,11 +1680,22 @@ function normalizeCreature(c) {
     drops: Array.isArray(c.drops) ? c.drops : []
   };
 }
+function normalizeRegMap(rm) {
+  const rawReg = OLD_LOC_MAP[rm.region] || rm.region || "Nação da Caçada";
+  return {
+    id: rm.id || "reg_mapa_novo", name: rm.name || "Mapa Regional",
+    region: LOCATIONS.includes(rawReg) ? rawReg : "Nação da Caçada",
+    level: rm.level === "Geral" ? "Geral" : "Sub-região",
+    bgColor: rm.bgColor || "#182832", bgImage: rm.bgImage || "",
+    pins: Array.isArray(rm.pins) ? rm.pins : []
+  };
+}
 function normalizeMap(m) {
   return {
     id: m.id || "mapa_sem_id", name: m.name || "Mapa",
     region: OLD_LOC_MAP[m.region] || m.region || "Nação da Caçada",
     environment: m.environment || (m.id === "alojamento" ? "Interno" : "Externo"),
+    waterType: m.waterType === "Água Salgada" ? "Água Salgada" : "Água Doce",
     cols: Math.max(10, Math.min(60, Number(m.cols) || 20)),
     rows: Math.max(8, Math.min(40, Number(m.rows) || 12)),
     ambience: m.ambience || "Nenhum", floorColor: m.floorColor || "#242925", bgImage: m.bgImage || "",
@@ -1583,9 +1730,9 @@ async function connectAndLoad() {
   localStorage.setItem("prothelos_gh_config", JSON.stringify(c));
   setStatus("Carregando da nuvem...");
   try {
-    const [npcF, itemF, eqF, furnF, objF, crF, mapF, protagF] = await Promise.all([
+    const [npcF, itemF, eqF, furnF, objF, crF, mapF, rmF, protagF] = await Promise.all([
       ghGetFile("dados/npcs.json"), ghGetFile("dados/itens.json"), ghGetFile("dados/equipamentos.json"), ghGetFile("dados/mobilia.json"),
-      ghGetFile("dados/objetos.json"), ghGetFile("dados/criaturas.json"), ghGetFile("dados/mapas.json"), ghGetFile("dados/protagonista.json")
+      ghGetFile("dados/objetos.json"), ghGetFile("dados/criaturas.json"), ghGetFile("dados/mapas.json"), ghGetFile("dados/mapas_regionais.json"), ghGetFile("dados/protagonista.json")
     ]);
     npcs = npcF ? JSON.parse(base64ToUtf8(npcF.content)).map(normalizeNpc) : [];
     items = itemF ? JSON.parse(base64ToUtf8(itemF.content)).map(normalizeItem) : structuredClone(DEFAULT_ITEMS);
@@ -1594,12 +1741,13 @@ async function connectAndLoad() {
     mapObjects = objF ? JSON.parse(base64ToUtf8(objF.content)).map(normalizeMapObj) : structuredClone(DEFAULT_MAP_OBJECTS);
     creatures = crF ? JSON.parse(base64ToUtf8(crF.content)).map(normalizeCreature) : structuredClone(DEFAULT_CREATURES);
     maps = mapF ? JSON.parse(base64ToUtf8(mapF.content)).map(normalizeMap) : structuredClone(DEFAULT_MAPS);
+    regionalMaps = rmF ? JSON.parse(base64ToUtf8(rmF.content)).map(normalizeRegMap) : structuredClone(DEFAULT_REGIONAL_MAPS);
     protagonist = protagF ? { ...DEFAULT_PROTAG, ...JSON.parse(base64ToUtf8(protagF.content)) } : structuredClone(DEFAULT_PROTAG);
 
     pendingImages = {}; markDirty(false);
     document.getElementById("config-panel").classList.add("hidden");
-    refreshRoleFilter(); renderNpcList(); renderItemList(); renderEquipList(); renderFurnitureList(); renderMapObjList(); renderCreatureList(); loadProtagToForm(); renderMapList();
-    if (npcs.length) selectNpc(0); if (items.length) selectItem(0); if (equipments.length) selectEquip(0); if (furniture.length) selectFurniture(0); if (mapObjects.length) selectMapObject(0); if (creatures.length) selectCreature(0); if (maps.length) selectMap(0);
+    refreshRoleFilter(); renderNpcList(); renderItemList(); renderEquipList(); renderFurnitureList(); renderMapObjList(); renderCreatureList(); loadProtagToForm(); renderMapList(); renderRegMapList();
+    if (npcs.length) selectNpc(0); if (items.length) selectItem(0); if (equipments.length) selectEquip(0); if (furniture.length) selectFurniture(0); if (mapObjects.length) selectMapObject(0); if (creatures.length) selectCreature(0); if (maps.length) selectMap(0); if (regionalMaps.length) selectRegMap(0);
     setStatus(`✔ Conectado! ${npcs.length} NPCs, ${items.length} itens, ${furniture.length} mobílias, ${mapObjects.length} objetos, ${creatures.length} hostis e ${maps.length} mapas.`);
   } catch (e) { setStatus("Erro: " + e.message); }
 }
@@ -1615,16 +1763,17 @@ async function saveAllToGitHub() {
 
   setStatus("Salvando na nuvem...");
   try {
-    for (const [path, b64] of Object.entries(pendingImages)) { setStatus(`Enviando imagem: ${path}...`); await ghPutFile(path, b64, `Estúdio v3.8: upload ${path}`); }
+    for (const [path, b64] of Object.entries(pendingImages)) { setStatus(`Enviando imagem: ${path}...`); await ghPutFile(path, b64, `Estúdio v3.10: upload ${path}`); }
     pendingImages = {};
-    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v3.8: NPCs");
-    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v3.8: Itens");
-    await ghPutFile("dados/equipamentos.json", utf8ToBase64(JSON.stringify(equipments, null, 2)), "Estúdio v3.8: Equipamentos");
-    await ghPutFile("dados/mobilia.json", utf8ToBase64(JSON.stringify(furniture, null, 2)), "Estúdio v3.8: Mobília");
-    await ghPutFile("dados/objetos.json", utf8ToBase64(JSON.stringify(mapObjects, null, 2)), "Estúdio v3.8: Objetos");
-    await ghPutFile("dados/criaturas.json", utf8ToBase64(JSON.stringify(creatures, null, 2)), "Estúdio v3.8: Hostis");
-    await ghPutFile("dados/protagonista.json", utf8ToBase64(JSON.stringify(protagonist, null, 2)), "Estúdio v3.8: Protagonista");
-    await ghPutFile("dados/mapas.json", utf8ToBase64(JSON.stringify(maps, null, 2)), "Estúdio v3.8: Mapas");
+    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v3.10: NPCs");
+    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v3.10: Itens");
+    await ghPutFile("dados/equipamentos.json", utf8ToBase64(JSON.stringify(equipments, null, 2)), "Estúdio v3.10: Equipamentos");
+    await ghPutFile("dados/mobilia.json", utf8ToBase64(JSON.stringify(furniture, null, 2)), "Estúdio v3.10: Mobília");
+    await ghPutFile("dados/objetos.json", utf8ToBase64(JSON.stringify(mapObjects, null, 2)), "Estúdio v3.10: Objetos");
+    await ghPutFile("dados/criaturas.json", utf8ToBase64(JSON.stringify(creatures, null, 2)), "Estúdio v3.10: Hostis");
+    await ghPutFile("dados/protagonista.json", utf8ToBase64(JSON.stringify(protagonist, null, 2)), "Estúdio v3.10: Protagonista");
+    await ghPutFile("dados/mapas.json", utf8ToBase64(JSON.stringify(maps, null, 2)), "Estúdio v3.10: Mapas");
+    await ghPutFile("dados/mapas_regionais.json", utf8ToBase64(JSON.stringify(regionalMaps, null, 2)), "Estúdio v3.10: Mapas Regionais");
     markDirty(false);
     setStatus(`✔ Tudo salvo no GitHub!`);
   } catch (e) { setStatus("Erro ao salvar: " + e.message); }
@@ -1638,6 +1787,7 @@ const TAB_META = {
   equip: { group: "catalogo", label: "Equipamentos" },
   mobilia: { group: "catalogo", label: "Mobília" },
   mapas: { group: "mundo", label: "Mapas" },
+  regmaps: { group: "mundo", label: "Mapas Regionais" },
   objetos: { group: "mundo", label: "Objetos de Mapa" },
   modelos: { group: null, label: "Modelos" }
 };
@@ -1671,6 +1821,7 @@ function switchTab(tab) {
     if (lbl) lbl.innerText = isAct ? `: ${TAB_META[tab].label}` : "";
   });
   if (tab === "mapas") { renderMapList(); renderPlacedLists(); drawMapEditor(); }
+  if (tab === "regmaps") { renderRegMapList(); refreshRegMapTargetOpts(); drawRegMapEditor(); }
   if (tab === "npcs") renderSchedule();
   if (tab === "mobilia") renderFurnRecipe();
   if (tab === "objetos") renderObjDrops();
@@ -1763,12 +1914,18 @@ function selectItem(i) {
   showPreview("prev-item-sprite", "lbl-item-sprite", it.sprite); showPreview("prev-item-move", "lbl-item-move", it.moveSprite);
   document.getElementById("craft-skill").value = it.craft?.skill || "oficio"; document.getElementById("craft-lvl").value = it.craft?.minLevel || 1;
   document.getElementById("craft-minigame").value = it.craft?.minigame || "forja"; document.getElementById("craft-min-score").value = it.craft?.minScore ?? 60;
-  currentRecipe = structuredClone(it.craft?.recipe || []); toggleQualitySection(); toggleCraftSection(); renderRecipe(); renderItemList();
+  document.getElementById("fish-water").value = it.fish?.waterType || "Água Doce";
+  document.getElementById("fish-weight").value = it.fish?.weight || 3;
+  document.getElementById("fish-agility").value = it.fish?.agility || 3;
+  document.getElementById("fish-stamina").value = it.fish?.stamina || 3;
+  document.getElementById("fish-region").value = LOCATIONS.includes(it.fish?.region) ? it.fish.region : "Nação da Caçada";
+  currentRecipe = structuredClone(it.craft?.recipe || []); toggleFishSection(); toggleQualitySection(); toggleCraftSection(); renderRecipe(); renderItemList();
 }
 function toggleItemStack() { const on = document.getElementById("item-stackable").checked; const inp = document.getElementById("item-max-stack"); inp.disabled = !on; if (!on) inp.value = 1; else if (Number(inp.value) <= 1) suggestItemStack(); }
 function suggestItemStack() { const cat = document.getElementById("item-cat").value, nonS = ["Arma","Armadura / Roupa","Bolsa / Mochila","Ferramenta"].includes(cat); document.getElementById("item-stackable").checked = !nonS; document.getElementById("item-max-stack").disabled = nonS; document.getElementById("item-max-stack").value = nonS ? 1 : cat === "Material" ? 999 : 99; }
 function newItem() { document.getElementById("f-item-cat").value = ""; items.push(normalizeItem({ id: "item_" + (items.length + 1), name: "Novo Item" })); markDirty(); selectItem(items.length - 1); }
 function deleteItem() { if (selectedItemIdx < 0) return; items.splice(selectedItemIdx, 1); markDirty(); selectedItemIdx = items.length ? 0 : -1; renderItemList(); if (selectedItemIdx >= 0) selectItem(0); }
+function toggleFishSection() { document.getElementById("fish-section").classList.toggle("hidden", document.getElementById("item-cat").value !== "Peixe / Coleta"); }
 function toggleQualitySection() { const s = document.getElementById("item-has-quality").checked; document.getElementById("quality-section").classList.toggle("hidden", !s); if (s) renderQualityPreview(); }
 function renderQualityPreview() { const p = Number(document.getElementById("item-price").value) || 0, d = Number(document.getElementById("item-durability").value) || 0; document.getElementById("quality-preview").innerHTML = `<tr><th>Qualidade</th><th>Preço</th><th>Durabilidade</th></tr>` + [{n:"Comum",m:1},{n:"Boa",m:1.25},{n:"Superior",m:1.6},{n:"Obra-Prima",m:2.2}].map(t=>`<tr><td>${t.n}</td><td>${Math.round(p*t.m)}</td><td>${d?Math.round(d*t.m):"—"}</td></tr>`).join(""); }
 function toggleCraftSection() { document.getElementById("craft-section").classList.toggle("hidden", !document.getElementById("item-craftable").checked); }
@@ -1786,6 +1943,13 @@ function applyItemForm(silent = false) {
   cur.hasQuality = document.getElementById("item-has-quality").checked; cur.craftable = document.getElementById("item-craftable").checked;
   cur.description = document.getElementById("item-desc").value.trim();
   cur.craft = { skill: document.getElementById("craft-skill").value, minLevel: Number(document.getElementById("craft-lvl").value) || 1, minigame: document.getElementById("craft-minigame").value, minScore: Number(document.getElementById("craft-min-score").value) || 0, recipe: structuredClone(currentRecipe).filter(r => r.itemId) };
+  cur.fish = cur.category === "Peixe / Coleta" ? {
+    waterType: document.getElementById("fish-water").value || "Água Doce",
+    weight: Math.min(10, Math.max(1, Number(document.getElementById("fish-weight").value) || 3)),
+    agility: Math.min(10, Math.max(1, Number(document.getElementById("fish-agility").value) || 3)),
+    stamina: Math.min(10, Math.max(1, Number(document.getElementById("fish-stamina").value) || 3)),
+    region: document.getElementById("fish-region").value || "Nação da Caçada"
+  } : null;
   markDirty(); renderItemList(); if (!silent) setStatus(`✔ Item "${cur.name}" salvo!`);
 }
 
@@ -2162,7 +2326,8 @@ function copyAiPrompt(type) {
     item_3_estagios: `${baseStyle} 192x64px transparent PNG horizontal strip of 3 icons (64x64 each) showing a consumable food item in 3 stages: full, half-eaten, last bite. Crisp pixel art, no background.`,
     mobilia: `${baseStyle} Top-down RPG furniture sprite on transparent PNG matching the attached template dimensions, grounded worn wood/iron/stone look, clean pixel art, no background.`,
     arvore: `${baseStyle} 48x64px transparent PNG top-down pixel art tree/flora sprite with visible trunk base at bottom center, muted weathered foliage, no background.`,
-    rocha: `${baseStyle} 40x40px transparent PNG top-down pixel art basalt rock / ore vein / scrap pile, crisp edges, no background.`
+    rocha: `${baseStyle} 40x40px transparent PNG top-down pixel art basalt rock / ore vein / scrap pile, crisp edges, no background.`,
+    mapa_regional: `${baseStyle} 720x420px illustrated fantasy-biopunk parchment/cartographic regional map (top-down island or archipelago view), muted sea slate-blue, volcanic dark islands, subtle topography, no text labels.`
   };
   const txt = mapPrompts[type] || baseStyle;
   navigator.clipboard?.writeText(txt).then(() => setStatus("📋 Prompt copiado! Cole na sua ferramenta de IA junto com o molde.")).catch(() => prompt("Copie o prompt abaixo:", txt));
@@ -2205,6 +2370,7 @@ function selectMap(i) {
   document.getElementById("map-id").value = m.id; document.getElementById("map-name").value = m.name;
   document.getElementById("map-region").value = LOCATIONS.includes(m.region) ? m.region : "Nação da Caçada";
   document.getElementById("map-env").value = m.environment || "Externo";
+  document.getElementById("map-water-type").value = m.waterType || "Água Doce";
   document.getElementById("map-cols").value = cols; document.getElementById("map-rows").value = rows;
   const presetKey = `${cols}x${rows}`;
   const presetSel = document.getElementById("map-size-preset");
@@ -2278,7 +2444,7 @@ function deleteCurrentMap() { if (maps.length <= 1) return; maps.splice(selected
 function updateCurrentMapMeta() {
   const m = maps[selectedMapIdx]; if (!m) return;
   m.id = document.getElementById("map-id").value.trim() || m.id; m.name = document.getElementById("map-name").value.trim() || m.id;
-  m.region = document.getElementById("map-region").value; m.environment = document.getElementById("map-env").value;
+  m.region = document.getElementById("map-region").value; m.environment = document.getElementById("map-env").value; m.waterType = document.getElementById("map-water-type").value;
   m.ambience = document.getElementById("map-ambience").value; m.floorColor = document.getElementById("map-floor").value;
   markDirty(); renderMapList(); drawMapEditor();
 }
@@ -2501,6 +2667,131 @@ function refreshSpritePreview(dataUrl = null) {
     step(); previewAnimTimer = setInterval(step, 200);
   };
   img.src = src;
+}
+
+
+// ==================== MAPAS REGIONAIS (EDITOR DE PINOS) ====================
+const rmCanvas = document.getElementById("regmap-canvas");
+const rmctx = rmCanvas.getContext("2d");
+
+function renderRegMapList() {
+  document.getElementById("regmap-list").innerHTML = regionalMaps.map((rm, i) => `
+    <div class="list-item ${i === selectedRegMapIdx ? 'selected' : ''}" onclick="selectRegMap(${i})">
+      <span>${rm.name}</span><span class="badge">${rm.level}</span>
+    </div>`).join("");
+}
+function selectRegMap(i) {
+  selectedRegMapIdx = i; const rm = regionalMaps[i]; if (!rm) return;
+  document.getElementById("rm-id").value = rm.id;
+  document.getElementById("rm-name").value = rm.name;
+  document.getElementById("rm-region").value = LOCATIONS.includes(rm.region) ? rm.region : "Nação da Caçada";
+  document.getElementById("rm-level").value = rm.level || "Sub-região";
+  document.getElementById("rm-bg-color").value = rm.bgColor || "#182832";
+  document.getElementById("lbl-rm-bg").innerText = rm.bgImage || "Sem imagem";
+  document.getElementById("file-rm-bg").value = "";
+  if (rm.bgImage) { const img = getCachedImg(rm.bgImage); if (img) img.onload = () => drawRegMapEditor(); }
+  refreshRegMapTargetOpts(); renderRegMapList(); renderRegMapPinsList(); drawRegMapEditor();
+}
+function newRegMap() {
+  const idx = regionalMaps.length + 1;
+  regionalMaps.push(normalizeRegMap({ id: "reg_mapa_" + idx, name: "Novo Mapa Regional " + idx }));
+  markDirty(); selectRegMap(regionalMaps.length - 1);
+}
+function deleteCurrentRegMap() {
+  if (regionalMaps.length <= 1) return;
+  regionalMaps.splice(selectedRegMapIdx, 1); markDirty(); selectRegMap(0);
+}
+function updateCurrentRegMapMeta() {
+  const rm = regionalMaps[selectedRegMapIdx]; if (!rm) return;
+  rm.id = document.getElementById("rm-id").value.trim() || rm.id;
+  rm.name = document.getElementById("rm-name").value.trim() || rm.id;
+  rm.region = document.getElementById("rm-region").value;
+  rm.level = document.getElementById("rm-level").value;
+  rm.bgColor = document.getElementById("rm-bg-color").value;
+  markDirty(); renderRegMapList(); drawRegMapEditor();
+}
+function uploadRegMapBg(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const rm = regionalMaps[selectedRegMapIdx]; const path = `imagens/regmap_${rm.id}.png`;
+  const reader = new FileReader();
+  reader.onload = () => {
+    pendingImages[path] = reader.result.split(",")[1]; rm.bgImage = path;
+    const img = new Image(); img.onload = () => drawRegMapEditor(); img.src = reader.result; imgCache[path] = img;
+    document.getElementById("lbl-rm-bg").innerText = path; markDirty();
+  };
+  reader.readAsDataURL(file);
+}
+function clearRegMapBg() {
+  regionalMaps[selectedRegMapIdx].bgImage = "";
+  document.getElementById("lbl-rm-bg").innerText = "Sem imagem";
+  markDirty(); drawRegMapEditor();
+}
+function refreshRegMapTargetOpts() {
+  const type = document.getElementById("rm-pin-type").value;
+  const sel = document.getElementById("rm-pin-target");
+  if (type === "map") {
+    sel.disabled = false;
+    sel.innerHTML = maps.map(m => `<option value="${m.id}">${m.name} (${m.id})</option>`).join("");
+  } else if (type === "regmap") {
+    sel.disabled = false;
+    sel.innerHTML = regionalMaps.map(rm => `<option value="${rm.id}">${rm.name}</option>`).join("");
+  } else {
+    sel.disabled = true;
+    sel.innerHTML = `<option value="">(Apenas texto no mapa)</option>`;
+  }
+}
+function renderRegMapPinsList() {
+  const rm = regionalMaps[selectedRegMapIdx]; if (!rm) return;
+  document.getElementById("rm-pins-list").innerHTML = (rm.pins || []).map((p, idx) => {
+    const tLabel = p.type === "map" ? `Sala: ${maps.find(m=>m.id===p.targetId)?.name || p.targetId}`
+      : p.type === "regmap" ? `Mapa: ${regionalMaps.find(x=>x.id===p.targetId)?.name || p.targetId}` : "Ponto de Interesse";
+    return `<div class="list-item" style="padding:5px 8px; margin-bottom:4px;">
+      <span>📍 <strong>${p.label}</strong> <span class="subtitle">(${tLabel} • ${p.x}%, ${p.y}%)</span></span>
+      <button class="danger small" onclick="regionalMaps[selectedRegMapIdx].pins.splice(${idx},1);markDirty();renderRegMapPinsList();drawRegMapEditor()">×</button>
+    </div>`;
+  }).join("") || `<div class="subtitle" style="padding:4px;">Nenhum pino marcado ainda. Clique no mapa acima para adicionar.</div>`;
+}
+rmCanvas.addEventListener("mousedown", (e) => {
+  const rm = regionalMaps[selectedRegMapIdx]; if (!rm) return;
+  const r = rmCanvas.getBoundingClientRect();
+  const px = Math.round(((e.clientX - r.left) / r.width) * 100);
+  const py = Math.round(((e.clientY - r.top) / r.height) * 100);
+  const type = document.getElementById("rm-pin-type").value;
+  const targetId = type === "poi" ? "" : document.getElementById("rm-pin-target").value;
+  let label = document.getElementById("rm-pin-label").value.trim();
+  if (!label) {
+    if (type === "map") label = maps.find(m => m.id === targetId)?.name || "Local";
+    else if (type === "regmap") label = regionalMaps.find(x => x.id === targetId)?.name || "Sub-região";
+    else label = "Ponto";
+  }
+  rm.pins = rm.pins || [];
+  rm.pins.push({ id: "pin_" + Date.now(), label, type, targetId, x: px, y: py });
+  document.getElementById("rm-pin-label").value = "";
+  markDirty(); renderRegMapPinsList(); drawRegMapEditor();
+});
+function drawRegMapEditor() {
+  const rm = regionalMaps[selectedRegMapIdx]; if (!rm) return;
+  rmctx.fillStyle = rm.bgColor || "#182832"; rmctx.fillRect(0, 0, 720, 420);
+  const bg = rm.bgImage ? getCachedImg(rm.bgImage) : null;
+  if (bg && bg.complete && bg.naturalWidth > 0) rmctx.drawImage(bg, 0, 0, 720, 420);
+  else {
+    rmctx.strokeStyle = "rgba(255,255,255,0.06)";
+    for (let x = 0; x <= 720; x += 60) { rmctx.beginPath(); rmctx.moveTo(x, 0); rmctx.lineTo(x, 420); rmctx.stroke(); }
+    for (let y = 0; y <= 420; y += 60) { rmctx.beginPath(); rmctx.moveTo(0, y); rmctx.lineTo(720, y); rmctx.stroke(); }
+    rmctx.fillStyle = "rgba(210,220,210,0.22)"; rmctx.font = "13px sans-serif";
+    rmctx.fillText("Suba a imagem do Mapa Regional ou clique aqui para posicionar os pinos", 140, 215);
+  }
+  (rm.pins || []).forEach(p => {
+    const x = (p.x / 100) * 720, y = (p.y / 100) * 420;
+    const col = p.type === "map" ? "#7be3a2" : p.type === "regmap" ? "#e8c07d" : "#9db8c9";
+    rmctx.fillStyle = col; rmctx.beginPath(); rmctx.arc(x, y, 7, 0, Math.PI * 2); rmctx.fill();
+    rmctx.strokeStyle = "#111"; rmctx.lineWidth = 2; rmctx.stroke(); rmctx.lineWidth = 1;
+    rmctx.fillStyle = "rgba(12,16,14,0.85)";
+    const tw = rmctx.measureText(p.label).width + 10;
+    rmctx.fillRect(x - tw / 2, y - 24, tw, 15);
+    rmctx.fillStyle = "#eef2ec"; rmctx.font = "11px sans-serif";
+    rmctx.fillText(p.label, x - tw / 2 + 5, y - 13);
+  });
 }
 
 initStaticUI();
