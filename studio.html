@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Estúdio Prothelos v3.5</title>
+  <title>Estúdio Prothelos v3.6</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { background: #111413; color: #d8dcd3; padding: 18px; max-width: 1280px; margin: 0 auto; }
@@ -44,7 +44,14 @@
     button.danger { background: #472424; border-color: #703838; color: #f2cccc; }
     button.small { padding: 4px 8px; font-size: 11px; }
     button.tool-btn.active { background: #6e4537; border-color: #c7a97b; color: #fff; font-weight: bold; }
-    .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+        .tabs { display: flex; gap: 5px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+    .tab-sep { width: 1px; height: 22px; background: #36403b; margin: 0 4px; }
+    .tab.tab-ai { margin-left: auto; border-color: #4f6b5c; color: #b8dcc7; }
+    .tab.tab-ai.active { background: #263b31; border-color: #8cc9a6; color: #e4f7ec; }
+    .model-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .model-card { background: #131715; border: 1px solid #2b3530; padding: 10px; border-radius: 4px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .model-card strong { color: #d8c19a; font-size: 13px; }
+    .model-meta { font-size: 11px; color: #8c9890; line-height: 1.4; }
     .tab { padding: 8px 14px; background: #191e1c; border: 1px solid #2c3530; cursor: pointer; font-size: 13px; border-radius: 3px 3px 0 0; }
     .tab.active { background: #29322d; border-color: #c7a97b; color: #c7a97b; font-weight: bold; }
     .workspace { display: grid; grid-template-columns: 290px 1fr; gap: 14px; align-items: start; }
@@ -109,8 +116,8 @@
 
 <header>
   <div>
-    <h1>ESTÚDIO PROTHELOS v3.5</h1>
-    <div class="subtitle">NPCs, Itens, Mobília, Objetos, Hostis (Bestiário), Protagonista e Mapas</div>
+    <h1>ESTÚDIO PROTHELOS v3.6</h1>
+    <div class="subtitle">Seres · Catálogo (Itens, Equipamentos, Mobília) · Mundo · IA / Modelos</div>
   </div>
   <div class="header-actions">
     <span id="unsaved-badge" class="unsaved-badge">● Alterações não salvas</span>
@@ -134,13 +141,17 @@
 </div>
 
 <div class="tabs">
-  <div class="tab active" id="tab-npcs" onclick="switchTab('npcs')">NPCs</div>
-  <div class="tab" id="tab-itens" onclick="switchTab('itens')">Itens</div>
-  <div class="tab" id="tab-mobilia" onclick="switchTab('mobilia')">Mobília</div>
-  <div class="tab" id="tab-objetos" onclick="switchTab('objetos')">Objetos de Mapa</div>
-  <div class="tab" id="tab-hostis" onclick="switchTab('hostis')">Hostis</div>
   <div class="tab" id="tab-protag" onclick="switchTab('protag')">Protagonista</div>
-  <div class="tab" id="tab-mapas" onclick="switchTab('mapas')">Mapas (Camadas)</div>
+  <div class="tab active" id="tab-npcs" onclick="switchTab('npcs')">NPCs</div>
+  <div class="tab" id="tab-hostis" onclick="switchTab('hostis')">Hostis</div>
+  <div class="tab-sep"></div>
+  <div class="tab" id="tab-itens" onclick="switchTab('itens')">Itens</div>
+  <div class="tab" id="tab-equip" onclick="switchTab('equip')">Equipamentos</div>
+  <div class="tab" id="tab-mobilia" onclick="switchTab('mobilia')">Mobília</div>
+  <div class="tab-sep"></div>
+  <div class="tab" id="tab-mapas" onclick="switchTab('mapas')">Mapas</div>
+  <div class="tab" id="tab-objetos" onclick="switchTab('objetos')">Objetos de Mapa</div>
+  <div class="tab tab-ai" id="tab-modelos" onclick="switchTab('modelos')">✨ IA / Modelos</div>
 </div>
 
 <!-- ==================== ABA NPCS ==================== -->
@@ -459,17 +470,19 @@
   <div class="panel">
     <button class="primary" style="width:100%; margin-bottom:10px;" onclick="newMapObject()">+ Novo Objeto</button>
     <div class="filter-box">
-      <div><label>Tipo de Objeto</label><select id="f-obj-cat" onchange="renderMapObjList()"></select></div>
+      <div><label>Categoria</label><select id="f-obj-cat" onchange="renderMapObjList()"></select></div>
+      <div><label>Região</label><select id="f-obj-reg" onchange="renderMapObjList()"></select></div>
     </div>
     <div id="obj-list" class="list-scroll"></div>
   </div>
 
   <div class="panel" id="obj-editor">
     <h3 style="margin-top:0;">1. Catálogo de Objetos do Mapa (Camada 2)</h3>
-    <div class="grid-3">
+    <div class="grid-4">
       <div><label>ID Fixo</label><input id="obj-id" placeholder="ex: obj_pinheiro"></div>
       <div><label>Nome</label><input id="obj-name" placeholder="ex: Pinheiro da Ilha"></div>
-      <div><label>Tipo / Mecânica</label><select id="obj-cat" onchange="toggleObjResourceSection()"></select></div>
+      <div><label>Categoria</label><select id="obj-cat" onchange="onObjCatChange()"></select></div>
+      <div><label>Região</label><select id="obj-reg"></select></div>
     </div>
 
     <div class="grid-4">
@@ -574,11 +587,11 @@
       <div>
         <label>Assinatura Bioelétrica (1–5)</label>
         <select id="cr-bio">
-          <option value="1">1 — Quase Furtivo (difícil no Sentido)</option>
-          <option value="2">2 — Baixa (Espreitador)</option>
-          <option value="3">3 — Normal (Hostil comum)</option>
-          <option value="4">4 — Forte (Grupo / Mutante denso)</option>
-          <option value="5">5 — Colossal (Titã — sentido de longe)</option>
+          <option value="1">1 — Furtiva (Espreitador)</option>
+          <option value="2">2 — Discreta (Transição)</option>
+          <option value="3">3 — Padrão (Enxame)</option>
+          <option value="4">4 — Densa (Transição)</option>
+          <option value="5">5 — Colossal (Titã)</option>
         </select>
       </div>
       <div><label>Resist. Knockback (%)</label><input id="cr-kb" type="number" min="0" max="100" value="10"></div>
@@ -733,24 +746,239 @@
         <label style="margin-top:6px;">Cor</label><input type="color" id="pr-bot-color" value="#343734" style="height:32px; padding:2px;" oninput="syncProtagFromForm()">
       </div>
     </div>
-    <h3>3. Faixa (bloqueada se Civil)</h3>
-    <div class="check-row"><label><input type="checkbox" id="pr-sim-civil" onchange="syncProtagFromForm()"> Simular Substrato (Civil)</label></div>
+    <h3>3. Faixa (Cor automática pelo Status / Guilda no jogo)</h3>
+    <div class="info-note">A cor da Faixa não ocupa slot de equipamento: ela muda automaticamente conforme o Status/Guilda do personagem (Branca na Academia, cor da Guilda ao graduar, Preta para Órfãos/Elite, bloqueada para Substrato/Civil).</div>
     <div id="pr-civil-warn" class="warn-note hidden">Substrato (Civil): uso de Faixa bloqueado.</div>
     <div class="grid-2" id="pr-sash-controls">
-      <div><label>Uso da Faixa</label><select id="pr-sash-style" onchange="syncProtagFromForm()"><option value="Enrolada no pescoço (cachecol)">Enrolada no pescoço (cachecol)</option><option value="Aberta no pescoço">Aberta no pescoço</option><option value="Amarrada na cintura">Amarrada na cintura</option><option value="Na cabeça / testa">Na cabeça / testa</option><option value="Amarrada no braço">Amarrada no braço</option><option value="Nenhuma">Sem faixa</option></select></div>
       <div>
-        <label>Cor da Faixa</label><input type="color" id="pr-sash-color" value="#6e7370" style="height:34px; padding:2px;" oninput="syncProtagFromForm()">
-        <div class="swatch-row">
-          <div class="swatch" title="Rubrum" style="background:#8c322b" onclick="setProtagColor('pr-sash-color','#8c322b')"></div>
-          <div class="swatch" title="Cyaneus" style="background:#2d5678" onclick="setProtagColor('pr-sash-color','#2d5678')"></div>
-          <div class="swatch" title="Viridis" style="background:#386641" onclick="setProtagColor('pr-sash-color','#386641')"></div>
-          <div class="swatch" title="Aurantius" style="background:#b86228" onclick="setProtagColor('pr-sash-color','#b86228')"></div>
-          <div class="swatch" title="Brunneus" style="background:#6b4c35" onclick="setProtagColor('pr-sash-color','#6b4c35')"></div>
-          <div class="swatch" title="Flavum" style="background:#bfa036" onclick="setProtagColor('pr-sash-color','#bfa036')"></div>
-          <div class="swatch" title="Purpura" style="background:#613b6e" onclick="setProtagColor('pr-sash-color','#613b6e')"></div>
-          <div class="swatch" title="Órfãos / Elite" style="background:#222527" onclick="setProtagColor('pr-sash-color','#222527')"></div>
-          <div class="swatch" title="Academia" style="background:#6e7370" onclick="setProtagColor('pr-sash-color','#6e7370')"></div>
+        <label>Estilo de Uso da Faixa</label>
+        <select id="pr-sash-style" onchange="syncProtagFromForm()">
+          <option value="Enrolada no pescoço (cachecol)">Enrolada no pescoço (cachecol)</option>
+          <option value="Aberta no pescoço">Aberta no pescoço</option>
+          <option value="Amarrada na cintura">Amarrada na cintura</option>
+          <option value="Na cabeça / testa">Na cabeça / testa</option>
+          <option value="Amarrada no braço">Amarrada no braço</option>
+          <option value="Nenhuma">Sem faixa</option>
+        </select>
+      </div>
+      <div>
+        <label>Pré-visualizar Status / Guilda</label>
+        <select id="pr-sash-preview" onchange="syncProtagFromForm()">
+          <option value="Academia">Aprendiz (Academia) — Branca</option>
+          <option value="Rubrum">Guilda Rubrum — Vermelha</option>
+          <option value="Cyaneus">Guilda Cyaneus — Azul</option>
+          <option value="Viridis">Guilda Viridis — Verde</option>
+          <option value="Aurantius">Guilda Aurantius — Laranja</option>
+          <option value="Brunneus">Guilda Brunneus — Marrom</option>
+          <option value="Flavum">Guilda Flavum — Amarela</option>
+          <option value="Purpura">Guilda Purpura — Roxa</option>
+          <option value="Elite">Órfãos / Elite — Preta</option>
+          <option value="Civil">Substrato (Civil) — Sem Faixa</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ABA EQUIPAMENTOS ==================== -->
+<div id="view-equip" class="workspace hidden">
+  <div class="panel">
+    <button class="primary" style="width:100%; margin-bottom:10px;" onclick="newEquip()">+ Novo Equipamento</button>
+    <div class="filter-box">
+      <div><label>Slot / Tipo</label><select id="f-eq-slot" onchange="renderEquipList()"></select></div>
+    </div>
+    <div id="eq-list" class="list-scroll"></div>
+  </div>
+
+  <div class="panel" id="eq-editor">
+    <h3 style="margin-top:0;">1. Identidade & Slot</h3>
+    <div class="info-note"><strong>Armas e Ferramentas</strong> vão para a <strong>Hotbar (1–9)</strong>. Peças de vestuário (<strong>Cabeça, Peitoral, Calça, Botas, Acessório</strong>) vão para os 5 slots fixos do Inventário.</div>
+    <div class="grid-3">
+      <div><label>ID Fixo</label><input id="eq-id" placeholder="ex: eq_machado_basalto"></div>
+      <div><label>Nome</label><input id="eq-name" placeholder="ex: Machado de Basalto"></div>
+      <div><label>Slot / Tipo</label><select id="eq-slot"></select></div>
+    </div>
+
+    <h3>2. Atributos de Combate & Proteção</h3>
+    <div class="grid-4">
+      <div><label>Dano</label><input id="eq-dmg" type="number" min="0" value="0"></div>
+      <div><label>Defesa</label><input id="eq-def" type="number" min="0" value="0"></div>
+      <div>
+        <label>Tipo de Dano (Fraqueza Hostil)</label>
+        <select id="eq-dmg-type">
+          <option value="Nenhum">Nenhum</option>
+          <option value="Corte / Obsidiana">Corte / Obsidiana</option>
+          <option value="Impacto">Impacto</option>
+          <option value="Fogo / Calor">Fogo / Calor</option>
+          <option value="Alquimia / Veneno">Alquimia / Veneno</option>
+          <option value="Som">Som</option>
+        </select>
+      </div>
+      <div><label>Alcance (px)</label><input id="eq-range" type="number" min="0" max="400" value="44"></div>
+    </div>
+    <div class="grid-4">
+      <div><label>Preço Base</label><input id="eq-price" type="number" value="60" oninput="renderEqQualityPreview()"></div>
+      <div><label>Durabilidade (0 = inf.)</label><input id="eq-durability" type="number" value="100" oninput="renderEqQualityPreview()"></div>
+      <div style="grid-column: span 2;"><label>Bônus Especial (ex: -20% sobrecarga do Sentido, +1 Vel.)</label><input id="eq-bonus" placeholder="ex: Isolamento bioelétrico"></div>
+    </div>
+    <div class="check-row">
+      <label><input type="checkbox" id="eq-has-quality" checked onchange="toggleEqQualitySection()"> Tem Qualidade (Forja/Ofício)</label>
+      <label><input type="checkbox" id="eq-craftable" checked onchange="toggleEqCraftSection()"> Fabricável</label>
+    </div>
+    <div style="margin-bottom:10px;"><label>Descrição</label><textarea id="eq-desc"></textarea></div>
+
+    <h3>3. Artes (.png fundo transparente)</h3>
+    <div class="grid-2">
+      <div class="art-card">
+        <label>Ícone 2D (64×64)</label>
+        <div class="preview-box" id="prev-eq-sprite"><span class="subtitle">—</span></div>
+        <input type="file" id="file-eq-sprite" accept="image/png,image/webp" onchange="uploadAsset(event, 'eq', 'sprite')">
+        <div class="subtitle" id="lbl-eq-sprite" style="margin-top:4px;">Sem arquivo</div>
+      </div>
+      <div class="art-card">
+        <label>Spritesheet de Uso / Golpe (opcional)</label>
+        <div class="preview-box" id="prev-eq-anim"><span class="subtitle">—</span></div>
+        <input type="file" id="file-eq-anim" accept="image/png,image/webp" onchange="uploadAsset(event, 'eq', 'animSprite')">
+        <div class="subtitle" id="lbl-eq-anim" style="margin-top:4px;">Sem arquivo</div>
+      </div>
+    </div>
+
+    <div id="eq-quality-section">
+      <h3>4. Escala de Qualidade</h3>
+      <table class="data-table" id="eq-quality-preview"></table>
+    </div>
+    <div id="eq-craft-section">
+      <h3>5. Receita de Forja / Craft</h3>
+      <div class="grid-4">
+        <div>
+          <label>Skill</label>
+          <select id="eq-craft-skill">
+            <option value="oficio">Ofício (Aurantius)</option><option value="engenharia">Engenharia (Brunneus)</option>
+            <option value="biologia">Biologia (Viridis)</option><option value="combate">Combate (Rubrum)</option>
+            <option value="tatica">Tática (Cyaneus)</option><option value="logistica">Logística (Flavum)</option>
+            <option value="sentido">Sentido (Purpura)</option>
+          </select>
         </div>
+        <div><label>Nível Mín.</label><input id="eq-craft-lvl" type="number" min="1" max="50" value="1"></div>
+        <div>
+          <label>Minigame</label>
+          <select id="eq-craft-minigame"><option value="forja">Forja</option><option value="engenharia">Engenharia</option><option value="alquimia">Alquimia</option><option value="nenhum">Nenhum</option></select>
+        </div>
+        <div><label>Nota Mín. (%)</label><input id="eq-craft-min-score" type="number" min="0" max="100" value="60"></div>
+      </div>
+      <label>Ingredientes</label>
+      <div id="eq-recipe-list"></div>
+      <button class="small" onclick="addEqRecipeRow()">+ Ingrediente</button>
+    </div>
+
+    <div class="actions-row">
+      <button class="danger" onclick="deleteEquip()">Excluir</button>
+      <button class="primary" onclick="applyEquipForm()">✔ Aplicar Equipamento</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ABA IA / MODELOS (SEMPRE ÚLTIMA) ==================== -->
+<div id="view-modelos" class="hidden">
+  <div class="panel">
+    <h3 style="margin-top:0;">Central de Moldes (.png) & Prompts para IA — Estética Prothelos</h3>
+    <div class="info-note">
+      Baixe qualquer molde abaixo na resolução exata do motor (<strong>tile fixo de 40×40 px</strong>) para desenhar por cima ou anexar como guia de proporção na IA. Clique em <strong>📋 Copiar Prompt</strong> para já levar as instruções de estética opaca/biopunk sem neon.
+    </div>
+
+    <h3>1. Mapas (Camada 1 — Grade 40×40 px)</h3>
+    <div class="model-grid">
+      <div class="model-card">
+        <div><strong>Sala Pequena / Quarto</strong><div class="model-meta">14×10 quadradinhos • 560×400 px<br>Ideal para Alojamentos, lojas e oficinas.</div></div>
+        <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlGridTemplate('mapa_sala_pequena',14,10)">⬇ Molde</button><button class="small" onclick="copyAiPrompt('mapa_pequeno')">📋 Prompt</button></div>
+      </div>
+      <div class="model-card">
+        <div><strong>Sala Média (1 Tela)</strong><div class="model-meta">20×12 quadradinhos • 800×480 px<br>Salas de aula, cantina, posto da Agência.</div></div>
+        <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlGridTemplate('mapa_sala_media',20,12)">⬇ Molde</button><button class="small" onclick="copyAiPrompt('mapa_medio')">📋 Prompt</button></div>
+      </div>
+      <div class="model-card">
+        <div><strong>Pátio / Praça</strong><div class="model-meta">26×18 quadradinhos • 1040×720 px<br>Pátio da Academia, praças e docas.</div></div>
+        <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlGridTemplate('mapa_patio',26,18)">⬇ Molde</button><button class="small" onclick="copyAiPrompt('mapa_externo')">📋 Prompt</button></div>
+      </div>
+      <div class="model-card">
+        <div><strong>Corredor / Estrada</strong><div class="model-meta">32×10 quadradinhos • 1280×400 px<br>Trilhas, pontes, caminhos entre áreas.</div></div>
+        <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlGridTemplate('mapa_corredor',32,10)">⬇ Molde</button><button class="small" onclick="copyAiPrompt('mapa_externo')">📋 Prompt</button></div>
+      </div>
+      <div class="model-card">
+        <div><strong>Floresta / Campo Extenso</strong><div class="model-meta">40×26 quadradinhos • 1600×1040 px<br>Setores de Contenção, florestas e zonas abertas.</div></div>
+        <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlGridTemplate('mapa_floresta',40,26)">⬇ Molde</button><button class="small" onclick="copyAiPrompt('mapa_externo')">📋 Prompt</button></div>
+      </div>
+      <div class="model-card" style="border-color:#6e4537;">
+        <div><strong>Mapa Aberto na Aba Mapas</strong><div class="model-meta">Exporta o mapa atual já com paredes, água e portas pintadas na grade exata.</div></div>
+        <div style="display:flex; gap:6px;"><button class="primary small" onclick="exportMapBlueprint()">⬇ Baixar Mapa Atual</button></div>
+      </div>
+    </div>
+
+    <h3>2. Personagens & Hostis</h3>
+    <div class="model-grid">
+      <div class="model-card">
+        <div><strong>Spritesheet 4×4 (Andar)</strong><div class="model-meta">256×256 px (4 direções × 4 passos)<br>Serve para Protagonista, NPCs e Hostis.</div></div>
+        <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlSheetTemplate('spritesheet_4x4',4,4,64,64,['Frente','Esquerda','Direita','Costas'])">⬇ Molde</button><button class="small" onclick="copyAiPrompt('char_4x4')">📋 Prompt</button></div>
+      </div>
+      <div class="model-card">
+        <div><strong>Animação de Ataque / Morte (4×1)</strong><div class="model-meta">256×64 px (4 quadros horizontais)<br>Opcional para Hostis com golpe especial.</div></div>
+        <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlSheetTemplate('hostil_ataque_4x1',4,1,64,64,['Q1..Q4'])">⬇ Molde</button><button class="small" onclick="copyAiPrompt('hostil_anim')">📋 Prompt</button></div>
+      </div>
+      <div class="model-card">
+        <div><strong>Retrato de Diálogo</strong><div class="model-meta">128×128 px (quadrado)<br>Busto do NPC na caixa de conversa.</div></div>
+        <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlSingleTemplate('retrato_128x128',128,128,'Retrato 128×128')">⬇ Molde</button><button class="small" onclick="copyAiPrompt('retrato')">📋 Prompt</button></div>
+      </div>
+    </div>
+
+    <h3>3. Itens & Equipamentos (2D — Inventário e Hotbar)</h3>
+    <div class="model-grid">
+      <div class="model-card">
+        <div><strong>Ícone 2D Estático</strong><div class="model-meta">64×64 px (fundo transparente)<br>Materiais, amostras, armas, ferramentas e vestuário.</div></div>
+        <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlSingleTemplate('icone_item_64x64',64,64,'Item 64×64')">⬇ Molde</button><button class="small" onclick="copyAiPrompt('item_2d')">📋 Prompt</button></div>
+      </div>
+      <div class="model-card">
+        <div><strong>Consumível em Estágios (3×1)</strong><div class="model-meta">192×64 px (3 quadros de 64×64)<br>Opcional: Inteiro → 1ª mordida → última mordida.</div></div>
+        <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlSheetTemplate('consumivel_3_estagios',3,1,64,64,['3 Estágios'])">⬇ Molde</button><button class="small" onclick="copyAiPrompt('item_3_estagios')">📋 Prompt</button></div>
+      </div>
+    </div>
+
+    <h3>4. Mobília (Colocável pelo Jogador)</h3>
+    <div class="model-grid">
+      <div class="model-card">
+        <div><strong>Mobília 1×1 (Baú, Vaso, Piso)</strong><div class="model-meta">40×40 px (1 quadradinho)<br>Baús, cadeiras, caminhos, luminárias.</div></div>
+        <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlSingleTemplate('mobilia_1x1_40x40',40,40,'1×1')">⬇ Molde</button><button class="small" onclick="copyAiPrompt('mobilia')">📋 Prompt</button></div>
+      </div>
+      <div class="model-card">
+        <div><strong>Mobília Horizontal 2×1 (Mesa/Bancada)</strong><div class="model-meta">80×40 px (2×1 quadradinhos)<br>Bancadas de forja, mesas táticas.</div></div>
+        <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlSingleTemplate('mobilia_2x1_80x40',80,40,'2×1')">⬇ Molde</button><button class="small" onclick="copyAiPrompt('mobilia')">📋 Prompt</button></div>
+      </div>
+      <div class="model-card">
+        <div><strong>Mobília Vertical 1×2 (Cama/Armário)</strong><div class="model-meta">40×80 px (1×2 quadradinhos)<br>Camas, guarda-roupas, estantes altas.</div></div>
+        <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlSingleTemplate('mobilia_1x2_40x80',40,80,'1×2')">⬇ Molde</button><button class="small" onclick="copyAiPrompt('mobilia')">📋 Prompt</button></div>
+      </div>
+      <div class="model-card">
+        <div><strong>Animação de Mobília (4×1)</strong><div class="model-meta">160×40 px (4 quadros de 40×40)<br>Baú abrindo, fornalha acesa, processador.</div></div>
+        <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlSheetTemplate('mobilia_anim_4x1',4,1,40,40,['4 Quadros'])">⬇ Molde</button><button class="small" onclick="copyAiPrompt('mobilia')">📋 Prompt</button></div>
+      </div>
+    </div>
+
+    <h3>5. Objetos de Mapa (Árvores, Rochas e Coleta por Região)</h3>
+    <div class="model-grid">
+      <div class="model-card">
+        <div><strong>Árvore / Flora (Vertical)</strong><div class="model-meta">48×64 px (fundo transparente)<br>Pinheiros, fungos gigantes, árvores regionais.</div></div>
+        <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlSingleTemplate('objeto_arvore_48x64',48,64,'Árvore 48×64')">⬇ Molde</button><button class="small" onclick="copyAiPrompt('arvore')">📋 Prompt</button></div>
+      </div>
+      <div class="model-card">
+        <div><strong>Rocha / Minério / Sucata (1×1)</strong><div class="model-meta">40×40 px (fundo transparente)<br>Veios de basalto, ferro geotérmico, sucata naval.</div></div>
+        <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlSingleTemplate('objeto_rocha_40x40',40,40,'Rocha 40×40')">⬇ Molde</button><button class="small" onclick="copyAiPrompt('rocha')">📋 Prompt</button></div>
+      </div>
+      <div class="model-card">
+        <div><strong>Arbusto / Coleta Rápida</strong><div class="model-meta">32×32 px (fundo transparente)<br>Ervas da Viridis, musgo, alga-quitina.</div></div>
+        <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlSingleTemplate('objeto_arbusto_32x32',32,32,'Coleta 32×32')">⬇ Molde</button><button class="small" onclick="copyAiPrompt('rocha')">📋 Prompt</button></div>
+      </div>
+      <div class="model-card">
+        <div><strong>Animação Quebrando / Caindo (4×1)</strong><div class="model-meta">192×64 px (4 quadros de 48×64)<br>Árvore tombando ou rocha rachando.</div></div>
+        <div style="display:flex; gap:6px;"><button class="accent small" onclick="dlSheetTemplate('objeto_quebrando_4x1',4,1,48,64,['Quebra'])">⬇ Molde</button><button class="small" onclick="copyAiPrompt('arvore')">📋 Prompt</button></div>
       </div>
     </div>
   </div>
@@ -1006,7 +1234,21 @@ const FURN_CATEGORIES = [
   "Iluminação / Calor","Infraestrutura Passiva","Leito (Descanso)","Mesa Tática (Esquadrão)",
   "Processador (Tempo)","Recuperação Sensorial","Superfície / Expositor","Suporte de Equipamento (Memórias)","Vaso / Canteiro"
 ].sort((a, b) => a.localeCompare(b, "pt-BR"));
-const MAP_OBJ_CATEGORIES = ["Recurso Coletável (Árvore / Rocha)","Mural / Quadro de Avisos","Ponto de Pesca","Área de Aula / Evento","Interação Simples / Diálogo"];
+const EQUIP_SLOTS = ["Arma", "Ferramenta", "Cabeça", "Peitoral", "Calça", "Botas", "Acessório"];
+const SASH_COLORS = {
+  "Academia": "#e8ebe6", "Rubrum": "#8c322b", "Cyaneus": "#2d5678", "Viridis": "#386641",
+  "Aurantius": "#b86228", "Brunneus": "#6b4c35", "Flavum": "#bfa036", "Purpura": "#613b6e",
+  "Elite": "#1c1e20", "Civil": null
+};
+const MAP_OBJ_CATEGORIES = [
+  "Árvore / Flora",
+  "Rocha / Minério / Sucata",
+  "Arbusto / Coleta Rápida",
+  "Mural / Quadro de Avisos",
+  "Ponto de Pesca",
+  "Área de Aula / Evento",
+  "Interação Simples / Diálogo"
+];
 const SKILLS_META = [
   { id: "combate", name: "Combate", guild: "Guilda Rubrum" }, { id: "tatica", name: "Tática e Defesa", guild: "Guilda Cyaneus" },
   { id: "biologia", name: "Sobrevivência e Biologia", guild: "Guilda Viridis" }, { id: "oficio", name: "Ofício e Rastreamento", guild: "Guilda Aurantius" },
@@ -1061,7 +1303,7 @@ const DEFAULT_CREATURES = [
     id: "hostil_pescador_aco", name: "Pescador de Aço", archetype: "Espreitador", locomotion: "Híbrido / Anfíbio",
     region: "Nação do Oeste", color: "#455a66",
     description: "Predador solitário de emboscada que permanece imóvel em águas turvas e destroços. Seus antebraços fundiram-se em duas esporas ósseas longas como arpões.",
-    hp: 110, damage: 24, defense: 5, speed: 3.5, bioSignature: 2, knockbackRes: 35, xp: 95,
+    hp: 110, damage: 24, defense: 5, speed: 3.5, bioSignature: 1, knockbackRes: 35, xp: 95,
     ai: "Emboscador / Furtivo", attackType: "Investida", weakness: "Corte / Obsidiana", statusEffect: "Sangramento",
     frenzy: true, fieldDominance: false,
     spawns: { contencao: true, arena: true, expedicao: true }, minSector: 5, groupMin: 1, groupMax: 1,
@@ -1086,11 +1328,19 @@ const DEFAULT_FURNITURE = [
   { id: "mob_piso_pedra", name: "Caminho de Basalto", category: "Caminho / Piso (Pathway)", environment: "Externo", price: 5, solid: false, stackable: true, maxStack: 999, color: "#5c615d", text: "", param: "", skill: "", sprite: "", animSprite: "", recipe: [] },
   { id: "mob_boneco_treino", name: "Boneco de Treino", category: "Equipamento de Treino", environment: "Externo", price: 80, solid: true, stackable: false, maxStack: 1, color: "#9e8558", text: "Treino prático de combate.", param: "", skill: "combate", sprite: "", animSprite: "", recipe: [] }
 ];
+const DEFAULT_EQUIPMENTS = [
+  { id: "eq_machado_basalto", name: "Machado de Basalto", slot: "Ferramenta", damage: 8, defense: 0, dmgType: "Corte / Obsidiana", range: 44, price: 45, durability: 120, bonus: "Derruba árvores e coleta madeira", hasQuality: true, craftable: true, description: "Ferramenta básica forjada na Ilha da Academia.", sprite: "", animSprite: "", craft: { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 55, recipe: [{ itemId: "item_madeira", qty: 3 }] } },
+  { id: "eq_picareta_ferro", name: "Picareta de Ferro", slot: "Ferramenta", damage: 9, defense: 0, dmgType: "Impacto", range: 44, price: 55, durability: 120, bonus: "Quebra rochas, minérios e sucata", hasQuality: true, craftable: true, description: "Picareta resistente para extração mineral.", sprite: "", animSprite: "", craft: { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 55, recipe: [{ itemId: "item_madeira", qty: 2 }] } },
+  { id: "eq_lamina_treino", name: "Lâmina de Treino", slot: "Arma", damage: 14, defense: 0, dmgType: "Corte / Obsidiana", range: 52, price: 70, durability: 150, bonus: "+10% XP em duelos da Academia", hasQuality: true, craftable: true, description: "Lâmina balanceada usada nos primeiros ciclos da Academia.", sprite: "", animSprite: "", craft: { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 60, recipe: [{ itemId: "item_madeira", qty: 2 }] } },
+  { id: "eq_botas_isolantes", name: "Botas de Solado Isolante", slot: "Botas", damage: 0, defense: 4, dmgType: "Nenhum", range: 0, price: 95, durability: 200, bonus: "-20% sobrecarga do Sentido", hasQuality: true, craftable: true, description: "Solado de borracha e couro tratado que reduz interferência bioelétrica do solo.", sprite: "", animSprite: "", craft: { skill: "engenharia", minLevel: 2, minigame: "engenharia", minScore: 60, recipe: [{ itemId: "item_resina", qty: 2 }] } },
+  { id: "eq_colete_academia", name: "Colete Tático da Academia", slot: "Peitoral", damage: 0, defense: 6, dmgType: "Nenhum", range: 0, price: 110, durability: 220, bonus: "Proteção leve padrão dos aprendizes", hasQuality: true, craftable: false, description: "Colete de couro reforçado entregue no 1º Ciclo.", sprite: "", animSprite: "", craft: { skill: "oficio", minLevel: 1, minigame: "nenhum", minScore: 0, recipe: [] } }
+];
 const DEFAULT_MAP_OBJECTS = [
-  { id: "obj_pinheiro", name: "Pinheiro da Ilha", category: "Recurso Coletável (Árvore / Rocha)", w: 48, h: 64, color: "#36593e", solid: true, text: "", tool: "Machado", hp: 4, respawnDays: 5, sprite: "", animSprite: "", drops: [{ itemId: "item_madeira", min: 3, max: 6, chance: 100 }, { itemId: "item_resina", min: 1, max: 2, chance: 40 }] },
-  { id: "obj_mural_academia", name: "Mural da Academia", category: "Mural / Quadro de Avisos", w: 48, h: 40, color: "#755d42", solid: true, text: "Aviso: O Crisol acontece logo após o Equinócio de Setembro.", tool: "Mãos", hp: 1, respawnDays: 0, sprite: "", animSprite: "", drops: [] },
-  { id: "obj_aula_patio", name: "Círculo de Aula", category: "Área de Aula / Evento", w: 56, h: 48, color: "#6b4c3b", solid: false, text: "Local das aulas práticas da Academia.", tool: "Mãos", hp: 1, respawnDays: 0, sprite: "", animSprite: "", drops: [] },
-  { id: "obj_ponto_pesca", name: "Ponto de Pesca", category: "Ponto de Pesca", w: 40, h: 40, color: "#376c85", solid: false, text: "Águas frias da lagoa.", tool: "Mãos", hp: 1, respawnDays: 0, sprite: "", animSprite: "", drops: [] }
+  { id: "obj_pinheiro", name: "Pinheiro da Ilha", category: "Árvore / Flora", region: "Nação da Caçada", w: 48, h: 64, color: "#36593e", solid: true, text: "", tool: "Machado", hp: 4, respawnDays: 5, sprite: "", animSprite: "", drops: [{ itemId: "item_madeira", min: 3, max: 6, chance: 100 }, { itemId: "item_resina", min: 1, max: 2, chance: 40 }] },
+  { id: "obj_rocha_basalto", name: "Veio de Basalto", category: "Rocha / Minério / Sucata", region: "Nação da Caçada", w: 40, h: 40, color: "#575c59", solid: true, text: "", tool: "Picareta", hp: 3, respawnDays: 4, sprite: "", animSprite: "", drops: [{ itemId: "item_madeira", min: 1, max: 2, chance: 60 }] },
+  { id: "obj_mural_academia", name: "Mural da Academia", category: "Mural / Quadro de Avisos", region: "Nação da Caçada", w: 48, h: 40, color: "#755d42", solid: true, text: "Aviso: O Crisol acontece logo após o Equinócio de Setembro.", tool: "Mãos", hp: 1, respawnDays: 0, sprite: "", animSprite: "", drops: [] },
+  { id: "obj_aula_patio", name: "Círculo de Aula", category: "Área de Aula / Evento", region: "Nação da Caçada", w: 56, h: 48, color: "#6b4c3b", solid: false, text: "Local das aulas práticas da Academia.", tool: "Mãos", hp: 1, respawnDays: 0, sprite: "", animSprite: "", drops: [] },
+  { id: "obj_ponto_pesca", name: "Ponto de Pesca", category: "Ponto de Pesca", region: "Nação da Caçada", w: 40, h: 40, color: "#376c85", solid: false, text: "Águas frias da lagoa.", tool: "Mãos", hp: 1, respawnDays: 0, sprite: "", animSprite: "", drops: [] }
 ];
 
 function makeBorderWalls(cols = 20, rows = 12) {
@@ -1123,10 +1373,10 @@ const DEFAULT_MAPS = [
   }
 ];
 
-let npcs = [], items = structuredClone(DEFAULT_ITEMS), furniture = structuredClone(DEFAULT_FURNITURE), mapObjects = structuredClone(DEFAULT_MAP_OBJECTS), creatures = structuredClone(DEFAULT_CREATURES), maps = structuredClone(DEFAULT_MAPS), protagonist = structuredClone(DEFAULT_PROTAG);
-let selectedNpcIdx = -1, selectedItemIdx = 0, selectedFurnIdx = 0, selectedObjIdx = 0, selectedCrIdx = 0, selectedMapIdx = 0;
+let npcs = [], items = structuredClone(DEFAULT_ITEMS), equipments = structuredClone(DEFAULT_EQUIPMENTS), furniture = structuredClone(DEFAULT_FURNITURE), mapObjects = structuredClone(DEFAULT_MAP_OBJECTS), creatures = structuredClone(DEFAULT_CREATURES), maps = structuredClone(DEFAULT_MAPS), protagonist = structuredClone(DEFAULT_PROTAG);
+let selectedNpcIdx = -1, selectedItemIdx = 0, selectedEqIdx = 0, selectedFurnIdx = 0, selectedObjIdx = 0, selectedCrIdx = 0, selectedMapIdx = 0;
 let pendingImages = {}, isDirty = false;
-let currentTraits = [], currentSkills = {}, currentSchedule = [], currentDialogues = [], currentRecipe = [], currentFurnRecipe = [], currentObjDrops = [], currentCrDrops = [];
+let currentTraits = [], currentSkills = {}, currentSchedule = [], currentDialogues = [], currentRecipe = [], currentEqRecipe = [], currentFurnRecipe = [], currentObjDrops = [], currentCrDrops = [];
 let previewAnimTimer = null, crPreviewAnimTimer = null, protagAnimMoving = true, protagTick = 0;
 let activeMapLayer = 1, currentMapTool = "wall", paintMode = "rect", mapZoom = 0.75;
 let isPaintingMap = false, rectStart = null, rectCur = null, draggingItem = null;
@@ -1153,12 +1403,15 @@ function initStaticUI() {
   populateSelect("map-region", LOCATIONS);
   populateSelect("item-cat", ITEM_CATEGORIES); populateSelect("f-item-cat", ITEM_CATEGORIES, true);
   populateSelect("furn-cat", FURN_CATEGORIES); populateSelect("f-furn-cat", FURN_CATEGORIES, true);
+  populateSelect("eq-slot", EQUIP_SLOTS); populateSelect("f-eq-slot", EQUIP_SLOTS, true);
   populateSelect("obj-cat", MAP_OBJ_CATEGORIES); populateSelect("f-obj-cat", MAP_OBJ_CATEGORIES, true);
+  populateSelect("obj-reg", LOCATIONS); populateSelect("f-obj-reg", LOCATIONS, true);
   populateSelect("cr-loc", CREATURE_LOCOMOTIONS); populateSelect("f-cr-loc", CREATURE_LOCOMOTIONS, true);
   populateSelect("cr-reg", LOCATIONS); populateSelect("f-cr-reg", LOCATIONS, true);
   document.getElementById("npc-traits").innerHTML = PERSONALITY_TRAITS.map(t => `<button type="button" class="trait-btn" id="tr-${t.id}" onclick="toggleTrait('${t.id}')">${t.label}</button>`).join("");
   currentSkills = defaultSkillsObj(true); renderNpcSkills();
   renderItemList(); selectItem(0);
+  renderEquipList(); selectEquip(0);
   renderFurnitureList(); selectFurniture(0);
   renderMapObjList(); selectMapObject(0);
   renderCreatureList(); selectCreature(0);
@@ -1216,8 +1469,23 @@ function normalizeFurniture(f) {
   const cat = FURN_CATEGORIES.includes(f.category) ? f.category : "Decoração Pura";
   return { id: f.id || "mob_nova", name: f.name || "Nova Mobília", category: cat, environment: f.environment || "Ambos", price: Number(f.price) || 0, solid: f.solid ?? true, stackable: f.stackable ?? (cat === "Caminho / Piso (Pathway)"), maxStack: Number(f.maxStack) || (cat === "Caminho / Piso (Pathway)" ? 999 : 1), color: f.color || "#7a5e48", text: f.text || "", param: f.param || "", skill: f.skill || "", sprite: f.sprite || "", animSprite: f.animSprite || "", recipe: Array.isArray(f.recipe) ? f.recipe : [] };
 }
+function normalizeEquip(e) {
+  return {
+    id: e.id || "eq_novo", name: e.name || "Novo Equipamento",
+    slot: EQUIP_SLOTS.includes(e.slot) ? e.slot : "Arma",
+    damage: Number(e.damage) || 0, defense: Number(e.defense) || 0,
+    dmgType: e.dmgType || "Nenhum", range: Number(e.range) || 44,
+    price: Number(e.price) || 0, durability: Number(e.durability) || 0,
+    bonus: e.bonus || "", hasQuality: e.hasQuality ?? true, craftable: e.craftable ?? true,
+    description: e.description || "", sprite: e.sprite || "", animSprite: e.animSprite || "",
+    craft: e.craft || { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 60, recipe: [] }
+  };
+}
 function normalizeMapObj(o) {
-  return { id: o.id || "obj_novo", name: o.name || "Novo Objeto", category: MAP_OBJ_CATEGORIES.includes(o.category) ? o.category : MAP_OBJ_CATEGORIES[0], w: Number(o.w) || 48, h: Number(o.h) || 48, color: o.color || "#3d6146", solid: o.solid ?? true, text: o.text || "", tool: o.tool || "Machado", hp: Number(o.hp) || 3, respawnDays: Number(o.respawnDays) || 0, sprite: o.sprite || "", animSprite: o.animSprite || "", drops: Array.isArray(o.drops) ? o.drops : [] };
+  let cat = o.category || MAP_OBJ_CATEGORIES[0];
+  if (cat.startsWith("Recurso Coletável")) cat = o.tool === "Picareta" ? "Rocha / Minério / Sucata" : "Árvore / Flora";
+  const rawReg = OLD_LOC_MAP[o.region] || o.region || "Nação da Caçada";
+  return { id: o.id || "obj_novo", name: o.name || "Novo Objeto", category: MAP_OBJ_CATEGORIES.includes(cat) ? cat : MAP_OBJ_CATEGORIES[0], region: LOCATIONS.includes(rawReg) ? rawReg : "Nação da Caçada", w: Number(o.w) || 48, h: Number(o.h) || 48, color: o.color || "#3d6146", solid: o.solid ?? true, text: o.text || "", tool: o.tool || "Machado", hp: Number(o.hp) || 3, respawnDays: Number(o.respawnDays) || 0, sprite: o.sprite || "", animSprite: o.animSprite || "", drops: Array.isArray(o.drops) ? o.drops : [] };
 }
 function normalizeCreature(c) {
   const arch = ["Enxame", "Espreitador", "Titã"].includes(c.archetype) ? c.archetype : "Enxame";
@@ -1280,12 +1548,13 @@ async function connectAndLoad() {
   localStorage.setItem("prothelos_gh_config", JSON.stringify(c));
   setStatus("Carregando da nuvem...");
   try {
-    const [npcF, itemF, furnF, objF, crF, mapF, protagF] = await Promise.all([
-      ghGetFile("dados/npcs.json"), ghGetFile("dados/itens.json"), ghGetFile("dados/mobilia.json"),
+    const [npcF, itemF, eqF, furnF, objF, crF, mapF, protagF] = await Promise.all([
+      ghGetFile("dados/npcs.json"), ghGetFile("dados/itens.json"), ghGetFile("dados/equipamentos.json"), ghGetFile("dados/mobilia.json"),
       ghGetFile("dados/objetos.json"), ghGetFile("dados/criaturas.json"), ghGetFile("dados/mapas.json"), ghGetFile("dados/protagonista.json")
     ]);
     npcs = npcF ? JSON.parse(base64ToUtf8(npcF.content)).map(normalizeNpc) : [];
     items = itemF ? JSON.parse(base64ToUtf8(itemF.content)).map(normalizeItem) : structuredClone(DEFAULT_ITEMS);
+    equipments = eqF ? JSON.parse(base64ToUtf8(eqF.content)).map(normalizeEquip) : structuredClone(DEFAULT_EQUIPMENTS);
     furniture = furnF ? JSON.parse(base64ToUtf8(furnF.content)).map(normalizeFurniture) : structuredClone(DEFAULT_FURNITURE);
     mapObjects = objF ? JSON.parse(base64ToUtf8(objF.content)).map(normalizeMapObj) : structuredClone(DEFAULT_MAP_OBJECTS);
     creatures = crF ? JSON.parse(base64ToUtf8(crF.content)).map(normalizeCreature) : structuredClone(DEFAULT_CREATURES);
@@ -1294,8 +1563,8 @@ async function connectAndLoad() {
 
     pendingImages = {}; markDirty(false);
     document.getElementById("config-panel").classList.add("hidden");
-    refreshRoleFilter(); renderNpcList(); renderItemList(); renderFurnitureList(); renderMapObjList(); renderCreatureList(); loadProtagToForm(); renderMapList();
-    if (npcs.length) selectNpc(0); if (items.length) selectItem(0); if (furniture.length) selectFurniture(0); if (mapObjects.length) selectMapObject(0); if (creatures.length) selectCreature(0); if (maps.length) selectMap(0);
+    refreshRoleFilter(); renderNpcList(); renderItemList(); renderEquipList(); renderFurnitureList(); renderMapObjList(); renderCreatureList(); loadProtagToForm(); renderMapList();
+    if (npcs.length) selectNpc(0); if (items.length) selectItem(0); if (equipments.length) selectEquip(0); if (furniture.length) selectFurniture(0); if (mapObjects.length) selectMapObject(0); if (creatures.length) selectCreature(0); if (maps.length) selectMap(0);
     setStatus(`✔ Conectado! ${npcs.length} NPCs, ${items.length} itens, ${furniture.length} mobílias, ${mapObjects.length} objetos, ${creatures.length} hostis e ${maps.length} mapas.`);
   } catch (e) { setStatus("Erro: " + e.message); }
 }
@@ -1304,28 +1573,30 @@ async function saveAllToGitHub() {
   const c = getConfig(); if (!c.owner || !c.token) { setStatus("Conecte-se primeiro."); return; }
   if (!document.getElementById("view-npcs").classList.contains("hidden") && (selectedNpcIdx >= 0 || document.getElementById("npc-name").value.trim())) applyNpcForm(true);
   if (!document.getElementById("view-itens").classList.contains("hidden") && (selectedItemIdx >= 0 || document.getElementById("item-name").value.trim())) applyItemForm(true);
+  if (!document.getElementById("view-equip").classList.contains("hidden") && (selectedEqIdx >= 0 || document.getElementById("eq-name").value.trim())) applyEquipForm(true);
   if (!document.getElementById("view-mobilia").classList.contains("hidden") && (selectedFurnIdx >= 0 || document.getElementById("furn-name").value.trim())) applyFurnitureForm(true);
   if (!document.getElementById("view-objetos").classList.contains("hidden") && (selectedObjIdx >= 0 || document.getElementById("obj-name").value.trim())) applyMapObjForm(true);
   if (!document.getElementById("view-hostis").classList.contains("hidden") && (selectedCrIdx >= 0 || document.getElementById("cr-name").value.trim())) applyCreatureForm(true);
 
   setStatus("Salvando na nuvem...");
   try {
-    for (const [path, b64] of Object.entries(pendingImages)) { setStatus(`Enviando imagem: ${path}...`); await ghPutFile(path, b64, `Estúdio v3.5: upload ${path}`); }
+    for (const [path, b64] of Object.entries(pendingImages)) { setStatus(`Enviando imagem: ${path}...`); await ghPutFile(path, b64, `Estúdio v3.6: upload ${path}`); }
     pendingImages = {};
-    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v3.5: NPCs");
-    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v3.5: Itens");
-    await ghPutFile("dados/mobilia.json", utf8ToBase64(JSON.stringify(furniture, null, 2)), "Estúdio v3.5: Mobília");
-    await ghPutFile("dados/objetos.json", utf8ToBase64(JSON.stringify(mapObjects, null, 2)), "Estúdio v3.5: Objetos");
-    await ghPutFile("dados/criaturas.json", utf8ToBase64(JSON.stringify(creatures, null, 2)), "Estúdio v3.5: Hostis");
-    await ghPutFile("dados/protagonista.json", utf8ToBase64(JSON.stringify(protagonist, null, 2)), "Estúdio v3.5: Protagonista");
-    await ghPutFile("dados/mapas.json", utf8ToBase64(JSON.stringify(maps, null, 2)), "Estúdio v3.5: Mapas");
+    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v3.6: NPCs");
+    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v3.6: Itens");
+    await ghPutFile("dados/equipamentos.json", utf8ToBase64(JSON.stringify(equipments, null, 2)), "Estúdio v3.6: Equipamentos");
+    await ghPutFile("dados/mobilia.json", utf8ToBase64(JSON.stringify(furniture, null, 2)), "Estúdio v3.6: Mobília");
+    await ghPutFile("dados/objetos.json", utf8ToBase64(JSON.stringify(mapObjects, null, 2)), "Estúdio v3.6: Objetos");
+    await ghPutFile("dados/criaturas.json", utf8ToBase64(JSON.stringify(creatures, null, 2)), "Estúdio v3.6: Hostis");
+    await ghPutFile("dados/protagonista.json", utf8ToBase64(JSON.stringify(protagonist, null, 2)), "Estúdio v3.6: Protagonista");
+    await ghPutFile("dados/mapas.json", utf8ToBase64(JSON.stringify(maps, null, 2)), "Estúdio v3.6: Mapas");
     markDirty(false);
     setStatus(`✔ Tudo salvo no GitHub!`);
   } catch (e) { setStatus("Erro ao salvar: " + e.message); }
 }
 
 function switchTab(tab) {
-  ["npcs","itens","mobilia","objetos","hostis","protag","mapas"].forEach(t => {
+  ["protag","npcs","hostis","itens","equip","mobilia","mapas","objetos","modelos"].forEach(t => {
     document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
     document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
   });
@@ -1334,6 +1605,7 @@ function switchTab(tab) {
   if (tab === "mobilia") renderFurnRecipe();
   if (tab === "objetos") renderObjDrops();
   if (tab === "hostis") renderCreatureDrops();
+  if (tab === "equip") renderEqRecipe();
 }
 function openGame(dev = false) { const { owner, repo } = getConfig(); const q = `?t=${Date.now()}${dev ? "&dev=1" : ""}`; window.open(owner && repo ? `https://${owner}.github.io/${repo}/${q}` : `index.html${q}`, "_blank"); }
 
@@ -1487,15 +1759,22 @@ function applyFurnitureForm(silent = false) {
   markDirty(); renderFurnitureList(); if (!silent) setStatus(`✔ Mobília "${cur.name}" salva!`);
 }
 
+function isCollectibleObjCat(cat) {
+  return ["Árvore / Flora", "Rocha / Minério / Sucata", "Arbusto / Coleta Rápida"].includes(cat);
+}
 function renderMapObjList() {
-  const fCat = document.getElementById("f-obj-cat").value;
-  document.getElementById("obj-list").innerHTML = mapObjects.map((o, i) => ({ o, i })).filter(({ o }) => !fCat || o.category === fCat).map(({ o, i }) => `<div class="list-item ${i === selectedObjIdx ? 'selected' : ''}" onclick="selectMapObject(${i})"><span>${o.name}</span><span class="badge">${o.category.split(" ")[0]}</span></div>`).join("") || `<div class="subtitle" style="padding:8px;">Nenhum objeto.</div>`;
+  const fCat = document.getElementById("f-obj-cat").value, fReg = document.getElementById("f-obj-reg").value;
+  document.getElementById("obj-list").innerHTML = mapObjects.map((o, i) => ({ o, i }))
+    .filter(({ o }) => (!fCat || o.category === fCat) && (!fReg || o.region === fReg))
+    .map(({ o, i }) => `<div class="list-item ${i === selectedObjIdx ? 'selected' : ''}" onclick="selectMapObject(${i})"><span>${o.name}</span><span class="badge">${o.category.split(" ")[0]}</span></div>`).join("")
+    || `<div class="subtitle" style="padding:8px;">Nenhum objeto.</div>`;
   const sel = document.getElementById("map-obj-select"); if (sel) sel.innerHTML = mapObjects.map(o => `<option value="${o.id}">${o.name} (${o.category.split(" ")[0]})</option>`).join("");
 }
 function selectMapObject(i) {
   selectedObjIdx = i; const o = mapObjects[i]; if (!o) return;
   document.getElementById("obj-id").value = o.id; document.getElementById("obj-name").value = o.name;
   document.getElementById("obj-cat").value = MAP_OBJ_CATEGORIES.includes(o.category) ? o.category : MAP_OBJ_CATEGORIES[0];
+  document.getElementById("obj-reg").value = LOCATIONS.includes(o.region) ? o.region : "Nação da Caçada";
   document.getElementById("obj-w").value = o.w || 48; document.getElementById("obj-h").value = o.h || 48;
   document.getElementById("obj-color").value = o.color || "#3d6146"; document.getElementById("obj-solid").checked = o.solid ?? true;
   document.getElementById("obj-text").value = o.text || ""; document.getElementById("obj-tool").value = o.tool || "Machado";
@@ -1503,7 +1782,14 @@ function selectMapObject(i) {
   showPreview("prev-obj-sprite", "lbl-obj-sprite", o.sprite); showPreview("prev-obj-anim", "lbl-obj-anim", o.animSprite);
   currentObjDrops = structuredClone(o.drops || []); toggleObjResourceSection(); renderObjDrops(); renderMapObjList();
 }
-function toggleObjResourceSection() { document.getElementById("obj-resource-section").classList.toggle("hidden", !document.getElementById("obj-cat").value.startsWith("Recurso Coletável")); }
+function onObjCatChange() {
+  const cat = document.getElementById("obj-cat").value;
+  if (cat === "Árvore / Flora") { document.getElementById("obj-tool").value = "Machado"; document.getElementById("obj-w").value = 48; document.getElementById("obj-h").value = 64; }
+  else if (cat === "Rocha / Minério / Sucata") { document.getElementById("obj-tool").value = "Picareta"; document.getElementById("obj-w").value = 40; document.getElementById("obj-h").value = 40; }
+  else if (cat === "Arbusto / Coleta Rápida") { document.getElementById("obj-tool").value = "Mãos"; document.getElementById("obj-w").value = 32; document.getElementById("obj-h").value = 32; }
+  toggleObjResourceSection();
+}
+function toggleObjResourceSection() { document.getElementById("obj-resource-section").classList.toggle("hidden", !isCollectibleObjCat(document.getElementById("obj-cat").value)); }
 function renderObjDrops() {
   const opts = items.map(it => `<option value="${it.id}">${it.name}</option>`).join("");
   document.getElementById("obj-drops-list").innerHTML = currentObjDrops.map((d, idx) => `<div class="row-inline"><select style="flex:2;" onchange="currentObjDrops[${idx}].itemId=this.value"><option value="">-- Item --</option>${opts}</select><span class="subtitle">Mín:</span><input type="number" min="1" value="${d.min||1}" style="width:55px;" oninput="currentObjDrops[${idx}].min=Number(this.value)"><span class="subtitle">Máx:</span><input type="number" min="1" value="${d.max||3}" style="width:55px;" oninput="currentObjDrops[${idx}].max=Number(this.value)"><span class="subtitle">%:</span><input type="number" min="1" max="100" value="${d.chance??100}" style="width:55px;" oninput="currentObjDrops[${idx}].chance=Number(this.value)"><button class="danger small" onclick="currentObjDrops.splice(${idx},1);renderObjDrops()">×</button></div>`).join("");
@@ -1516,7 +1802,7 @@ function ensureObjSelected() { if (selectedObjIdx < 0) { mapObjects.push(normali
 function applyMapObjForm(silent = false) {
   const cur = ensureObjSelected();
   cur.id = document.getElementById("obj-id").value.trim() || cur.id; cur.name = document.getElementById("obj-name").value.trim() || cur.id;
-  cur.category = document.getElementById("obj-cat").value; cur.w = Number(document.getElementById("obj-w").value) || 48; cur.h = Number(document.getElementById("obj-h").value) || 48;
+  cur.category = document.getElementById("obj-cat").value; cur.region = document.getElementById("obj-reg").value; cur.w = Number(document.getElementById("obj-w").value) || 48; cur.h = Number(document.getElementById("obj-h").value) || 48;
   cur.color = document.getElementById("obj-color").value; cur.solid = document.getElementById("obj-solid").checked; cur.text = document.getElementById("obj-text").value.trim();
   cur.tool = document.getElementById("obj-tool").value; cur.hp = Number(document.getElementById("obj-hp").value) || 1; cur.respawnDays = Number(document.getElementById("obj-respawn").value) || 0;
   cur.drops = structuredClone(currentObjDrops).filter(d => d.itemId); markDirty(); renderMapObjList(); if (!silent) setStatus(`✔ Objeto "${cur.name}" salvo!`);
@@ -1580,7 +1866,7 @@ function onCreatureArchChange() {
     document.getElementById("cr-grp-max").value = 1;
   } else if (arch === "Espreitador") {
     document.getElementById("cr-dominance").checked = false;
-    document.getElementById("cr-bio").value = "2";
+    document.getElementById("cr-bio").value = "1";
     document.getElementById("cr-grp-min").value = 1;
     document.getElementById("cr-grp-max").value = 1;
   } else {
@@ -1684,27 +1970,133 @@ function loadProtagToForm() {
   document.getElementById("pr-hair-color").value = protagonist.hairColor || "#3a2b23"; document.getElementById("pr-top-style").value = protagonist.topStyle || "Camisa Tática";
   document.getElementById("pr-top-color").value = protagonist.topColor || "#4c564b"; document.getElementById("pr-bot-style").value = protagonist.bottomStyle || "Calça Tática";
   document.getElementById("pr-bot-color").value = protagonist.bottomColor || "#343734"; document.getElementById("pr-sash-style").value = protagonist.sashStyle || "Enrolada no pescoço (cachecol)";
-  document.getElementById("pr-sash-color").value = protagonist.sashColor || "#6e7370";
+  document.getElementById("pr-sash-preview").value = protagonist.sashPreview || "Academia";
 }
 function setProtagColor(elId, hex) { document.getElementById(elId).value = hex; syncProtagFromForm(); }
 function syncProtagFromForm() {
-  protagonist = { name: document.getElementById("pr-name").value.trim() || "Aprendiz", bodyType: document.getElementById("pr-body").value, skinColor: document.getElementById("pr-skin").value, hairStyle: document.getElementById("pr-hair-style").value, hairColor: document.getElementById("pr-hair-color").value, topStyle: document.getElementById("pr-top-style").value, topColor: document.getElementById("pr-top-color").value, bottomStyle: document.getElementById("pr-bot-style").value, bottomColor: document.getElementById("pr-bot-color").value, sashStyle: document.getElementById("pr-sash-style").value, sashColor: document.getElementById("pr-sash-color").value };
-  const isCivil = document.getElementById("pr-sim-civil").checked;
-  document.getElementById("pr-civil-warn").classList.toggle("hidden", !isCivil); document.getElementById("pr-sash-controls").style.opacity = isCivil ? "0.4" : "1";
-  document.getElementById("pr-sash-style").disabled = isCivil; document.getElementById("pr-sash-color").disabled = isCivil; markDirty();
+  const prevKey = document.getElementById("pr-sash-preview").value || "Academia";
+  const isCivil = prevKey === "Civil";
+  const sashCol = SASH_COLORS[prevKey] || "#e8ebe6";
+  protagonist = { name: document.getElementById("pr-name").value.trim() || "Aprendiz", bodyType: document.getElementById("pr-body").value, skinColor: document.getElementById("pr-skin").value, hairStyle: document.getElementById("pr-hair-style").value, hairColor: document.getElementById("pr-hair-color").value, topStyle: document.getElementById("pr-top-style").value, topColor: document.getElementById("pr-top-color").value, bottomStyle: document.getElementById("pr-bot-style").value, bottomColor: document.getElementById("pr-bot-color").value, sashStyle: document.getElementById("pr-sash-style").value, sashColor: sashCol, sashPreview: prevKey };
+  document.getElementById("pr-civil-warn").classList.toggle("hidden", !isCivil);
+  document.getElementById("pr-sash-style").disabled = isCivil;
+  markDirty();
 }
 function exportProtagSpritesheet() {
   const c = document.createElement("canvas"); c.width = 256; c.height = 256; const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
-  const isCivil = document.getElementById("pr-sim-civil").checked;
+  const isCivil = document.getElementById("pr-sash-preview").value === "Civil";
   for (let dir = 0; dir < 4; dir++) for (let f = 0; f < 4; f++) drawPaperDoll(g, protagonist, f * 64, dir * 64, 64, dir, f, f === 1 || f === 3, 0, isCivil);
   const a = document.createElement("a"); a.download = "protagonista_4x4.png"; a.href = c.toDataURL("image/png"); a.click();
 }
 setInterval(() => {
   if (document.getElementById("view-protag").classList.contains("hidden")) return;
   protagTick++; const c = document.getElementById("protag-preview-canvas"); const g = c.getContext("2d"); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 240, 240);
-  const isCivil = document.getElementById("pr-sim-civil").checked, frame = protagAnimMoving ? protagTick % 4 : 0;
+  const isCivil = document.getElementById("pr-sash-preview").value === "Civil", frame = protagAnimMoving ? protagTick % 4 : 0;
   [[20,20,0,"Frente"],[130,20,1,"Esquerda"],[20,130,2,"Direita"],[130,130,3,"Costas"]].forEach(([px,py,dir,lbl]) => { drawPaperDoll(g, protagonist, px, py, 86, dir, frame, protagAnimMoving, protagTick * 0.4, isCivil); g.fillStyle = "#8a968e"; g.font = "11px sans-serif"; g.fillText(lbl, px + 22, py + 98); });
 }, 220);
+
+// ==================== EQUIPAMENTOS ====================
+function renderEquipList() {
+  const fSlot = document.getElementById("f-eq-slot").value;
+  document.getElementById("eq-list").innerHTML = equipments.map((e, i) => ({ e, i })).filter(({ e }) => !fSlot || e.slot === fSlot)
+    .map(({ e, i }) => `<div class="list-item ${i === selectedEqIdx ? 'selected' : ''}" onclick="selectEquip(${i})"><span>${e.name}</span><span class="badge">${e.slot}</span></div>`).join("")
+    || `<div class="subtitle" style="padding:8px;">Nenhum equipamento.</div>`;
+}
+function selectEquip(i) {
+  selectedEqIdx = i; const e = equipments[i]; if (!e) return;
+  document.getElementById("eq-id").value = e.id; document.getElementById("eq-name").value = e.name;
+  document.getElementById("eq-slot").value = EQUIP_SLOTS.includes(e.slot) ? e.slot : "Arma";
+  document.getElementById("eq-dmg").value = e.damage || 0; document.getElementById("eq-def").value = e.defense || 0;
+  document.getElementById("eq-dmg-type").value = e.dmgType || "Nenhum"; document.getElementById("eq-range").value = e.range || 0;
+  document.getElementById("eq-price").value = e.price || 0; document.getElementById("eq-durability").value = e.durability || 0;
+  document.getElementById("eq-bonus").value = e.bonus || ""; document.getElementById("eq-desc").value = e.description || "";
+  document.getElementById("eq-has-quality").checked = !!e.hasQuality; document.getElementById("eq-craftable").checked = !!e.craftable;
+  showPreview("prev-eq-sprite", "lbl-eq-sprite", e.sprite); showPreview("prev-eq-anim", "lbl-eq-anim", e.animSprite);
+  document.getElementById("eq-craft-skill").value = e.craft?.skill || "oficio"; document.getElementById("eq-craft-lvl").value = e.craft?.minLevel || 1;
+  document.getElementById("eq-craft-minigame").value = e.craft?.minigame || "forja"; document.getElementById("eq-craft-min-score").value = e.craft?.minScore ?? 60;
+  currentEqRecipe = structuredClone(e.craft?.recipe || []);
+  toggleEqQualitySection(); toggleEqCraftSection(); renderEqRecipe(); renderEquipList();
+}
+function newEquip() { document.getElementById("f-eq-slot").value = ""; equipments.push(normalizeEquip({ id: "eq_" + (equipments.length + 1), name: "Novo Equipamento" })); markDirty(); selectEquip(equipments.length - 1); }
+function deleteEquip() { if (selectedEqIdx < 0) return; equipments.splice(selectedEqIdx, 1); markDirty(); selectedEqIdx = equipments.length ? 0 : -1; renderEquipList(); if (selectedEqIdx >= 0) selectEquip(0); }
+function toggleEqQualitySection() { const s = document.getElementById("eq-has-quality").checked; document.getElementById("eq-quality-section").classList.toggle("hidden", !s); if (s) renderEqQualityPreview(); }
+function renderEqQualityPreview() { const p = Number(document.getElementById("eq-price").value) || 0, d = Number(document.getElementById("eq-durability").value) || 0; document.getElementById("eq-quality-preview").innerHTML = `<tr><th>Qualidade</th><th>Preço</th><th>Durabilidade</th></tr>` + [{n:"Comum",m:1},{n:"Boa",m:1.25},{n:"Superior",m:1.6},{n:"Obra-Prima",m:2.2}].map(t=>`<tr><td>${t.n}</td><td>${Math.round(p*t.m)}</td><td>${d?Math.round(d*t.m):"—"}</td></tr>`).join(""); }
+function toggleEqCraftSection() { document.getElementById("eq-craft-section").classList.toggle("hidden", !document.getElementById("eq-craftable").checked); }
+function renderEqRecipe() {
+  const opts = items.map(it => `<option value="${it.id}">${it.name}</option>`).join("");
+  document.getElementById("eq-recipe-list").innerHTML = currentEqRecipe.map((r, idx) => `<div class="row-inline"><select style="flex:2;" onchange="currentEqRecipe[${idx}].itemId=this.value"><option value="">-- Ingrediente --</option>${opts}</select><input type="number" min="1" value="${r.qty||1}" style="width:70px;" oninput="currentEqRecipe[${idx}].qty=Number(this.value)"><button class="danger small" onclick="currentEqRecipe.splice(${idx},1);renderEqRecipe()">×</button></div>`).join("");
+  const s = document.querySelectorAll("#eq-recipe-list select"); currentEqRecipe.forEach((r, idx) => { if (s[idx]) s[idx].value = r.itemId || ""; });
+}
+function addEqRecipeRow() { currentEqRecipe.push({ itemId: "", qty: 1 }); renderEqRecipe(); }
+function ensureEquipSelected() { if (selectedEqIdx < 0) { equipments.push(normalizeEquip({ id: document.getElementById("eq-id").value.trim() || ("eq_" + (equipments.length + 1)), name: document.getElementById("eq-name").value.trim() || "Novo Equipamento" })); selectedEqIdx = equipments.length - 1; } return equipments[selectedEqIdx]; }
+function applyEquipForm(silent = false) {
+  const cur = ensureEquipSelected();
+  cur.id = document.getElementById("eq-id").value.trim() || cur.id; cur.name = document.getElementById("eq-name").value.trim() || cur.id;
+  cur.slot = document.getElementById("eq-slot").value; cur.damage = Number(document.getElementById("eq-dmg").value) || 0; cur.defense = Number(document.getElementById("eq-def").value) || 0;
+  cur.dmgType = document.getElementById("eq-dmg-type").value; cur.range = Number(document.getElementById("eq-range").value) || 0;
+  cur.price = Number(document.getElementById("eq-price").value) || 0; cur.durability = Number(document.getElementById("eq-durability").value) || 0;
+  cur.bonus = document.getElementById("eq-bonus").value.trim(); cur.description = document.getElementById("eq-desc").value.trim();
+  cur.hasQuality = document.getElementById("eq-has-quality").checked; cur.craftable = document.getElementById("eq-craftable").checked;
+  cur.craft = { skill: document.getElementById("eq-craft-skill").value, minLevel: Number(document.getElementById("eq-craft-lvl").value) || 1, minigame: document.getElementById("eq-craft-minigame").value, minScore: Number(document.getElementById("eq-craft-min-score").value) || 0, recipe: structuredClone(currentEqRecipe).filter(r => r.itemId) };
+  markDirty(); renderEquipList(); if (!silent) setStatus(`✔ Equipamento "${cur.name}" salvo!`);
+}
+
+// ==================== IA / MODELOS (GERADORES DE MOLDE + PROMPTS) ====================
+function triggerCanvasDownload(canvasEl, filename) {
+  const a = document.createElement("a"); a.download = filename; a.href = canvasEl.toDataURL("image/png"); a.click();
+  setStatus(`✔ Molde baixado: ${filename}`);
+}
+function dlGridTemplate(name, cols, rows) {
+  const pw = cols * 40, ph = rows * 40, c = document.createElement("canvas"); c.width = pw; c.height = ph; const g = c.getContext("2d");
+  g.fillStyle = "#5c5446"; g.fillRect(0, 0, pw, ph);
+  g.fillStyle = "#232625";
+  for (let x = 0; x < cols; x++) { g.fillRect(x * 40, 0, 40, 40); g.fillRect(x * 40, (rows - 1) * 40, 40, 40); }
+  for (let y = 1; y < rows - 1; y++) { g.fillRect(0, y * 40, 40, 40); g.fillRect((cols - 1) * 40, y * 40, 40, 40); }
+  g.strokeStyle = "rgba(255,255,255,0.22)";
+  for (let x = 0; x <= pw; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, ph); g.stroke(); }
+  for (let y = 0; y <= ph; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(pw, y); g.stroke(); }
+  triggerCanvasDownload(c, `${name}_${pw}x${ph}.png`);
+}
+function dlSheetTemplate(name, cols, rows, fw, fh, rowLabels = []) {
+  const pw = cols * fw, ph = rows * fh, c = document.createElement("canvas"); c.width = pw; c.height = ph; const g = c.getContext("2d");
+  g.clearRect(0, 0, pw, ph);
+  for (let r = 0; r < rows; r++) {
+    for (let col = 0; col < cols; col++) {
+      g.fillStyle = (r + col) % 2 === 0 ? "rgba(180,190,180,0.10)" : "rgba(120,130,120,0.06)";
+      g.fillRect(col * fw, r * fh, fw, fh);
+      g.strokeStyle = "rgba(199,169,123,0.55)"; g.strokeRect(col * fw + 0.5, r * fh + 0.5, fw - 1, fh - 1);
+      g.fillStyle = "rgba(220,225,215,0.65)"; g.font = "10px sans-serif";
+      const lbl = rowLabels[r] ? `${rowLabels[r]} ${col + 1}` : `Q${col + 1}`;
+      g.fillText(lbl, col * fw + 4, r * fh + 13);
+    }
+  }
+  triggerCanvasDownload(c, `${name}_${pw}x${ph}.png`);
+}
+function dlSingleTemplate(name, w, h, label) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d");
+  g.clearRect(0, 0, w, h);
+  g.strokeStyle = "rgba(199,169,123,0.7)"; g.strokeRect(0.5, 0.5, w - 1, h - 1);
+  g.fillStyle = "rgba(220,225,215,0.6)"; g.font = "9px sans-serif"; g.fillText(label, 4, 12);
+  triggerCanvasDownload(c, `${name}.png`);
+}
+function copyAiPrompt(type) {
+  const baseStyle = "2D top-down pixel art RPG asset, Stardew Valley perspective, muted earthy post-apocalyptic biopunk palette (no neon, no sci-fi glow, grounded weathered textures, basalt, wood, leather, desaturated moss).";
+  const mapPrompts = {
+    mapa_pequeno: `${baseStyle} Interior room map strictly aligned to the attached 40x40px grid template (560x400px). Keep walls on dark border tiles, walkable wooden/stone floor inside, empty floor without movable furniture, crisp pixel art, no text.`,
+    mapa_medio: `${baseStyle} Medium interior room map strictly aligned to the attached 40x40px grid template (800x480px). Keep walls on border tiles, clean walkable floor, atmospheric warm torchlight, no characters, no text.`,
+    mapa_externo: `${baseStyle} Outdoor map strictly aligned to the attached 40x40px grid template. Keep walls/cliffs on dark tiles and water strictly inside blue tiles so animations align cleanly. No characters, no text.`,
+    char_4x4: `${baseStyle} 256x256px transparent PNG spritesheet in a 4x4 grid (64x64 per frame). Row 1: walking down/front. Row 2: walking left. Row 3: walking right. Row 4: walking up/back. Consistent character proportions, clean silhouette, no grid lines in final output.`,
+    hostil_anim: `${baseStyle} 256x64px transparent PNG horizontal spritesheet (4 frames of 64x64px) showing attack/death animation of a mutated Hostile creature. No text, no background.`,
+    retrato: `${baseStyle} 128x128px pixel art dialogue bust portrait of a character, subtle shading, expressive grounded look, plain dark muted background.`,
+    item_2d: `${baseStyle} 64x64px transparent PNG 2D inventory icon, centered, clear readable silhouette, crisp 1px dark outline, no background.`,
+    item_3_estagios: `${baseStyle} 192x64px transparent PNG horizontal strip of 3 icons (64x64 each) showing a consumable food item in 3 stages: full, half-eaten, last bite. Crisp pixel art, no background.`,
+    mobilia: `${baseStyle} Top-down RPG furniture sprite on transparent PNG matching the attached template dimensions, grounded worn wood/iron/stone look, clean pixel art, no background.`,
+    arvore: `${baseStyle} 48x64px transparent PNG top-down pixel art tree/flora sprite with visible trunk base at bottom center, muted weathered foliage, no background.`,
+    rocha: `${baseStyle} 40x40px transparent PNG top-down pixel art basalt rock / ore vein / scrap pile, crisp edges, no background.`
+  };
+  const txt = mapPrompts[type] || baseStyle;
+  navigator.clipboard?.writeText(txt).then(() => setStatus("📋 Prompt copiado! Cole na sua ferramenta de IA junto com o molde.")).catch(() => prompt("Copie o prompt abaixo:", txt));
+}
 
 // ==================== MAPAS (TAMANHO LIVRE + MOLDE + RETÂNGULO) ====================
 const mapCanvas = document.getElementById("map-canvas");
@@ -2007,7 +2399,7 @@ function drawMapEditor() {
 // ==================== UPLOADS ====================
 function uploadAsset(e, group, field) {
   const file = e.target.files[0]; if (!file) return;
-  const target = group === "npc" ? ensureNpcSelected() : group === "item" ? ensureItemSelected() : group === "furn" ? ensureFurnSelected() : group === "cr" ? ensureCreatureSelected() : ensureObjSelected();
+  const target = group === "npc" ? ensureNpcSelected() : group === "item" ? ensureItemSelected() : group === "eq" ? ensureEquipSelected() : group === "furn" ? ensureFurnSelected() : group === "cr" ? ensureCreatureSelected() : ensureObjSelected();
   const id = document.getElementById(`${group}-id`).value.trim() || target.id;
   const suffix = field === "portrait" ? "_retrato" : (field === "moveSprite" || field === "animSprite") ? "_anim" : "";
   const path = `imagens/${id}${suffix}.png`;
