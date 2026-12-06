@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Estúdio Prothelos v3.6</title>
+  <title>Estúdio Prothelos v3.7</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { background: #111413; color: #d8dcd3; padding: 18px; max-width: 1280px; margin: 0 auto; }
@@ -44,9 +44,28 @@
     button.danger { background: #472424; border-color: #703838; color: #f2cccc; }
     button.small { padding: 4px 8px; font-size: 11px; }
     button.tool-btn.active { background: #6e4537; border-color: #c7a97b; color: #fff; font-weight: bold; }
-        .tabs { display: flex; gap: 5px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
-    .tab-sep { width: 1px; height: 22px; background: #36403b; margin: 0 4px; }
-    .tab.tab-ai { margin-left: auto; border-color: #4f6b5c; color: #b8dcc7; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+    .nav-group { position: relative; display: inline-block; }
+    .nav-btn {
+      padding: 8px 14px; background: #191e1c; border: 1px solid #2c3530; color: #d8dcd3;
+      cursor: pointer; font-size: 13px; border-radius: 3px; display: flex; align-items: center; gap: 6px;
+    }
+    .nav-btn:hover { background: #232b27; border-color: #4a5750; }
+    .nav-btn.active { background: #29322d; border-color: #c7a97b; color: #c7a97b; font-weight: bold; }
+    .nav-menu {
+      display: none; position: absolute; top: 100%; left: 0; margin-top: 3px; min-width: 190px;
+      background: #161b18; border: 1px solid #45524b; border-radius: 4px; z-index: 50;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45); overflow: hidden;
+    }
+    .nav-group.open .nav-menu { display: block; }
+    .nav-item {
+      padding: 9px 13px; font-size: 13px; color: #cfd6cb; cursor: pointer;
+      border-bottom: 1px solid #222a26; display: flex; justify-content: space-between; align-items: center;
+    }
+    .nav-item:last-child { border-bottom: none; }
+    .nav-item:hover { background: #242d28; color: #fff; }
+    .nav-item.active { background: #2d3832; color: #c7a97b; font-weight: bold; }
+    .tab.tab-ai { margin-left: auto; border-color: #4f6b5c; color: #b8dcc7; border-radius: 3px; }
     .tab.tab-ai.active { background: #263b31; border-color: #8cc9a6; color: #e4f7ec; }
     .model-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .model-card { background: #131715; border: 1px solid #2b3530; padding: 10px; border-radius: 4px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
@@ -116,8 +135,8 @@
 
 <header>
   <div>
-    <h1>ESTÚDIO PROTHELOS v3.6</h1>
-    <div class="subtitle">Seres · Catálogo (Itens, Equipamentos, Mobília) · Mundo · IA / Modelos</div>
+    <h1>ESTÚDIO PROTHELOS v3.7</h1>
+    <div class="subtitle">Seres · Catálogo · Mundo · Modelos</div>
   </div>
   <div class="header-actions">
     <span id="unsaved-badge" class="unsaved-badge">● Alterações não salvas</span>
@@ -140,18 +159,34 @@
   </div>
 </div>
 
-<div class="tabs">
-  <div class="tab" id="tab-protag" onclick="switchTab('protag')">Protagonista</div>
-  <div class="tab active" id="tab-npcs" onclick="switchTab('npcs')">NPCs</div>
-  <div class="tab" id="tab-hostis" onclick="switchTab('hostis')">Hostis</div>
-  <div class="tab-sep"></div>
-  <div class="tab" id="tab-itens" onclick="switchTab('itens')">Itens</div>
-  <div class="tab" id="tab-equip" onclick="switchTab('equip')">Equipamentos</div>
-  <div class="tab" id="tab-mobilia" onclick="switchTab('mobilia')">Mobília</div>
-  <div class="tab-sep"></div>
-  <div class="tab" id="tab-mapas" onclick="switchTab('mapas')">Mapas</div>
-  <div class="tab" id="tab-objetos" onclick="switchTab('objetos')">Objetos de Mapa</div>
-  <div class="tab tab-ai" id="tab-modelos" onclick="switchTab('modelos')">✨ IA / Modelos</div>
+<div class="tabs" id="studio-nav">
+  <div class="nav-group" id="nav-seres">
+    <button type="button" class="nav-btn active" id="btn-nav-seres" onclick="toggleNavGroup('seres', event)">Seres<span id="lbl-nav-seres">: NPCs</span> ▾</button>
+    <div class="nav-menu">
+      <div class="nav-item" id="tab-protag" onclick="switchTab('protag')">Protagonista</div>
+      <div class="nav-item active" id="tab-npcs" onclick="switchTab('npcs')">NPCs</div>
+      <div class="nav-item" id="tab-hostis" onclick="switchTab('hostis')">Hostis</div>
+    </div>
+  </div>
+
+  <div class="nav-group" id="nav-catalogo">
+    <button type="button" class="nav-btn" id="btn-nav-catalogo" onclick="toggleNavGroup('catalogo', event)">Catálogo<span id="lbl-nav-catalogo"></span> ▾</button>
+    <div class="nav-menu">
+      <div class="nav-item" id="tab-itens" onclick="switchTab('itens')">Itens</div>
+      <div class="nav-item" id="tab-equip" onclick="switchTab('equip')">Equipamentos</div>
+      <div class="nav-item" id="tab-mobilia" onclick="switchTab('mobilia')">Mobília</div>
+    </div>
+  </div>
+
+  <div class="nav-group" id="nav-mundo">
+    <button type="button" class="nav-btn" id="btn-nav-mundo" onclick="toggleNavGroup('mundo', event)">Mundo<span id="lbl-nav-mundo"></span> ▾</button>
+    <div class="nav-menu">
+      <div class="nav-item" id="tab-mapas" onclick="switchTab('mapas')">Mapas</div>
+      <div class="nav-item" id="tab-objetos" onclick="switchTab('objetos')">Objetos de Mapa</div>
+    </div>
+  </div>
+
+  <div class="tab tab-ai" id="tab-modelos" onclick="switchTab('modelos')">Modelos</div>
 </div>
 
 <!-- ==================== ABA NPCS ==================== -->
@@ -881,7 +916,7 @@
 <!-- ==================== ABA IA / MODELOS (SEMPRE ÚLTIMA) ==================== -->
 <div id="view-modelos" class="hidden">
   <div class="panel">
-    <h3 style="margin-top:0;">Central de Moldes (.png) & Prompts para IA — Estética Prothelos</h3>
+    <h3 style="margin-top:0;">Modelos (.png) & Prompts — Estética Prothelos</h3>
     <div class="info-note">
       Baixe qualquer molde abaixo na resolução exata do motor (<strong>tile fixo de 40×40 px</strong>) para desenhar por cima ou anexar como guia de proporção na IA. Clique em <strong>📋 Copiar Prompt</strong> para já levar as instruções de estética opaca/biopunk sem neon.
     </div>
@@ -1580,25 +1615,60 @@ async function saveAllToGitHub() {
 
   setStatus("Salvando na nuvem...");
   try {
-    for (const [path, b64] of Object.entries(pendingImages)) { setStatus(`Enviando imagem: ${path}...`); await ghPutFile(path, b64, `Estúdio v3.6: upload ${path}`); }
+    for (const [path, b64] of Object.entries(pendingImages)) { setStatus(`Enviando imagem: ${path}...`); await ghPutFile(path, b64, `Estúdio v3.7: upload ${path}`); }
     pendingImages = {};
-    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v3.6: NPCs");
-    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v3.6: Itens");
-    await ghPutFile("dados/equipamentos.json", utf8ToBase64(JSON.stringify(equipments, null, 2)), "Estúdio v3.6: Equipamentos");
-    await ghPutFile("dados/mobilia.json", utf8ToBase64(JSON.stringify(furniture, null, 2)), "Estúdio v3.6: Mobília");
-    await ghPutFile("dados/objetos.json", utf8ToBase64(JSON.stringify(mapObjects, null, 2)), "Estúdio v3.6: Objetos");
-    await ghPutFile("dados/criaturas.json", utf8ToBase64(JSON.stringify(creatures, null, 2)), "Estúdio v3.6: Hostis");
-    await ghPutFile("dados/protagonista.json", utf8ToBase64(JSON.stringify(protagonist, null, 2)), "Estúdio v3.6: Protagonista");
-    await ghPutFile("dados/mapas.json", utf8ToBase64(JSON.stringify(maps, null, 2)), "Estúdio v3.6: Mapas");
+    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v3.7: NPCs");
+    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v3.7: Itens");
+    await ghPutFile("dados/equipamentos.json", utf8ToBase64(JSON.stringify(equipments, null, 2)), "Estúdio v3.7: Equipamentos");
+    await ghPutFile("dados/mobilia.json", utf8ToBase64(JSON.stringify(furniture, null, 2)), "Estúdio v3.7: Mobília");
+    await ghPutFile("dados/objetos.json", utf8ToBase64(JSON.stringify(mapObjects, null, 2)), "Estúdio v3.7: Objetos");
+    await ghPutFile("dados/criaturas.json", utf8ToBase64(JSON.stringify(creatures, null, 2)), "Estúdio v3.7: Hostis");
+    await ghPutFile("dados/protagonista.json", utf8ToBase64(JSON.stringify(protagonist, null, 2)), "Estúdio v3.7: Protagonista");
+    await ghPutFile("dados/mapas.json", utf8ToBase64(JSON.stringify(maps, null, 2)), "Estúdio v3.7: Mapas");
     markDirty(false);
     setStatus(`✔ Tudo salvo no GitHub!`);
   } catch (e) { setStatus("Erro ao salvar: " + e.message); }
 }
 
+const TAB_META = {
+  protag: { group: "seres", label: "Protagonista" },
+  npcs: { group: "seres", label: "NPCs" },
+  hostis: { group: "seres", label: "Hostis" },
+  itens: { group: "catalogo", label: "Itens" },
+  equip: { group: "catalogo", label: "Equipamentos" },
+  mobilia: { group: "catalogo", label: "Mobília" },
+  mapas: { group: "mundo", label: "Mapas" },
+  objetos: { group: "mundo", label: "Objetos de Mapa" },
+  modelos: { group: null, label: "Modelos" }
+};
+function closeAllNavMenus() {
+  document.querySelectorAll(".nav-group").forEach(g => g.classList.remove("open"));
+}
+function toggleNavGroup(group, ev) {
+  if (ev) ev.stopPropagation();
+  const el = document.getElementById(`nav-${group}`);
+  const wasOpen = el.classList.contains("open");
+  closeAllNavMenus();
+  if (!wasOpen) el.classList.add("open");
+}
+window.addEventListener("click", (e) => {
+  if (!e.target.closest(".nav-group")) closeAllNavMenus();
+});
 function switchTab(tab) {
-  ["protag","npcs","hostis","itens","equip","mobilia","mapas","objetos","modelos"].forEach(t => {
-    document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
-    document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+  closeAllNavMenus();
+  Object.keys(TAB_META).forEach(t => {
+    const tabEl = document.getElementById(`tab-${t}`);
+    const viewEl = document.getElementById(`view-${t}`);
+    if (tabEl) tabEl.classList.toggle("active", t === tab);
+    if (viewEl) viewEl.classList.toggle("hidden", t !== tab);
+  });
+  const activeGroup = TAB_META[tab]?.group;
+  ["seres", "catalogo", "mundo"].forEach(g => {
+    const btn = document.getElementById(`btn-nav-${g}`);
+    const lbl = document.getElementById(`lbl-nav-${g}`);
+    const isAct = g === activeGroup;
+    if (btn) btn.classList.toggle("active", isAct);
+    if (lbl) lbl.innerText = isAct ? `: ${TAB_META[tab].label}` : "";
   });
   if (tab === "mapas") { renderMapList(); renderPlacedLists(); drawMapEditor(); }
   if (tab === "npcs") renderSchedule();

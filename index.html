@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Prothelos — RPG v0.12 (Inventário, Equipamentos, Hotbar & Mapa)</title>
+  <title>Prothelos — RPG v0.13 (Inventário sem Duplicação, Equipamentos & Hotbar)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
@@ -624,7 +624,7 @@ function createFreshState(legacyCoins = 100, legacyCount = 1, keptInventory = []
     hearts: {}, talkedToday: {}, inventory: keptInventory,
     furnitureBag: { mob_cama_simples: 1, mob_bau_madeira: 1, mob_piso_pedra: 10, mob_boneco_treino: 1 },
     placedFurniture: {}, brokenObjects: {}, completedNations: [], sequela: null,
-    ownedEquips: ["eq_machado_basalto", "eq_picareta_ferro", "eq_lamina_treino", "eq_colete_academia"],
+    ownedEquips: ["eq_machado_basalto", "eq_picareta_ferro", "eq_lamina_treino"],
     equipped: { cabeca: null, peitoral: "eq_colete_academia", calca: null, botas: null, acessorio: null },
     hotbar: [
       { kind: "equip", id: "eq_lamina_treino" },
@@ -1087,12 +1087,18 @@ function equipBodyItem(eqId) {
   const eq = WORLD.equipments.find(e => e.id === eqId); if (!eq) return;
   const key = getSlotKeyForEquip(eq.slot); if (!key) return;
   state.equipped = state.equipped || { cabeca: null, peitoral: null, calca: null, botas: null, acessorio: null };
+  state.ownedEquips = state.ownedEquips || [];
+  const invIdx = state.ownedEquips.indexOf(eqId);
+  if (invIdx >= 0) state.ownedEquips.splice(invIdx, 1);
+  if (state.equipped[key]) state.ownedEquips.push(state.equipped[key]);
   state.equipped[key] = eq.id;
   saveGame(); renderInventory(); showToast(`Equipado: ${eq.name}`);
 }
 
 function unequipBodySlot(key) {
-  if (!state.equipped) return;
+  if (!state.equipped || !state.equipped[key]) return;
+  state.ownedEquips = state.ownedEquips || [];
+  state.ownedEquips.push(state.equipped[key]);
   state.equipped[key] = null;
   saveGame(); renderInventory();
 }
@@ -1332,7 +1338,7 @@ function devGiveItem() {
   if (!id) return; addItemToInventory(id, qty); saveGame(); showToast(`+${qty} ${WORLD.items.find(i=>i.id===id)?.name || id}`);
 }
 function devClearInv() { state.inventory = []; saveGame(); showToast("Mochila esvaziada."); }
-function devGiveEquip() { const id = document.getElementById("dev-eq-sel").value; if (!id) return; state.ownedEquips = state.ownedEquips || []; if (!state.ownedEquips.includes(id)) state.ownedEquips.push(id); saveGame(); showToast(`Equipamento adicionado: ${WORLD.equipments.find(e=>e.id===id)?.name || id}`); }
+function devGiveEquip() { const id = document.getElementById("dev-eq-sel").value; if (!id) return; state.ownedEquips = state.ownedEquips || []; state.ownedEquips.push(id); saveGame(); if (ui.modal === "modal-inv") renderInventory(); showToast(`Equipamento adicionado: ${WORLD.equipments.find(e=>e.id===id)?.name || id}`); }
 function devGiveFurn() {
   const id = document.getElementById("dev-furn-sel").value, qty = Math.max(1, Number(document.getElementById("dev-furn-qty").value) || 1);
   if (!id) return; state.furnitureBag[id] = (state.furnitureBag[id] || 0) + qty; saveGame(); showToast(`+${qty} ${WORLD.furniture.find(f=>f.id===id)?.name || id} na bolsa [M]`);
@@ -1546,7 +1552,21 @@ function updateHUD() {
 }
 
 function saveGame() { localStorage.setItem("prothelos_save_v6", JSON.stringify(state)); document.getElementById("status-msg").innerText = "Save atualizado!"; }
-function loadSave() { const raw = localStorage.getItem("prothelos_save_v6") || localStorage.getItem("prothelos_save_v5"); if (raw) state = { ...createFreshState(), ...JSON.parse(raw), saveVersion: 6 }; updateHUD(); }
+function loadSave() {
+  const raw = localStorage.getItem("prothelos_save_v6") || localStorage.getItem("prothelos_save_v5");
+  if (raw) {
+    state = { ...createFreshState(), ...JSON.parse(raw), saveVersion: 6 };
+    // Remove duplicação de saves anteriores (v0.12) onde o item equipado também ficava em ownedEquips
+    if (state.equipped && Array.isArray(state.ownedEquips)) {
+      Object.values(state.equipped).forEach(eqId => {
+        if (!eqId) return;
+        const idx = state.ownedEquips.indexOf(eqId);
+        if (idx >= 0) state.ownedEquips.splice(idx, 1);
+      });
+    }
+  }
+  updateHUD();
+}
 function resetSave() { ["v1","v2","v3","v4","v5","v6"].forEach(v => localStorage.removeItem("prothelos_save_" + v)); location.reload(); }
 
 function loop(now) { const dt = Math.min((now - lastTime) / 1000, 0.1); lastTime = now; update(dt); draw(); requestAnimationFrame(loop); }
