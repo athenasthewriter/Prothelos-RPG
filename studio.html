@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Estúdio Prothelos v3.7</title>
+  <title>Estúdio Prothelos v3.8</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { background: #111413; color: #d8dcd3; padding: 18px; max-width: 1280px; margin: 0 auto; }
@@ -135,7 +135,7 @@
 
 <header>
   <div>
-    <h1>ESTÚDIO PROTHELOS v3.7</h1>
+    <h1>ESTÚDIO PROTHELOS v3.8</h1>
     <div class="subtitle">Seres · Catálogo · Mundo · Modelos</div>
   </div>
   <div class="header-actions">
@@ -1261,7 +1261,7 @@ const LOCATIONS = [
   "Oriente — Vāyu Kōṭṭai","Oriente — Yazd-e-Zīrzamīn"
 ];
 const OLD_LOC_MAP = { "Sede": "Nação da Caçada", "Oeste": "Nação do Oeste", "Sul": "Nação do Sul", "Norte": "Nação do Norte", "Leste": "Nação do Leste" };
-const ITEM_CATEGORIES = ["Alimento","Arma","Armadura / Roupa","Consumível","Ferramenta","Material","Medicina / Alquimia","Peixe / Coleta","Relíquia / Especial"].sort((a, b) => a.localeCompare(b, "pt-BR"));
+const ITEM_CATEGORIES = ["Alimento","Arma","Armadura / Roupa","Bolsa / Mochila","Consumível","Ferramenta","Material","Medicina / Alquimia","Peixe / Coleta","Relíquia / Especial"].sort((a, b) => a.localeCompare(b, "pt-BR"));
 const FURN_CATEGORIES = [
   "Assento","Bancada de Craft","Caixa de Correio (Jornal)","Caixa de Remessa (Venda)",
   "Caminho / Piso (Pathway)","Contêiner (Armazenamento)","Cozinha / Fogão","Decoração Pura",
@@ -1496,7 +1496,7 @@ function normalizeNpc(n) {
 }
 function normalizeItem(it) {
   const cat = ITEM_CATEGORIES.includes(it.category) ? it.category : "Material";
-  const defStackable = !["Arma","Armadura / Roupa","Ferramenta"].includes(cat);
+  const defStackable = !["Arma","Armadura / Roupa","Bolsa / Mochila","Ferramenta"].includes(cat);
   const defMax = !defStackable ? 1 : cat === "Material" ? 999 : 99;
   return { id: it.id || "item_sem_id", name: it.name || "Novo Item", category: cat, price: Number(it.price) || 0, durability: Number(it.durability) || 0, effectType: it.effectType || "Nenhum", effectVal: it.effectVal || it.effect || "", effect: it.effect || "", stackable: it.stackable ?? defStackable, maxStack: Number(it.maxStack) || defMax, giftable: it.giftable ?? true, giftLove: it.giftLove || "", giftHate: it.giftHate || "", hasQuality: !!it.hasQuality, craftable: !!it.craftable, craft: it.craft || { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 60, recipe: [] }, sprite: it.sprite || "", moveSprite: it.moveSprite || "", description: it.description || "" };
 }
@@ -1615,16 +1615,16 @@ async function saveAllToGitHub() {
 
   setStatus("Salvando na nuvem...");
   try {
-    for (const [path, b64] of Object.entries(pendingImages)) { setStatus(`Enviando imagem: ${path}...`); await ghPutFile(path, b64, `Estúdio v3.7: upload ${path}`); }
+    for (const [path, b64] of Object.entries(pendingImages)) { setStatus(`Enviando imagem: ${path}...`); await ghPutFile(path, b64, `Estúdio v3.8: upload ${path}`); }
     pendingImages = {};
-    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v3.7: NPCs");
-    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v3.7: Itens");
-    await ghPutFile("dados/equipamentos.json", utf8ToBase64(JSON.stringify(equipments, null, 2)), "Estúdio v3.7: Equipamentos");
-    await ghPutFile("dados/mobilia.json", utf8ToBase64(JSON.stringify(furniture, null, 2)), "Estúdio v3.7: Mobília");
-    await ghPutFile("dados/objetos.json", utf8ToBase64(JSON.stringify(mapObjects, null, 2)), "Estúdio v3.7: Objetos");
-    await ghPutFile("dados/criaturas.json", utf8ToBase64(JSON.stringify(creatures, null, 2)), "Estúdio v3.7: Hostis");
-    await ghPutFile("dados/protagonista.json", utf8ToBase64(JSON.stringify(protagonist, null, 2)), "Estúdio v3.7: Protagonista");
-    await ghPutFile("dados/mapas.json", utf8ToBase64(JSON.stringify(maps, null, 2)), "Estúdio v3.7: Mapas");
+    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v3.8: NPCs");
+    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v3.8: Itens");
+    await ghPutFile("dados/equipamentos.json", utf8ToBase64(JSON.stringify(equipments, null, 2)), "Estúdio v3.8: Equipamentos");
+    await ghPutFile("dados/mobilia.json", utf8ToBase64(JSON.stringify(furniture, null, 2)), "Estúdio v3.8: Mobília");
+    await ghPutFile("dados/objetos.json", utf8ToBase64(JSON.stringify(mapObjects, null, 2)), "Estúdio v3.8: Objetos");
+    await ghPutFile("dados/criaturas.json", utf8ToBase64(JSON.stringify(creatures, null, 2)), "Estúdio v3.8: Hostis");
+    await ghPutFile("dados/protagonista.json", utf8ToBase64(JSON.stringify(protagonist, null, 2)), "Estúdio v3.8: Protagonista");
+    await ghPutFile("dados/mapas.json", utf8ToBase64(JSON.stringify(maps, null, 2)), "Estúdio v3.8: Mapas");
     markDirty(false);
     setStatus(`✔ Tudo salvo no GitHub!`);
   } catch (e) { setStatus("Erro ao salvar: " + e.message); }
@@ -1766,7 +1766,7 @@ function selectItem(i) {
   currentRecipe = structuredClone(it.craft?.recipe || []); toggleQualitySection(); toggleCraftSection(); renderRecipe(); renderItemList();
 }
 function toggleItemStack() { const on = document.getElementById("item-stackable").checked; const inp = document.getElementById("item-max-stack"); inp.disabled = !on; if (!on) inp.value = 1; else if (Number(inp.value) <= 1) suggestItemStack(); }
-function suggestItemStack() { const cat = document.getElementById("item-cat").value, nonS = ["Arma","Armadura / Roupa","Ferramenta"].includes(cat); document.getElementById("item-stackable").checked = !nonS; document.getElementById("item-max-stack").disabled = nonS; document.getElementById("item-max-stack").value = nonS ? 1 : cat === "Material" ? 999 : 99; }
+function suggestItemStack() { const cat = document.getElementById("item-cat").value, nonS = ["Arma","Armadura / Roupa","Bolsa / Mochila","Ferramenta"].includes(cat); document.getElementById("item-stackable").checked = !nonS; document.getElementById("item-max-stack").disabled = nonS; document.getElementById("item-max-stack").value = nonS ? 1 : cat === "Material" ? 999 : 99; }
 function newItem() { document.getElementById("f-item-cat").value = ""; items.push(normalizeItem({ id: "item_" + (items.length + 1), name: "Novo Item" })); markDirty(); selectItem(items.length - 1); }
 function deleteItem() { if (selectedItemIdx < 0) return; items.splice(selectedItemIdx, 1); markDirty(); selectedItemIdx = items.length ? 0 : -1; renderItemList(); if (selectedItemIdx >= 0) selectItem(0); }
 function toggleQualitySection() { const s = document.getElementById("item-has-quality").checked; document.getElementById("quality-section").classList.toggle("hidden", !s); if (s) renderQualityPreview(); }
