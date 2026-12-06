@@ -1,0 +1,140 @@
+[
+  {
+    "id": "hostil_rastejador_quitina",
+    "name": "Rastejador de Quitina",
+    "archetype": "Enxame",
+    "locomotion": "Híbrido / Anfíbio",
+    "region": "Nação do Oeste",
+    "color": "#4d6b53",
+    "description": "Variante de Enxame adaptada aos pântanos do Oeste. Dieta baseada em Alga-Quitina deu à pele aspecto segmentado. Caça em bandos rápidos usando secreções corrosivas.",
+    "hp": 45,
+    "damage": 10,
+    "defense": 2,
+    "speed": 4,
+    "bioSignature": 3,
+    "knockbackRes": 10,
+    "xp": 35,
+    "ai": "Bando / Flanqueador",
+    "attackType": "Contato / Mordida",
+    "weakness": "Impacto",
+    "statusEffect": "Lentidão",
+    "frenzy": false,
+    "fieldDominance": false,
+    "spawns": {
+      "contencao": true,
+      "arena": true,
+      "expedicao": true
+    },
+    "minSector": 1,
+    "groupMin": 2,
+    "groupMax": 5,
+    "w": 32,
+    "h": 32,
+    "sprite": "",
+    "animSprite": "",
+    "drops": [
+      {
+        "itemId": "item_amostra_quitina",
+        "min": 1,
+        "max": 3,
+        "chance": 85
+      }
+    ]
+  },
+  {
+    "id": "hostil_pescador_aco",
+    "name": "Pescador de Aço",
+    "archetype": "Espreitador",
+    "locomotion": "Híbrido / Anfíbio",
+    "region": "Nação do Oeste",
+    "color": "#455a66",
+    "description": "Predador solitário de emboscada que permanece imóvel em águas turvas e destroços. Seus antebraços fundiram-se em duas esporas ósseas longas como arpões.",
+    "hp": 110,
+    "damage": 24,
+    "defense": 5,
+    "speed": 3.5,
+    "bioSignature": 2,
+    "knockbackRes": 35,
+    "xp": 95,
+    "ai": "Emboscador / Furtivo",
+    "attackType": "Investida",
+    "weakness": "Corte / Obsidiana",
+    "statusEffect": "Sangramento",
+    "frenzy": true,
+    "fieldDominance": false,
+    "spawns": {
+      "contencao": true,
+      "arena": true,
+      "expedicao": true
+    },
+    "minSector": 5,
+    "groupMin": 1,
+    "groupMax": 1,
+    "w": 40,
+    "h": 44,
+    "sprite": "",
+    "animSprite": "",
+    "drops": [
+      {
+        "itemId": "item_espora_ossea",
+        "min": 1,
+        "max": 2,
+        "chance": 75
+      },
+      {
+        "itemId": "item_amostra_quitina",
+        "min": 1,
+        "max": 2,
+        "chance": 40
+      }
+    ]
+  },
+  {
+    "id": "hostil_golem_sucata",
+    "name": "Golem de Sucata",
+    "archetype": "Titã",
+    "locomotion": "Terrestre",
+    "region": "Nação do Oeste",
+    "color": "#6e4234",
+    "description": "Titã colossal que incorporou chapas de aço e vergalhões ao próprio corpo. Seu campo bioelétrico massivo gera Dominância de Campo, coordenando Enxames próximos até ser abatido.",
+    "hp": 420,
+    "damage": 45,
+    "defense": 14,
+    "speed": 2,
+    "bioSignature": 5,
+    "knockbackRes": 90,
+    "xp": 320,
+    "ai": "Investida Pesada",
+    "attackType": "Investida",
+    "weakness": "Fogo / Calor",
+    "statusEffect": "Sobrecarga do Sentido",
+    "frenzy": true,
+    "fieldDominance": true,
+    "spawns": {
+      "contencao": true,
+      "arena": false,
+      "expedicao": true
+    },
+    "minSector": 15,
+    "groupMin": 1,
+    "groupMax": 1,
+    "w": 64,
+    "h": 64,
+    "sprite": "",
+    "animSprite": "",
+    "drops": [
+      {
+        "itemId": "item_sucata_liga",
+        "min": 2,
+        "max": 5,
+        "chance": 100
+      },
+      {
+        "itemId": "item_espora_ossea",
+        "min": 1,
+        "max": 2,
+        "chance": 50
+      }
+    ]
+  }
+]
