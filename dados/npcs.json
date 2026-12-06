@@ -5,7 +5,7 @@
     "affiliation": "Guilda Purpura",
     "guild": "Guilda Purpura",
     "role": "Aprendiz",
-    "region": "Sede",
+    "region": "Nação da Caçada",
     "kind": "Colega",
     "canRomance": false,
     "color": "#6c8a7a",
@@ -94,20 +94,6 @@
         ]
       }
     ],
-    "routine": {
-      "manha": [
-        220,
-        180
-      ],
-      "tarde": [
-        320,
-        220
-      ],
-      "noite": [
-        150,
-        260
-      ]
-    },
     "dialogues": [
       "O que você quer? Na verdade... não me interessa.",
       "Sai daqui."
