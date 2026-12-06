@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Estúdio Prothelos v3.10</title>
+  <title>Estúdio Prothelos v3.11</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { background: #111413; color: #d8dcd3; padding: 18px; max-width: 1280px; margin: 0 auto; }
@@ -135,7 +135,7 @@
 
 <header>
   <div>
-    <h1>ESTÚDIO PROTHELOS v3.10</h1>
+    <h1>ESTÚDIO PROTHELOS v3.11</h1>
     <div class="subtitle">Seres · Catálogo · Mundo · Modelos</div>
   </div>
   <div class="header-actions">
@@ -173,6 +173,7 @@
     <button type="button" class="nav-btn" id="btn-nav-catalogo" onclick="toggleNavGroup('catalogo', event)">Catálogo<span id="lbl-nav-catalogo"></span> ▾</button>
     <div class="nav-menu">
       <div class="nav-item" id="tab-itens" onclick="switchTab('itens')">Itens</div>
+      <div class="nav-item" id="tab-peixes" onclick="switchTab('peixes')">Peixes</div>
       <div class="nav-item" id="tab-equip" onclick="switchTab('equip')">Equipamentos</div>
       <div class="nav-item" id="tab-mobilia" onclick="switchTab('mobilia')">Mobília</div>
     </div>
@@ -322,7 +323,7 @@
     <div class="grid-3">
       <div><label>ID Fixo</label><input id="item-id"></div>
       <div><label>Nome</label><input id="item-name"></div>
-      <div><label>Categoria</label><select id="item-cat" onchange="suggestItemStack(); toggleFishSection()"></select></div>
+      <div><label>Categoria</label><select id="item-cat" onchange="suggestItemStack()"></select></div>
     </div>
     <div class="grid-4">
       <div><label>Preço Base</label><input id="item-price" type="number" value="10" oninput="renderQualityPreview()"></div>
@@ -378,28 +379,6 @@
       </div>
     </div>
 
-        <div id="fish-section" class="hidden">
-      <h3>2.5. Atributos de Pesca (Cabo de Guerra)</h3>
-      <div class="info-note">Define o comportamento deste peixe no minigame de Cabo de Guerra. Quanto maiores Peso, Agilidade e Fôlego, maior o desafio e o XP de Biologia.</div>
-      <div class="grid-4">
-        <div>
-          <label>Tipo de Água</label>
-          <select id="fish-water">
-            <option value="Água Doce">Água Doce</option>
-            <option value="Água Salgada">Água Salgada</option>
-            <option value="Ambos">Ambos</option>
-          </select>
-        </div>
-        <div><label>Peso / Resistência (1–10)</label><input id="fish-weight" type="number" min="1" max="10" value="3"></div>
-        <div><label>Agilidade / Trocas (1–10)</label><input id="fish-agility" type="number" min="1" max="10" value="3"></div>
-        <div><label>Fôlego / Estamina (1–10)</label><input id="fish-stamina" type="number" min="1" max="10" value="3"></div>
-      </div>
-      <div class="grid-2">
-        <div><label>Região Principal</label><select id="fish-region"></select></div>
-        <div class="subtitle" style="padding-top:18px;">Dica: Peso 2–3 = leve • Peso 7–9 = pesado • Agilidade 7–9 = arisco.</div>
-      </div>
-    </div>
-
     <div id="quality-section" class="hidden">
       <h3>3. Qualidade</h3>
       <table class="data-table" id="quality-preview"></table>
@@ -431,6 +410,111 @@
     <div class="actions-row">
       <button class="danger" onclick="deleteItem()">Excluir</button>
       <button class="primary" onclick="applyItemForm()">✔ Aplicar Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ABA PEIXES (CATÁLOGO DE PESCA) ==================== -->
+<div id="view-peixes" class="workspace hidden">
+  <div class="panel">
+    <button class="primary" style="width:100%; margin-bottom:10px;" onclick="newFish()">+ Novo Peixe</button>
+    <div class="filter-box">
+      <div>
+        <label>Tipo de Água</label>
+        <select id="f-fish-water" onchange="renderFishList()">
+          <option value="">Todas</option>
+          <option value="Água Doce">Água Doce</option>
+          <option value="Água Salgada">Água Salgada</option>
+          <option value="Ambos">Ambos</option>
+        </select>
+      </div>
+      <div><label>Região</label><select id="f-fish-reg" onchange="renderFishList()"></select></div>
+    </div>
+    <div id="fish-list" class="list-scroll"></div>
+    <div class="info-note" style="margin-top:10px;">
+      Todos os peixes cadastrados aqui são salvos em <code>dados/itens.json</code> — por isso entram automaticamente na mochila, baús, presentes e receitas de Culinária/Alquimia.
+    </div>
+  </div>
+
+  <div class="panel" id="fish-editor">
+    <h3 style="margin-top:0;">1. Identidade & Economia</h3>
+    <div class="grid-3">
+      <div><label>ID Fixo</label><input id="fish-id" placeholder="ex: peixe_truta_basalto"></div>
+      <div><label>Nome da Espécie</label><input id="fish-name" placeholder="ex: Truta-de-Basalto"></div>
+      <div><label>Região Principal</label><select id="fish-region"></select></div>
+    </div>
+    <div class="grid-4">
+      <div><label>Preço Base (Moedas)</label><input id="fish-price" type="number" min="1" value="25"></div>
+      <div><label>Energia ao Comer (+)</label><input id="fish-energy" type="number" min="0" value="20"></div>
+      <div><label>Máx. por Pilha</label><input id="fish-max-stack" type="number" min="1" max="999" value="99"></div>
+      <div style="display:flex; align-items:center; padding-top:16px;">
+        <label style="display:flex; gap:6px; align-items:center; cursor:pointer; color:#d4dad1;">
+          <input type="checkbox" id="fish-giftable" checked> Presenteável
+        </label>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div><label>NPCs que Amam (IDs separados por vírgula)</label><input id="fish-gift-love"></div>
+      <div><label>NPCs que Odeiam (IDs separados por vírgula)</label><input id="fish-gift-hate"></div>
+    </div>
+    <div style="margin-bottom:10px;"><label>Descrição / Notas da Viridis</label><textarea id="fish-desc"></textarea></div>
+
+    <h3>2. Atributos de Pesca (Cabo de Guerra Direcional)</h3>
+    <div class="grid-4">
+      <div>
+        <label>Tipo de Água</label>
+        <select id="fish-water">
+          <option value="Água Doce">Água Doce</option>
+          <option value="Água Salgada">Água Salgada</option>
+          <option value="Ambos">Ambos</option>
+        </select>
+      </div>
+      <div><label>Peso / Resistência (1–10)</label><input id="fish-weight" type="number" min="1" max="10" value="3" oninput="updateFishDifficultyPreview()"></div>
+      <div><label>Agilidade / Trocas (1–10)</label><input id="fish-agility" type="number" min="1" max="10" value="3" oninput="updateFishDifficultyPreview()"></div>
+      <div><label>Fôlego / Estamina (1–10)</label><input id="fish-stamina" type="number" min="1" max="10" value="3" oninput="updateFishDifficultyPreview()"></div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <label>Estação (Ocorrência)</label>
+        <select id="fish-season">
+          <option value="Todas">Todas as Estações</option>
+          <option value="Primavera">Primavera</option>
+          <option value="Verão">Verão</option>
+          <option value="Outono">Outono</option>
+          <option value="Inverno">Inverno</option>
+        </select>
+      </div>
+      <div>
+        <label>Clima Preferencial</label>
+        <select id="fish-weather">
+          <option value="Qualquer">Qualquer Clima</option>
+          <option value="Limpo">Limpo</option>
+          <option value="Chuva">Chuva</option>
+          <option value="Vento Leste">Vento Leste</option>
+        </select>
+      </div>
+    </div>
+    <div class="behavior-box" id="fish-diff-preview">Dificuldade estimada: Leve • XP de Biologia: +38 XP</div>
+
+    <h3>3. Arte (.png fundo transparente)</h3>
+    <div class="grid-2">
+      <div class="art-card">
+        <label>Ícone 2D (64×64)</label>
+        <div class="preview-box" id="prev-fish-sprite"><span class="subtitle">—</span></div>
+        <input type="file" id="file-fish-sprite" accept="image/png,image/webp" onchange="uploadAsset(event, 'fish', 'sprite')">
+        <div class="subtitle" id="lbl-fish-sprite" style="margin-top:4px;">Sem arquivo</div>
+      </div>
+      <div class="info-note" style="margin:0; display:flex; align-items:center;">
+        Peso alto faz o peixe puxar forte de volta quando você dá folga.<br>Agilidade alta faz ele trocar de direção (A ↔ D) com frequência.<br>Fôlego alto faz ele demorar mais para cansar.
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <div style="display:flex; gap:8px;">
+        <button class="danger" onclick="deleteFish()">Excluir</button>
+        <button onclick="duplicateFish()">Duplicar</button>
+      </div>
+      <button class="primary" onclick="applyFishForm()">✔ Aplicar Peixe</button>
     </div>
   </div>
 </div>
@@ -1543,7 +1627,7 @@ const DEFAULT_REGIONAL_MAPS = [
   }
 ];
 let npcs = [], items = structuredClone(DEFAULT_ITEMS), equipments = structuredClone(DEFAULT_EQUIPMENTS), furniture = structuredClone(DEFAULT_FURNITURE), mapObjects = structuredClone(DEFAULT_MAP_OBJECTS), creatures = structuredClone(DEFAULT_CREATURES), maps = structuredClone(DEFAULT_MAPS), regionalMaps = structuredClone(DEFAULT_REGIONAL_MAPS), protagonist = structuredClone(DEFAULT_PROTAG);
-let selectedNpcIdx = -1, selectedItemIdx = 0, selectedEqIdx = 0, selectedFurnIdx = 0, selectedObjIdx = 0, selectedCrIdx = 0, selectedMapIdx = 0, selectedRegMapIdx = 0;
+let selectedNpcIdx = -1, selectedItemIdx = 0, selectedFishIdx = -1, selectedEqIdx = 0, selectedFurnIdx = 0, selectedObjIdx = 0, selectedCrIdx = 0, selectedMapIdx = 0, selectedRegMapIdx = 0;
 let pendingImages = {}, isDirty = false;
 let currentTraits = [], currentSkills = {}, currentSchedule = [], currentDialogues = [], currentRecipe = [], currentEqRecipe = [], currentFurnRecipe = [], currentObjDrops = [], currentCrDrops = [];
 let previewAnimTimer = null, crPreviewAnimTimer = null, protagAnimMoving = true, protagTick = 0;
@@ -1571,7 +1655,9 @@ function initStaticUI() {
   populateSelect("npc-region", LOCATIONS); populateSelect("f-npc-region", LOCATIONS, true);
   populateSelect("map-region", LOCATIONS);
   populateSelect("rm-region", LOCATIONS);
-  populateSelect("item-cat", ITEM_CATEGORIES); populateSelect("f-item-cat", ITEM_CATEGORIES, true); populateSelect("fish-region", LOCATIONS);
+  const NON_FISH_CATS = ITEM_CATEGORIES.filter(c => c !== "Peixe / Coleta");
+  populateSelect("item-cat", NON_FISH_CATS); populateSelect("f-item-cat", NON_FISH_CATS, true);
+  populateSelect("fish-region", LOCATIONS); populateSelect("f-fish-reg", LOCATIONS, true);
   populateSelect("furn-cat", FURN_CATEGORIES); populateSelect("f-furn-cat", FURN_CATEGORIES, true);
   populateSelect("eq-slot", EQUIP_SLOTS); populateSelect("f-eq-slot", EQUIP_SLOTS, true);
   populateSelect("obj-cat", MAP_OBJ_CATEGORIES); populateSelect("f-obj-cat", MAP_OBJ_CATEGORIES, true);
@@ -1580,7 +1666,8 @@ function initStaticUI() {
   populateSelect("cr-reg", LOCATIONS); populateSelect("f-cr-reg", LOCATIONS, true);
   document.getElementById("npc-traits").innerHTML = PERSONALITY_TRAITS.map(t => `<button type="button" class="trait-btn" id="tr-${t.id}" onclick="toggleTrait('${t.id}')">${t.label}</button>`).join("");
   currentSkills = defaultSkillsObj(true); renderNpcSkills();
-  renderItemList(); selectItem(0);
+  renderItemList(); selectFirstNonFishItem();
+  renderFishList(); selectFirstFish();
   renderEquipList(); selectEquip(0);
   renderFurnitureList(); selectFurniture(0);
   renderMapObjList(); selectMapObject(0);
@@ -1634,7 +1721,7 @@ function normalizeItem(it) {
   const cat = ITEM_CATEGORIES.includes(it.category) ? it.category : "Material";
   const defStackable = !["Arma","Armadura / Roupa","Bolsa / Mochila","Ferramenta"].includes(cat);
   const defMax = !defStackable ? 1 : cat === "Material" ? 999 : 99;
-  return { id: it.id || "item_sem_id", name: it.name || "Novo Item", category: cat, price: Number(it.price) || 0, durability: Number(it.durability) || 0, effectType: it.effectType || "Nenhum", effectVal: it.effectVal || it.effect || "", effect: it.effect || "", stackable: it.stackable ?? defStackable, maxStack: Number(it.maxStack) || defMax, giftable: it.giftable ?? true, giftLove: it.giftLove || "", giftHate: it.giftHate || "", hasQuality: !!it.hasQuality, craftable: !!it.craftable, craft: it.craft || { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 60, recipe: [] }, sprite: it.sprite || "", moveSprite: it.moveSprite || "", description: it.description || "", fish: it.fish ? { waterType: it.fish.waterType || "Água Doce", weight: Math.min(10, Math.max(1, Number(it.fish.weight) || 3)), agility: Math.min(10, Math.max(1, Number(it.fish.agility) || 3)), stamina: Math.min(10, Math.max(1, Number(it.fish.stamina) || 3)), region: LOCATIONS.includes(it.fish.region) ? it.fish.region : "Nação da Caçada" } : null };
+  return { id: it.id || "item_sem_id", name: it.name || "Novo Item", category: cat, price: Number(it.price) || 0, durability: Number(it.durability) || 0, effectType: it.effectType || "Nenhum", effectVal: it.effectVal || it.effect || "", effect: it.effect || "", stackable: it.stackable ?? defStackable, maxStack: Number(it.maxStack) || defMax, giftable: it.giftable ?? true, giftLove: it.giftLove || "", giftHate: it.giftHate || "", hasQuality: !!it.hasQuality, craftable: !!it.craftable, craft: it.craft || { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 60, recipe: [] }, sprite: it.sprite || "", moveSprite: it.moveSprite || "", description: it.description || "", fish: it.fish ? { waterType: it.fish.waterType || "Água Doce", weight: Math.min(10, Math.max(1, Number(it.fish.weight) || 3)), agility: Math.min(10, Math.max(1, Number(it.fish.agility) || 3)), stamina: Math.min(10, Math.max(1, Number(it.fish.stamina) || 3)), region: LOCATIONS.includes(it.fish.region) ? it.fish.region : "Nação da Caçada", season: it.fish.season || "Todas", weather: it.fish.weather || "Qualquer" } : null };
 }
 function normalizeFurniture(f) {
   const cat = FURN_CATEGORIES.includes(f.category) ? f.category : "Decoração Pura";
@@ -1746,8 +1833,8 @@ async function connectAndLoad() {
 
     pendingImages = {}; markDirty(false);
     document.getElementById("config-panel").classList.add("hidden");
-    refreshRoleFilter(); renderNpcList(); renderItemList(); renderEquipList(); renderFurnitureList(); renderMapObjList(); renderCreatureList(); loadProtagToForm(); renderMapList(); renderRegMapList();
-    if (npcs.length) selectNpc(0); if (items.length) selectItem(0); if (equipments.length) selectEquip(0); if (furniture.length) selectFurniture(0); if (mapObjects.length) selectMapObject(0); if (creatures.length) selectCreature(0); if (maps.length) selectMap(0); if (regionalMaps.length) selectRegMap(0);
+    refreshRoleFilter(); renderNpcList(); renderItemList(); renderFishList(); renderEquipList(); renderFurnitureList(); renderMapObjList(); renderCreatureList(); loadProtagToForm(); renderMapList(); renderRegMapList();
+    if (npcs.length) selectNpc(0); selectFirstNonFishItem(); selectFirstFish(); if (equipments.length) selectEquip(0); if (furniture.length) selectFurniture(0); if (mapObjects.length) selectMapObject(0); if (creatures.length) selectCreature(0); if (maps.length) selectMap(0); if (regionalMaps.length) selectRegMap(0);
     setStatus(`✔ Conectado! ${npcs.length} NPCs, ${items.length} itens, ${furniture.length} mobílias, ${mapObjects.length} objetos, ${creatures.length} hostis e ${maps.length} mapas.`);
   } catch (e) { setStatus("Erro: " + e.message); }
 }
@@ -1756,6 +1843,7 @@ async function saveAllToGitHub() {
   const c = getConfig(); if (!c.owner || !c.token) { setStatus("Conecte-se primeiro."); return; }
   if (!document.getElementById("view-npcs").classList.contains("hidden") && (selectedNpcIdx >= 0 || document.getElementById("npc-name").value.trim())) applyNpcForm(true);
   if (!document.getElementById("view-itens").classList.contains("hidden") && (selectedItemIdx >= 0 || document.getElementById("item-name").value.trim())) applyItemForm(true);
+  if (!document.getElementById("view-peixes").classList.contains("hidden") && (selectedFishIdx >= 0 || document.getElementById("fish-name").value.trim())) applyFishForm(true);
   if (!document.getElementById("view-equip").classList.contains("hidden") && (selectedEqIdx >= 0 || document.getElementById("eq-name").value.trim())) applyEquipForm(true);
   if (!document.getElementById("view-mobilia").classList.contains("hidden") && (selectedFurnIdx >= 0 || document.getElementById("furn-name").value.trim())) applyFurnitureForm(true);
   if (!document.getElementById("view-objetos").classList.contains("hidden") && (selectedObjIdx >= 0 || document.getElementById("obj-name").value.trim())) applyMapObjForm(true);
@@ -1763,17 +1851,17 @@ async function saveAllToGitHub() {
 
   setStatus("Salvando na nuvem...");
   try {
-    for (const [path, b64] of Object.entries(pendingImages)) { setStatus(`Enviando imagem: ${path}...`); await ghPutFile(path, b64, `Estúdio v3.10: upload ${path}`); }
+    for (const [path, b64] of Object.entries(pendingImages)) { setStatus(`Enviando imagem: ${path}...`); await ghPutFile(path, b64, `Estúdio v3.11: upload ${path}`); }
     pendingImages = {};
-    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v3.10: NPCs");
-    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v3.10: Itens");
-    await ghPutFile("dados/equipamentos.json", utf8ToBase64(JSON.stringify(equipments, null, 2)), "Estúdio v3.10: Equipamentos");
-    await ghPutFile("dados/mobilia.json", utf8ToBase64(JSON.stringify(furniture, null, 2)), "Estúdio v3.10: Mobília");
-    await ghPutFile("dados/objetos.json", utf8ToBase64(JSON.stringify(mapObjects, null, 2)), "Estúdio v3.10: Objetos");
-    await ghPutFile("dados/criaturas.json", utf8ToBase64(JSON.stringify(creatures, null, 2)), "Estúdio v3.10: Hostis");
-    await ghPutFile("dados/protagonista.json", utf8ToBase64(JSON.stringify(protagonist, null, 2)), "Estúdio v3.10: Protagonista");
-    await ghPutFile("dados/mapas.json", utf8ToBase64(JSON.stringify(maps, null, 2)), "Estúdio v3.10: Mapas");
-    await ghPutFile("dados/mapas_regionais.json", utf8ToBase64(JSON.stringify(regionalMaps, null, 2)), "Estúdio v3.10: Mapas Regionais");
+    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v3.11: NPCs");
+    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v3.11: Itens");
+    await ghPutFile("dados/equipamentos.json", utf8ToBase64(JSON.stringify(equipments, null, 2)), "Estúdio v3.11: Equipamentos");
+    await ghPutFile("dados/mobilia.json", utf8ToBase64(JSON.stringify(furniture, null, 2)), "Estúdio v3.11: Mobília");
+    await ghPutFile("dados/objetos.json", utf8ToBase64(JSON.stringify(mapObjects, null, 2)), "Estúdio v3.11: Objetos");
+    await ghPutFile("dados/criaturas.json", utf8ToBase64(JSON.stringify(creatures, null, 2)), "Estúdio v3.11: Hostis");
+    await ghPutFile("dados/protagonista.json", utf8ToBase64(JSON.stringify(protagonist, null, 2)), "Estúdio v3.11: Protagonista");
+    await ghPutFile("dados/mapas.json", utf8ToBase64(JSON.stringify(maps, null, 2)), "Estúdio v3.11: Mapas");
+    await ghPutFile("dados/mapas_regionais.json", utf8ToBase64(JSON.stringify(regionalMaps, null, 2)), "Estúdio v3.11: Mapas Regionais");
     markDirty(false);
     setStatus(`✔ Tudo salvo no GitHub!`);
   } catch (e) { setStatus("Erro ao salvar: " + e.message); }
@@ -1784,6 +1872,7 @@ const TAB_META = {
   npcs: { group: "seres", label: "NPCs" },
   hostis: { group: "seres", label: "Hostis" },
   itens: { group: "catalogo", label: "Itens" },
+  peixes: { group: "catalogo", label: "Peixes" },
   equip: { group: "catalogo", label: "Equipamentos" },
   mobilia: { group: "catalogo", label: "Mobília" },
   mapas: { group: "mundo", label: "Mapas" },
@@ -1827,6 +1916,7 @@ function switchTab(tab) {
   if (tab === "objetos") renderObjDrops();
   if (tab === "hostis") renderCreatureDrops();
   if (tab === "equip") renderEqRecipe();
+  if (tab === "peixes") { renderFishList(); if (selectedFishIdx < 0) selectFirstFish(); }
 }
 function openGame(dev = false) { const { owner, repo } = getConfig(); const q = `?t=${Date.now()}${dev ? "&dev=1" : ""}`; window.open(owner && repo ? `https://${owner}.github.io/${repo}/${q}` : `index.html${q}`, "_blank"); }
 
@@ -1897,14 +1987,21 @@ function applyNpcForm(silent = false) {
   if (!silent) setStatus(`✔ NPC "${cur.name}" salvo!`);
 }
 
+function isFishItem(it) { return it && (it.category === "Peixe / Coleta" || !!it.fish); }
+function selectFirstNonFishItem() {
+  const idx = items.findIndex(it => !isFishItem(it));
+  if (idx >= 0) selectItem(idx); else selectedItemIdx = -1;
+}
 function renderItemList() {
   const fCat = document.getElementById("f-item-cat").value;
-  document.getElementById("item-list").innerHTML = items.map((it, i) => ({ it, i })).filter(({ it }) => !fCat || it.category === fCat).map(({ it, i }) => `<div class="list-item ${i === selectedItemIdx ? 'selected' : ''}" onclick="selectItem(${i})"><span>${it.name}</span><span class="badge">${it.stackable ? '×'+it.maxStack : 'Único'}</span></div>`).join("") || `<div class="subtitle" style="padding:8px;">Nenhum item.</div>`;
+  document.getElementById("item-list").innerHTML = items.map((it, i) => ({ it, i }))
+    .filter(({ it }) => !isFishItem(it) && (!fCat || it.category === fCat))
+    .map(({ it, i }) => `<div class="list-item ${i === selectedItemIdx ? 'selected' : ''}" onclick="selectItem(${i})"><span>${it.name}</span><span class="badge">${it.stackable ? '×'+it.maxStack : 'Único'}</span></div>`).join("") || `<div class="subtitle" style="padding:8px;">Nenhum item.</div>`;
 }
 function selectItem(i) {
   selectedItemIdx = i; const it = items[i]; if (!it) return;
   document.getElementById("item-id").value = it.id; document.getElementById("item-name").value = it.name;
-  document.getElementById("item-cat").value = ITEM_CATEGORIES.includes(it.category) ? it.category : "Material";
+  document.getElementById("item-cat").value = (it.category && it.category !== "Peixe / Coleta" && ITEM_CATEGORIES.includes(it.category)) ? it.category : "Material";
   document.getElementById("item-price").value = it.price; document.getElementById("item-durability").value = it.durability;
   document.getElementById("item-effect-type").value = it.effectType || "Nenhum"; document.getElementById("item-effect-val").value = it.effectVal || "";
   document.getElementById("item-stackable").checked = !!it.stackable; document.getElementById("item-max-stack").value = it.stackable ? (it.maxStack || 99) : 1; document.getElementById("item-max-stack").disabled = !it.stackable;
@@ -1914,18 +2011,12 @@ function selectItem(i) {
   showPreview("prev-item-sprite", "lbl-item-sprite", it.sprite); showPreview("prev-item-move", "lbl-item-move", it.moveSprite);
   document.getElementById("craft-skill").value = it.craft?.skill || "oficio"; document.getElementById("craft-lvl").value = it.craft?.minLevel || 1;
   document.getElementById("craft-minigame").value = it.craft?.minigame || "forja"; document.getElementById("craft-min-score").value = it.craft?.minScore ?? 60;
-  document.getElementById("fish-water").value = it.fish?.waterType || "Água Doce";
-  document.getElementById("fish-weight").value = it.fish?.weight || 3;
-  document.getElementById("fish-agility").value = it.fish?.agility || 3;
-  document.getElementById("fish-stamina").value = it.fish?.stamina || 3;
-  document.getElementById("fish-region").value = LOCATIONS.includes(it.fish?.region) ? it.fish.region : "Nação da Caçada";
-  currentRecipe = structuredClone(it.craft?.recipe || []); toggleFishSection(); toggleQualitySection(); toggleCraftSection(); renderRecipe(); renderItemList();
+  currentRecipe = structuredClone(it.craft?.recipe || []); toggleQualitySection(); toggleCraftSection(); renderRecipe(); renderItemList();
 }
 function toggleItemStack() { const on = document.getElementById("item-stackable").checked; const inp = document.getElementById("item-max-stack"); inp.disabled = !on; if (!on) inp.value = 1; else if (Number(inp.value) <= 1) suggestItemStack(); }
 function suggestItemStack() { const cat = document.getElementById("item-cat").value, nonS = ["Arma","Armadura / Roupa","Bolsa / Mochila","Ferramenta"].includes(cat); document.getElementById("item-stackable").checked = !nonS; document.getElementById("item-max-stack").disabled = nonS; document.getElementById("item-max-stack").value = nonS ? 1 : cat === "Material" ? 999 : 99; }
 function newItem() { document.getElementById("f-item-cat").value = ""; items.push(normalizeItem({ id: "item_" + (items.length + 1), name: "Novo Item" })); markDirty(); selectItem(items.length - 1); }
 function deleteItem() { if (selectedItemIdx < 0) return; items.splice(selectedItemIdx, 1); markDirty(); selectedItemIdx = items.length ? 0 : -1; renderItemList(); if (selectedItemIdx >= 0) selectItem(0); }
-function toggleFishSection() { document.getElementById("fish-section").classList.toggle("hidden", document.getElementById("item-cat").value !== "Peixe / Coleta"); }
 function toggleQualitySection() { const s = document.getElementById("item-has-quality").checked; document.getElementById("quality-section").classList.toggle("hidden", !s); if (s) renderQualityPreview(); }
 function renderQualityPreview() { const p = Number(document.getElementById("item-price").value) || 0, d = Number(document.getElementById("item-durability").value) || 0; document.getElementById("quality-preview").innerHTML = `<tr><th>Qualidade</th><th>Preço</th><th>Durabilidade</th></tr>` + [{n:"Comum",m:1},{n:"Boa",m:1.25},{n:"Superior",m:1.6},{n:"Obra-Prima",m:2.2}].map(t=>`<tr><td>${t.n}</td><td>${Math.round(p*t.m)}</td><td>${d?Math.round(d*t.m):"—"}</td></tr>`).join(""); }
 function toggleCraftSection() { document.getElementById("craft-section").classList.toggle("hidden", !document.getElementById("item-craftable").checked); }
@@ -1943,14 +2034,121 @@ function applyItemForm(silent = false) {
   cur.hasQuality = document.getElementById("item-has-quality").checked; cur.craftable = document.getElementById("item-craftable").checked;
   cur.description = document.getElementById("item-desc").value.trim();
   cur.craft = { skill: document.getElementById("craft-skill").value, minLevel: Number(document.getElementById("craft-lvl").value) || 1, minigame: document.getElementById("craft-minigame").value, minScore: Number(document.getElementById("craft-min-score").value) || 0, recipe: structuredClone(currentRecipe).filter(r => r.itemId) };
-  cur.fish = cur.category === "Peixe / Coleta" ? {
+  cur.fish = null;
+  markDirty(); renderItemList(); if (!silent) setStatus(`✔ Item "${cur.name}" salvo!`);
+}
+
+
+// ==================== PEIXES (ABA DEDICADA — SALVO EM dados/itens.json) ====================
+function selectFirstFish() {
+  const idx = items.findIndex(isFishItem);
+  if (idx >= 0) selectFish(idx); else selectedFishIdx = -1;
+}
+function renderFishList() {
+  const fW = document.getElementById("f-fish-water")?.value || "";
+  const fR = document.getElementById("f-fish-reg")?.value || "";
+  document.getElementById("fish-list").innerHTML = items.map((it, i) => ({ it, i }))
+    .filter(({ it }) => isFishItem(it) && (!fW || (it.fish?.waterType || "Água Doce") === fW) && (!fR || (it.fish?.region || "Nação da Caçada") === fR))
+    .map(({ it, i }) => {
+      const f = it.fish || { waterType: "Água Doce", weight: 3, agility: 3 };
+      const wt = f.waterType === "Água Salgada" ? "Salgada" : f.waterType === "Ambos" ? "Ambos" : "Doce";
+      return `<div class="list-item ${i === selectedFishIdx ? 'selected' : ''}" onclick="selectFish(${i})"><span>🐟 ${it.name}</span><span class="badge">${wt} • P${f.weight}/A${f.agility}</span></div>`;
+    }).join("") || `<div class="subtitle" style="padding:8px;">Nenhum peixe cadastrado.</div>`;
+}
+function updateFishDifficultyPreview() {
+  const w = Math.min(10, Math.max(1, Number(document.getElementById("fish-weight").value) || 3));
+  const a = Math.min(10, Math.max(1, Number(document.getElementById("fish-agility").value) || 3));
+  const s = Math.min(10, Math.max(1, Number(document.getElementById("fish-stamina").value) || 3));
+  const avg = (w + a + s) / 3;
+  const tier = avg <= 3 ? "Leve (Iniciante)" : avg <= 5.5 ? "Moderado" : avg <= 7.5 ? "Difícil" : "Raro / Extremo";
+  const xp = 18 + Math.round((w + a + s) * 2.5);
+  document.getElementById("fish-diff-preview").innerHTML = `<strong>Dificuldade estimada:</strong> ${tier} • <strong>XP de Biologia:</strong> +${xp} XP`;
+}
+function selectFish(i) {
+  selectedFishIdx = i; const it = items[i]; if (!it) return;
+  const f = it.fish || { waterType: "Água Doce", weight: 3, agility: 3, stamina: 3, region: "Nação da Caçada", season: "Todas", weather: "Qualquer" };
+  document.getElementById("fish-id").value = it.id;
+  document.getElementById("fish-name").value = it.name;
+  document.getElementById("fish-region").value = LOCATIONS.includes(f.region) ? f.region : "Nação da Caçada";
+  document.getElementById("fish-price").value = it.price || 20;
+  document.getElementById("fish-energy").value = parseInt((it.effectVal || it.effect || "20").replace(/[^\d-]/g, ""), 10) || 20;
+  document.getElementById("fish-max-stack").value = it.maxStack || 99;
+  document.getElementById("fish-giftable").checked = it.giftable ?? true;
+  document.getElementById("fish-gift-love").value = it.giftLove || "";
+  document.getElementById("fish-gift-hate").value = it.giftHate || "";
+  document.getElementById("fish-desc").value = it.description || "";
+  document.getElementById("fish-water").value = f.waterType || "Água Doce";
+  document.getElementById("fish-weight").value = f.weight || 3;
+  document.getElementById("fish-agility").value = f.agility || 3;
+  document.getElementById("fish-stamina").value = f.stamina || 3;
+  document.getElementById("fish-season").value = f.season || "Todas";
+  document.getElementById("fish-weather").value = f.weather || "Qualquer";
+  showPreview("prev-fish-sprite", "lbl-fish-sprite", it.sprite);
+  updateFishDifficultyPreview();
+  renderFishList();
+}
+function newFish() {
+  document.getElementById("f-fish-water").value = ""; document.getElementById("f-fish-reg").value = "";
+  const count = items.filter(isFishItem).length + 1;
+  items.push(normalizeItem({
+    id: "peixe_" + count, name: "Novo Peixe " + count, category: "Peixe / Coleta",
+    price: 25, effectType: "Energia", effectVal: "+20", effect: "Energia +20",
+    stackable: true, maxStack: 99, giftable: true,
+    fish: { waterType: "Água Doce", weight: 3, agility: 3, stamina: 3, region: "Nação da Caçada", season: "Todas", weather: "Qualquer" }
+  }));
+  markDirty(); selectFish(items.length - 1);
+}
+function duplicateFish() {
+  if (selectedFishIdx < 0 || !isFishItem(items[selectedFishIdx])) return;
+  const copy = structuredClone(items[selectedFishIdx]); copy.id += "_copia"; copy.name += " (Cópia)";
+  items.push(copy); markDirty(); selectFish(items.length - 1);
+}
+function deleteFish() {
+  if (selectedFishIdx < 0 || !isFishItem(items[selectedFishIdx])) return;
+  items.splice(selectedFishIdx, 1); markDirty();
+  selectFirstFish(); renderFishList();
+}
+function ensureFishSelected() {
+  if (selectedFishIdx < 0 || !isFishItem(items[selectedFishIdx])) {
+    items.push(normalizeItem({
+      id: document.getElementById("fish-id").value.trim() || ("peixe_" + (items.filter(isFishItem).length + 1)),
+      name: document.getElementById("fish-name").value.trim() || "Novo Peixe",
+      category: "Peixe / Coleta", stackable: true, maxStack: 99, giftable: true,
+      fish: { waterType: "Água Doce", weight: 3, agility: 3, stamina: 3, region: "Nação da Caçada", season: "Todas", weather: "Qualquer" }
+    }));
+    selectedFishIdx = items.length - 1;
+  }
+  return items[selectedFishIdx];
+}
+function applyFishForm(silent = false) {
+  const cur = ensureFishSelected();
+  const en = Math.max(0, Number(document.getElementById("fish-energy").value) || 0);
+  cur.id = document.getElementById("fish-id").value.trim() || cur.id;
+  cur.name = document.getElementById("fish-name").value.trim() || cur.id;
+  cur.category = "Peixe / Coleta";
+  cur.price = Math.max(1, Number(document.getElementById("fish-price").value) || 1);
+  cur.durability = 0;
+  cur.effectType = en > 0 ? "Energia" : "Nenhum";
+  cur.effectVal = en > 0 ? `+${en}` : "";
+  cur.effect = en > 0 ? `Energia +${en}` : "";
+  cur.stackable = true;
+  cur.maxStack = Math.max(1, Math.min(999, Number(document.getElementById("fish-max-stack").value) || 99));
+  cur.giftable = document.getElementById("fish-giftable").checked;
+  cur.giftLove = document.getElementById("fish-gift-love").value.trim();
+  cur.giftHate = document.getElementById("fish-gift-hate").value.trim();
+  cur.description = document.getElementById("fish-desc").value.trim();
+  cur.hasQuality = false; cur.craftable = false;
+  cur.fish = {
     waterType: document.getElementById("fish-water").value || "Água Doce",
     weight: Math.min(10, Math.max(1, Number(document.getElementById("fish-weight").value) || 3)),
     agility: Math.min(10, Math.max(1, Number(document.getElementById("fish-agility").value) || 3)),
     stamina: Math.min(10, Math.max(1, Number(document.getElementById("fish-stamina").value) || 3)),
-    region: document.getElementById("fish-region").value || "Nação da Caçada"
-  } : null;
-  markDirty(); renderItemList(); if (!silent) setStatus(`✔ Item "${cur.name}" salvo!`);
+    region: document.getElementById("fish-region").value || "Nação da Caçada",
+    season: document.getElementById("fish-season").value || "Todas",
+    weather: document.getElementById("fish-weather").value || "Qualquer"
+  };
+  markDirty(); renderFishList(); updateFishDifficultyPreview();
+  if (!silent) setStatus(`✔ Peixe "${cur.name}" salvo!`);
 }
 
 function renderFurnitureList() {
@@ -2635,7 +2833,7 @@ function drawMapEditor() {
 // ==================== UPLOADS ====================
 function uploadAsset(e, group, field) {
   const file = e.target.files[0]; if (!file) return;
-  const target = group === "npc" ? ensureNpcSelected() : group === "item" ? ensureItemSelected() : group === "eq" ? ensureEquipSelected() : group === "furn" ? ensureFurnSelected() : group === "cr" ? ensureCreatureSelected() : ensureObjSelected();
+  const target = group === "npc" ? ensureNpcSelected() : group === "item" ? ensureItemSelected() : group === "fish" ? ensureFishSelected() : group === "eq" ? ensureEquipSelected() : group === "furn" ? ensureFurnSelected() : group === "cr" ? ensureCreatureSelected() : ensureObjSelected();
   const id = document.getElementById(`${group}-id`).value.trim() || target.id;
   const suffix = field === "portrait" ? "_retrato" : (field === "moveSprite" || field === "animSprite") ? "_anim" : "";
   const path = `imagens/${id}${suffix}.png`;
