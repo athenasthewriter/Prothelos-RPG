@@ -1,0 +1,258 @@
+[
+  {
+    "id": "eq_machado_basalto",
+    "name": "Machado de Basalto",
+    "slot": "Ferramenta",
+    "damage": 8,
+    "defense": 0,
+    "dmgType": "Corte / Obsidiana",
+    "range": 44,
+    "price": 45,
+    "durability": 120,
+    "bonus": "Derruba árvores e coleta madeira",
+    "hasQuality": true,
+    "craftable": true,
+    "description": "Ferramenta básica forjada na Ilha da Academia.",
+    "sprite": "",
+    "animSprite": "",
+    "craft": {
+      "skill": "oficio",
+      "minLevel": 1,
+      "minigame": "forja",
+      "minScore": 55,
+      "recipe": [
+        {
+          "itemId": "item_madeira",
+          "qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_picareta_ferro",
+    "name": "Picareta de Basalto",
+    "slot": "Ferramenta",
+    "damage": 9,
+    "defense": 0,
+    "dmgType": "Impacto",
+    "range": 44,
+    "price": 45,
+    "durability": 0,
+    "bonus": "Quebra rochas, minérios e sucata",
+    "hasQuality": true,
+    "craftable": true,
+    "description": "Picareta básica de basalto para extração mineral.",
+    "sprite": "",
+    "animSprite": "",
+    "craft": {
+      "skill": "oficio",
+      "minLevel": 1,
+      "minigame": "forja",
+      "minScore": 55,
+      "recipe": [
+        {
+          "itemId": "item_madeira",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_foice_basalto",
+    "name": "Foice de Basalto",
+    "slot": "Ferramenta",
+    "damage": 6,
+    "defense": 0,
+    "dmgType": "Corte / Obsidiana",
+    "range": 48,
+    "price": 35,
+    "durability": 0,
+    "bonus": "Corta mato e ervas sem gastar energia",
+    "hasQuality": true,
+    "craftable": true,
+    "description": "Foice leve para roçar mato e colher fibras.",
+    "sprite": "",
+    "animSprite": "",
+    "craft": {
+      "skill": "oficio",
+      "minLevel": 1,
+      "minigame": "forja",
+      "minScore": 50,
+      "recipe": [
+        {
+          "itemId": "item_madeira",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_enxada_basalto",
+    "name": "Enxada de Basalto",
+    "slot": "Ferramenta",
+    "damage": 5,
+    "defense": 0,
+    "dmgType": "Impacto",
+    "range": 44,
+    "price": 40,
+    "durability": 0,
+    "bonus": "Ara o solo externo para cultivo",
+    "hasQuality": true,
+    "craftable": true,
+    "description": "Enxada simples para preparar terraços e canteiros.",
+    "sprite": "",
+    "animSprite": "",
+    "craft": {
+      "skill": "oficio",
+      "minLevel": 1,
+      "minigame": "forja",
+      "minScore": 50,
+      "recipe": [
+        {
+          "itemId": "item_madeira",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_regador_basalto",
+    "name": "Regador de Basalto",
+    "slot": "Ferramenta",
+    "damage": 0,
+    "defense": 0,
+    "dmgType": "Nenhum",
+    "range": 44,
+    "price": 40,
+    "durability": 0,
+    "bonus": "Rega solo arado (20 cargas; enche na água)",
+    "hasQuality": true,
+    "craftable": true,
+    "description": "Recipiente de pedra e metal para regar cultivos.",
+    "sprite": "",
+    "animSprite": "",
+    "craft": {
+      "skill": "oficio",
+      "minLevel": 1,
+      "minigame": "forja",
+      "minScore": 50,
+      "recipe": [
+        {
+          "itemId": "item_madeira",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_vara_pesca",
+    "name": "Vara de Pesca Simples",
+    "slot": "Ferramenta",
+    "damage": 0,
+    "defense": 0,
+    "dmgType": "Nenhum",
+    "range": 56,
+    "price": 50,
+    "durability": 0,
+    "bonus": "Pesca em água doce e salgada (Cabo de Guerra)",
+    "hasQuality": true,
+    "craftable": true,
+    "description": "Vara flexível usada nas lagoas e encostas do arquipélago.",
+    "sprite": "",
+    "animSprite": "",
+    "craft": {
+      "skill": "oficio",
+      "minLevel": 1,
+      "minigame": "nenhum",
+      "minScore": 0,
+      "recipe": [
+        {
+          "itemId": "item_madeira",
+          "qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_lamina_treino",
+    "name": "Lâmina de Treino",
+    "slot": "Arma",
+    "damage": 14,
+    "defense": 0,
+    "dmgType": "Corte / Obsidiana",
+    "range": 52,
+    "price": 70,
+    "durability": 150,
+    "bonus": "+10% XP em duelos da Academia",
+    "hasQuality": true,
+    "craftable": true,
+    "description": "Lâmina balanceada usada nos primeiros ciclos da Academia.",
+    "sprite": "",
+    "animSprite": "",
+    "craft": {
+      "skill": "oficio",
+      "minLevel": 1,
+      "minigame": "forja",
+      "minScore": 60,
+      "recipe": [
+        {
+          "itemId": "item_madeira",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_botas_isolantes",
+    "name": "Botas de Solado Isolante",
+    "slot": "Botas",
+    "damage": 0,
+    "defense": 4,
+    "dmgType": "Nenhum",
+    "range": 0,
+    "price": 95,
+    "durability": 200,
+    "bonus": "-20% sobrecarga do Sentido",
+    "hasQuality": true,
+    "craftable": true,
+    "description": "Solado de borracha e couro tratado que reduz interferência bioelétrica do solo.",
+    "sprite": "",
+    "animSprite": "",
+    "craft": {
+      "skill": "engenharia",
+      "minLevel": 2,
+      "minigame": "engenharia",
+      "minScore": 60,
+      "recipe": [
+        {
+          "itemId": "item_resina",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_colete_academia",
+    "name": "Colete Tático da Academia",
+    "slot": "Peitoral",
+    "damage": 0,
+    "defense": 6,
+    "dmgType": "Nenhum",
+    "range": 0,
+    "price": 110,
+    "durability": 220,
+    "bonus": "Proteção leve padrão dos aprendizes",
+    "hasQuality": true,
+    "craftable": false,
+    "description": "Colete de couro reforçado entregue no 1º Ciclo.",
+    "sprite": "",
+    "animSprite": "",
+    "craft": {
+      "skill": "oficio",
+      "minLevel": 1,
+      "minigame": "nenhum",
+      "minScore": 0,
+      "recipe": []
+    }
+  }
+]
