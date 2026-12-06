@@ -4,6 +4,7 @@
     "name": "Pátio da Academia",
     "region": "Nação da Caçada",
     "environment": "Externo",
+    "waterType": "Água Doce",
     "cols": 20,
     "rows": 12,
     "ambience": "Vento",
@@ -299,7 +300,15 @@
         "ty": 5
       }
     ],
-    "placedObjects": [],
+    "placedObjects": [
+      {
+        "uid": "p_1796600589161",
+        "objId": "obj_pinheiro",
+        "x": 650,
+        "y": 208,
+        "locked": true
+      }
+    ],
     "furniture": []
   },
   {
@@ -307,6 +316,7 @@
     "name": "Alojamento (1º Ciclo)",
     "region": "Nação da Caçada",
     "environment": "Interno",
+    "waterType": "Água Doce",
     "cols": 20,
     "rows": 12,
     "ambience": "Nenhum",
