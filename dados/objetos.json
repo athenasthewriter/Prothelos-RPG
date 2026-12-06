@@ -1,0 +1,79 @@
+[
+  {
+    "id": "obj_pinheiro",
+    "name": "Pinheiro da Ilha",
+    "category": "Recurso Coletável (Árvore / Rocha)",
+    "w": 48,
+    "h": 64,
+    "color": "#36593e",
+    "solid": true,
+    "text": "",
+    "tool": "Machado",
+    "hp": 4,
+    "respawnDays": 5,
+    "sprite": "",
+    "animSprite": "",
+    "drops": [
+      {
+        "itemId": "item_madeira",
+        "min": 3,
+        "max": 6,
+        "chance": 100
+      },
+      {
+        "itemId": "item_resina",
+        "min": 1,
+        "max": 2,
+        "chance": 40
+      }
+    ]
+  },
+  {
+    "id": "obj_mural_academia",
+    "name": "Mural da Academia",
+    "category": "Mural / Quadro de Avisos",
+    "w": 48,
+    "h": 40,
+    "color": "#755d42",
+    "solid": true,
+    "text": "Aviso: O Crisol acontece logo após o Equinócio de Setembro.",
+    "tool": "Mãos",
+    "hp": 1,
+    "respawnDays": 0,
+    "sprite": "",
+    "animSprite": "",
+    "drops": []
+  },
+  {
+    "id": "obj_aula_patio",
+    "name": "Círculo de Aula",
+    "category": "Área de Aula / Evento",
+    "w": 56,
+    "h": 48,
+    "color": "#6b4c3b",
+    "solid": false,
+    "text": "Local das aulas práticas da Academia.",
+    "tool": "Mãos",
+    "hp": 1,
+    "respawnDays": 0,
+    "sprite": "",
+    "animSprite": "",
+    "drops": []
+  },
+  {
+    "id": "obj_ponto_pesca",
+    "name": "Ponto de Pesca",
+    "category": "Ponto de Pesca",
+    "w": 40,
+    "h": 40,
+    "color": "#376c85",
+    "solid": false,
+    "text": "Águas frias da lagoa.",
+    "tool": "Mãos",
+    "hp": 1,
+    "respawnDays": 0,
+    "sprite": "",
+    "animSprite": "",
+    "drops": []
+  }
+]
