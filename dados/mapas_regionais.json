@@ -1,0 +1,96 @@
+[
+  {
+    "id": "reg_arquipelago_geral",
+    "name": "Arquipélago da Caçada (Geral)",
+    "region": "Nação da Caçada",
+    "level": "Geral",
+    "bgColor": "#182832",
+    "bgImage": "",
+    "pins": [
+      {
+        "id": "pin_academia",
+        "label": "Ilha da Academia",
+        "type": "regmap",
+        "targetId": "reg_ilha_academia",
+        "x": 30,
+        "y": 58
+      },
+      {
+        "id": "pin_sede",
+        "label": "Ilha da Sede",
+        "type": "regmap",
+        "targetId": "reg_ilha_sede",
+        "x": 56,
+        "y": 42
+      },
+      {
+        "id": "pin_specula",
+        "label": "Specula (Contenção / Prisão)",
+        "type": "poi",
+        "targetId": "",
+        "x": 76,
+        "y": 28
+      },
+      {
+        "id": "pin_nascens",
+        "label": "Nascens (Ilha Vulcânica)",
+        "type": "poi",
+        "targetId": "",
+        "x": 74,
+        "y": 72
+      }
+    ]
+  },
+  {
+    "id": "reg_ilha_academia",
+    "name": "Ilha da Academia",
+    "region": "Nação da Caçada",
+    "level": "Sub-região",
+    "bgColor": "#1f2e25",
+    "bgImage": "",
+    "pins": [
+      {
+        "id": "pin_patio",
+        "label": "Pátio da Academia",
+        "type": "map",
+        "targetId": "patio_academia",
+        "x": 48,
+        "y": 55
+      },
+      {
+        "id": "pin_aloj",
+        "label": "Alojamentos",
+        "type": "map",
+        "targetId": "alojamento",
+        "x": 28,
+        "y": 46
+      },
+      {
+        "id": "pin_voltar_arq",
+        "label": "← Porto (Ver Arquipélago)",
+        "type": "regmap",
+        "targetId": "reg_arquipelago_geral",
+        "x": 14,
+        "y": 80
+      }
+    ]
+  },
+  {
+    "id": "reg_ilha_sede",
+    "name": "Ilha da Sede",
+    "region": "Nação da Caçada",
+    "level": "Sub-região",
+    "bgColor": "#262a26",
+    "bgImage": "",
+    "pins": [
+      {
+        "id": "pin_porto_sede",
+        "label": "← Porto (Ver Arquipélago)",
+        "type": "regmap",
+        "targetId": "reg_arquipelago_geral",
+        "x": 16,
+        "y": 78
+      }
+    ]
+  }
+]
