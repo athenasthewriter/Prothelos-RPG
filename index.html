@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Prothelos — RPG v0.17 (Pesca Simplificada & Mobília no Inventário)</title>
+  <title>Prothelos — RPG v0.18 (Balanceamento de Pesca)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
@@ -1693,15 +1693,15 @@ function updateFishing(dt) {
       // Direção oposta correta: puxa o peixe e sobe tensão de forma bem gradual
       const reelSpeed = Math.max(11, (30 - effWeight * 1.9) * skillBonus);
       f.progress += reelSpeed * dt;
-      const tensionGain = Math.max(3, (7.5 + effWeight * 1.15) / skillBonus);
+      const tensionGain = Math.max(8, (15 + effWeight * 2.4) / skillBonus);
       f.tension += tensionGain * dt;
     } else if (wrongDir) {
       if (f.graceTimer > 0) {
         // Janela de reação logo após o peixe virar: não pune de forma injusta
-        f.tension += 6 * dt;
+        f.tension += 8 * dt;
       } else {
-        f.progress -= (5 + effWeight * 0.9) * dt;
-        f.tension += (24 + effWeight * 1.8) * dt;
+        f.progress -= (6 + effWeight * 1.0) * dt;
+        f.tension += (34 + effWeight * 2.5) * dt;
       }
     }
   } else {
