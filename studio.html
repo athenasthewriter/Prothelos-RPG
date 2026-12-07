@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Estúdio Prothelos v3.12</title>
+  <title>Estúdio Prothelos v3.15</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { background: #111413; color: #d8dcd3; padding: 18px; max-width: 1280px; margin: 0 auto; }
@@ -135,8 +135,8 @@
 
 <header>
   <div>
-    <h1>ESTÚDIO PROTHELOS v3.12</h1>
-    <div class="subtitle">Seres · Catálogo · Mundo · Modelos</div>
+    <h1>ESTÚDIO PROTHELOS v3.15</h1>
+    <div class="subtitle">Seres · Catálogo · Fabricação · Mundo · Modelos</div>
   </div>
   <div class="header-actions">
     <span id="unsaved-badge" class="unsaved-badge">● Alterações não salvas</span>
@@ -188,6 +188,7 @@
     </div>
   </div>
 
+  <button type="button" class="nav-btn" id="tab-fabricacao" onclick="switchTab('fabricacao')">Fabricação</button>
   <div class="tab tab-ai" id="tab-modelos" onclick="switchTab('modelos')">Modelos</div>
 </div>
 
@@ -441,7 +442,7 @@
     <div class="grid-3">
       <div><label>ID Fixo</label><input id="fish-id" placeholder="ex: peixe_truta_basalto"></div>
       <div><label>Nome da Espécie</label><input id="fish-name" placeholder="ex: Truta-de-Basalto"></div>
-      <div><label>Região Principal</label><select id="fish-region"></select></div>
+      <div><label>Região Principal</label><select id="fish-region" onchange="updateFishDifficultyPreview()"></select></div>
     </div>
     <div class="grid-4">
       <div><label>Preço Base (Moedas)</label><input id="fish-price" type="number" min="1" value="25"></div>
@@ -473,9 +474,27 @@
       <div><label>Agilidade / Trocas (1–10)</label><input id="fish-agility" type="number" min="1" max="10" value="3" oninput="updateFishDifficultyPreview()"></div>
       <div><label>Fôlego / Estamina (1–10)</label><input id="fish-stamina" type="number" min="1" max="10" value="3" oninput="updateFishDifficultyPreview()"></div>
     </div>
-    <div class="grid-2">
+    <div class="grid-4">
       <div>
-        <label>Estação (Ocorrência)</label>
+        <label>Patamar / Raridade (Roleta)</label>
+        <select id="fish-tier" onchange="updateFishDifficultyPreview()">
+          <option value="Comum">Comum (60 bilhetes)</option>
+          <option value="Incomum">Incomum (25 bilhetes)</option>
+          <option value="Raro">Raro (12 bilhetes)</option>
+          <option value="Lendário">Lendário (3 bilhetes)</option>
+        </select>
+      </div>
+      <div>
+        <label>Horário (Exclusivo)</label>
+        <select id="fish-time">
+          <option value="Qualquer">Qualquer Horário</option>
+          <option value="Manhã">Manhã (06h–12h)</option>
+          <option value="Tarde">Tarde (12h–18h)</option>
+          <option value="Noite">Noite (18h–23h)</option>
+        </select>
+      </div>
+      <div>
+        <label>Estação (Exclusivo)</label>
         <select id="fish-season">
           <option value="Todas">Todas as Estações</option>
           <option value="Primavera">Primavera</option>
@@ -485,7 +504,7 @@
         </select>
       </div>
       <div>
-        <label>Clima Preferencial</label>
+        <label>Clima (Exclusivo)</label>
         <select id="fish-weather">
           <option value="Qualquer">Qualquer Clima</option>
           <option value="Limpo">Limpo</option>
@@ -1134,6 +1153,211 @@
   </div>
 </div>
 
+<!-- ==================== ABA FABRICAÇÃO (SIMPLES, BANCADAS & PROCESSADORES) ==================== -->
+<div id="view-fabricacao" class="workspace hidden">
+  <div class="panel">
+    <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:10px;">
+      <button class="small tool-btn active" id="fab-sub-simples" onclick="switchFabSub('simples')">Bolso</button>
+      <button class="small tool-btn" id="fab-sub-forja" onclick="switchFabSub('forja')">Forja</button>
+      <button class="small tool-btn" id="fab-sub-alquimia" onclick="switchFabSub('alquimia')">Alquimia</button>
+      <button class="small tool-btn" id="fab-sub-engenharia" onclick="switchFabSub('engenharia')">Engenharia</button>
+      <button class="small tool-btn" id="fab-sub-fogao" onclick="switchFabSub('fogao')">Fogão</button>
+      <button class="small tool-btn" id="fab-sub-processador" onclick="switchFabSub('processador')">Processadores</button>
+      <button class="small tool-btn" id="fab-sub-expansoes" onclick="switchFabSub('expansoes')">Expansões</button>
+    </div>
+    <button class="primary" style="width:100%; margin-bottom:10px;" onclick="newRecipeEntry()">+ Nova Receita</button>
+    <div id="fab-list" class="list-scroll"></div>
+    <div class="info-note" style="margin-top:10px;">
+      Todas as receitas de Craft Simples, Bancadas, Fogão e Processadores são salvas em <code>dados/receitas.json</code>.
+    </div>
+  </div>
+
+  <div class="panel" id="fab-editor">
+    <h3 style="margin-top:0;" id="fab-editor-title">1. Dados da Receita</h3>
+    <div class="grid-3">
+      <div><label>ID Fixo</label><input id="fab-id" placeholder="ex: rec_forja_lamina"></div>
+      <div><label>Nome de Exibição</label><input id="fab-name" placeholder="ex: Lâmina de Bronze"></div>
+      <div>
+        <label>Estação / Sub-aba</label>
+        <select id="fab-station" onchange="updateFabDynamicFields()">
+          <option value="simples">Fabricação Simples (Bolso)</option>
+          <option value="forja">Forja (Aurantius)</option>
+          <option value="alquimia">Alquimia (Viridis)</option>
+          <option value="engenharia">Engenharia (Brunneus)</option>
+          <option value="fogao">Fogão / Culinária</option>
+          <option value="processador">Processador (Tempo)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div>
+        <label>Tipo de Produto</label>
+        <select id="fab-out-kind" onchange="populateFabOutputTargets()">
+          <option value="item">Item / Consumível</option>
+          <option value="equip">Equipamento</option>
+          <option value="furn">Mobília / Bancada</option>
+        </select>
+      </div>
+      <div style="grid-column:span 2;"><label>Produto Gerado</label><select id="fab-out-id"></select></div>
+      <div><label>Qtd. Gerada</label><input id="fab-out-qty" type="number" min="1" max="99" value="1"></div>
+    </div>
+
+    <!-- Campos específicos: Forja & Engenharia -->
+    <div id="fab-sec-minigame" class="sub-card hidden">
+      <div class="grid-4" style="margin-bottom:4px;">
+        <div><label>Tier / Faixa (1–5)</label><input id="fab-tier" type="number" min="1" max="5" value="1" oninput="updateFabMasterworkHint()"></div>
+        <div><label>Nível do Lingote / Melhoria (1–50)</label><input id="fab-min-lvl" type="number" min="1" max="50" value="1"></div>
+        <div><label>Nota Mín. (%)</label><input id="fab-min-score" type="number" min="20" max="95" value="55"></div>
+        <div style="display:flex; align-items:center; padding-top:16px;">
+          <label style="display:flex; gap:6px; align-items:center; cursor:pointer; color:#d4dad1;">
+            <input type="checkbox" id="fab-is-upgrade"> É Upgrade (preserva item base)
+          </label>
+        </div>
+      </div>
+      <div class="subtitle" id="fab-mw-hint">Obra-Prima liberada a partir do Nv. 5 (múltiplos ímpares de 5 por faixa).</div>
+    </div>
+
+    <!-- Campos específicos: Alquimia (Viridis) -->
+    <div id="fab-sec-alquimia" class="sub-card hidden">
+      <div class="grid-4">
+        <div><label>Região</label><select id="fab-alq-region"></select></div>
+        <div>
+          <label>Finalidade</label>
+          <select id="fab-alq-purpose">
+            <option value="Tônico de Skill">Tônico de Skill</option>
+            <option value="Cura / HP">Cura / HP</option>
+            <option value="Energia">Energia</option>
+            <option value="Foco / Sentido">Foco / Sentido</option>
+            <option value="Antídoto">Antídoto</option>
+            <option value="Veneno / Combate">Veneno / Combate</option>
+          </select>
+        </div>
+        <div>
+          <label>Skill do Tônico (se aplicável)</label>
+          <select id="fab-alq-skill">
+            <option value="">Nenhuma</option>
+            <option value="combate">Combate (Rubrum)</option>
+            <option value="tatica">Tática (Cyaneus)</option>
+            <option value="biologia">Biologia (Viridis)</option>
+            <option value="oficio">Ofício (Aurantius)</option>
+            <option value="engenharia">Engenharia (Brunneus)</option>
+            <option value="logistica">Logística (Flavum)</option>
+            <option value="sentido">Sentido (Purpura)</option>
+          </select>
+        </div>
+        <div><label>Duração Buff (h)</label><input id="fab-alq-dur" type="number" min="1" max="24" value="4"></div>
+      </div>
+      <div class="grid-3">
+        <div><label>Faixa da Fórmula (1–5)</label><input id="fab-alq-tier" type="number" min="1" max="5" value="1"></div>
+        <div><label>Nível da Fórmula (1–50)</label><input id="fab-alq-lvl" type="number" min="1" max="50" value="1"></div>
+        <div style="display:flex; align-items:center; padding-top:16px;"><span class="subtitle">Escala c/ Biologia do jogador</span></div>
+      </div>
+      <div>
+        <label>Dica de Descoberta (para Cartas / Artefatos — oculta na bancada até descobrir)</label>
+        <input id="fab-alq-clue" placeholder="ex: Notas da Viridis sugerem 2 doses de Essência Nerval com 1 Placa de Quitina.">
+      </div>
+    </div>
+
+    <!-- Campos específicos: Fogão / Culinária -->
+    <div id="fab-sec-fogao" class="sub-card hidden">
+      <div class="grid-3" style="margin-bottom:0;">
+        <div>
+          <label>Buff da Cozinha</label>
+          <select id="fab-cook-buff">
+            <option value="Nenhum">Nenhum</option>
+            <option value="Velocidade">Velocidade</option>
+            <option value="Foco">Foco (Sentido)</option>
+            <option value="Resistência">Resistência</option>
+            <option value="Sorte">Sorte</option>
+          </select>
+        </div>
+        <div><label>Intensidade (+% / +val)</label><input id="fab-cook-val" type="number" min="0" max="100" value="15"></div>
+        <div><label>Duração (horas in-game)</label><input id="fab-cook-dur" type="number" min="1" max="24" value="4"></div>
+      </div>
+    </div>
+
+    <!-- Campos específicos: Processadores -->
+    <div id="fab-sec-proc" class="sub-card hidden">
+      <div class="grid-3" style="margin-bottom:0;">
+        <div>
+          <label>Processador</label>
+          <select id="fab-proc-type" onchange="updateFabProcFuelNote()">
+            <option value="forno_carvao">Forno de Carvão (Sem combustível)</option>
+            <option value="fornalha">Fornalha de Mufla (1 Carvão)</option>
+            <option value="alambique">Alambique de Argila Fria (Sem combustível)</option>
+            <option value="defumador">Defumador (1 Carvão)</option>
+            <option value="prensa">Prensa de Couro & Fibra (Sem combustível)</option>
+          </select>
+        </div>
+        <div><label>Tempo de Processo (horas)</label><input id="fab-proc-hours" type="number" min="1" max="48" value="3"></div>
+        <div style="display:flex; align-items:center; padding-top:16px;">
+          <span class="subtitle" id="fab-proc-fuel-note">Combustível: 1 Carvão por ciclo</span>
+        </div>
+      </div>
+    </div>
+
+    <h3>2. Ingredientes / Doses</h3>
+    <div id="fab-ing-list"></div>
+    <button class="small" onclick="addFabIngRow()">+ Ingrediente</button>
+
+    <div class="actions-row">
+      <div style="display:flex; gap:8px;">
+        <button class="danger" onclick="deleteRecipeEntry()">Excluir</button>
+        <button onclick="duplicateRecipeEntry()">Duplicar</button>
+      </div>
+      <button class="primary" onclick="applyRecipeForm()">✔ Aplicar Receita</button>
+    </div>
+  </div>
+  <div class="panel hidden" id="fab-expansoes-editor">
+    <h3 style="margin-top:0;">Custos de Expansão de Estoque das Bancadas (9 → 18 → 27 slots)</h3>
+    <div class="info-note">
+      Valores salvos em <code>dados/config.json</code> no GitHub. Qualquer alteração aqui atualiza automaticamente o GitHub ao salvar e é carregada pelo jogo e pelas próximas versões do Estúdio.
+    </div>
+    <div class="grid-2" style="margin-bottom:12px;">
+      <div>
+        <label>Bancada Selecionada</label>
+        <select id="exp-bench-sel" onchange="renderBenchExpEditor()">
+          <option value="forja">Forja Aurantius</option>
+          <option value="alquimia">Bancada Viridis (Alquimia)</option>
+          <option value="engenharia">Bancada Brunneus (Engenharia)</option>
+          <option value="fogao">Fogão de Basalto (Cozinha)</option>
+        </select>
+      </div>
+      <div style="display:flex; align-items:end;">
+        <button class="accent small" onclick="resetBenchExpDefaults()">↺ Restaurar Padrão desta Bancada</button>
+      </div>
+    </div>
+
+    <div class="sub-card">
+      <h3 style="margin-top:0;">Expansão I (9 → 18 slots)</h3>
+      <div class="grid-3">
+        <div><label>Custo em Moedas</label><input id="exp1-coins" type="number" min="0" value="250" oninput="updateBenchExpCoins(1, this.value)"></div>
+        <div style="grid-column:span 2; display:flex; align-items:center; padding-top:16px;"><span class="subtitle">Padrão sugerido: Madeira + Lingote de Ferro</span></div>
+      </div>
+      <label>Materiais Necessários (Expansão I)</label>
+      <div id="exp1-ings-list"></div>
+      <button class="small" onclick="addBenchExpIng(1)">+ Material</button>
+    </div>
+
+    <div class="sub-card">
+      <h3 style="margin-top:0;">Expansão II (18 → 27 slots)</h3>
+      <div class="grid-3">
+        <div><label>Custo em Moedas</label><input id="exp2-coins" type="number" min="0" value="800" oninput="updateBenchExpCoins(2, this.value)"></div>
+        <div style="grid-column:span 2; display:flex; align-items:center; padding-top:16px;"><span class="subtitle">Padrão sugerido: Ferro-Geotérmico + 1 Material do Tributo</span></div>
+      </div>
+      <label>Materiais Necessários (Expansão II)</label>
+      <div id="exp2-ings-list"></div>
+      <button class="small" onclick="addBenchExpIng(2)">+ Material</button>
+    </div>
+
+    <div class="actions-row">
+      <span class="subtitle">Clique em "☁ Salvar no GitHub" no topo para gravar <code>dados/config.json</code>.</span>
+      <button class="primary" onclick="markDirty(); setStatus('✔ Valores de expansão prontos! Clique em ☁ Salvar no GitHub.')">✔ Confirmar Valores</button>
+    </div>
+  </div>
+</div>
+
 <!-- ==================== ABA MAPAS REGIONAIS (GERAL / ILHAS + PINOS) ==================== -->
 <div id="view-regmaps" class="workspace hidden">
   <div class="panel">
@@ -1506,10 +1730,30 @@ const DEFAULT_ITEMS = [
   { id: "item_espora_ossea", name: "Espora Óssea Afiada", category: "Material", price: 65, durability: 0, effectType: "Forja", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Osso fundido de Pescador de Aço, usado na forja de lâminas." },
   { id: "item_sucata_liga", name: "Sucata de Liga Naval", category: "Material", price: 140, durability: 0, effectType: "Forja", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Aço recuperado incrustado em Golens de Sucata." },
   { id: "item_racao_campo", name: "Ração de Campo", category: "Alimento", price: 25, durability: 0, effectType: "Energia", effectVal: "+35", effect: "Energia +35", stackable: true, maxStack: 99, giftable: true, description: "Ração compacta da Academia. Restaura 35 de Energia." },
-  { id: "peixe_lambari_cinza", name: "Lambari-de-Cinza", category: "Peixe / Coleta", price: 18, durability: 0, effectType: "Energia", effectVal: "+15", effect: "Energia +15", stackable: true, maxStack: 99, giftable: true, description: "Peixe pequeno e calmo de lagoas vulcânicas. Ideal para iniciantes.", fish: { waterType: "Água Doce", weight: 2, agility: 3, stamina: 2, region: "Nação da Caçada" } },
-  { id: "peixe_truta_basalto", name: "Truta-de-Basalto", category: "Peixe / Coleta", price: 42, durability: 0, effectType: "Energia", effectVal: "+25", effect: "Energia +25", stackable: true, maxStack: 99, giftable: true, description: "Muito ágil: muda de direção em fintas rápidas nas correntezas.", fish: { waterType: "Água Doce", weight: 4, agility: 8, stamina: 4, region: "Nação da Caçada" } },
-  { id: "peixe_robalo_uivantes", name: "Robalo-dos-Uivantes", category: "Peixe / Coleta", price: 75, durability: 0, effectType: "Energia", effectVal: "+40", effect: "Energia +40", stackable: true, maxStack: 99, giftable: true, description: "Peixe costeiro pesado e teimoso que testa a resistência da linha.", fish: { waterType: "Água Salgada", weight: 8, agility: 4, stamina: 7, region: "Nação da Caçada" } },
-  { id: "peixe_enguia_termal", name: "Enguia-Geotérmica", category: "Peixe / Coleta", price: 130, durability: 0, effectType: "Energia", effectVal: "+55", effect: "Energia +55", stackable: true, maxStack: 99, giftable: true, description: "Espécie rara de águas aquecidas por fumarolas. Ágil, pesada e incansável.", fish: { waterType: "Ambos", weight: 7, agility: 9, stamina: 8, region: "Nação da Caçada" } }
+  { id: "peixe_lambari_cinza", name: "Lambari-de-Cinza", category: "Peixe / Coleta", price: 18, durability: 0, effectType: "Energia", effectVal: "+15", effect: "Energia +15", stackable: true, maxStack: 99, giftable: true, description: "Peixe pequeno e calmo de lagoas vulcânicas. Ideal para iniciantes.", fish: { waterType: "Água Doce", tier: "Comum", timeOfDay: "Qualquer", season: "Todas", weather: "Qualquer", weight: 2, agility: 3, stamina: 2, region: "Nação da Caçada" } },
+  { id: "peixe_truta_basalto", name: "Truta-de-Basalto", category: "Peixe / Coleta", price: 42, durability: 0, effectType: "Energia", effectVal: "+25", effect: "Energia +25", stackable: true, maxStack: 99, giftable: true, description: "Muito ágil: muda de direção em fintas rápidas nas correntezas.", fish: { waterType: "Água Doce", tier: "Incomum", timeOfDay: "Qualquer", season: "Todas", weather: "Qualquer", weight: 4, agility: 8, stamina: 4, region: "Nação da Caçada" } },
+  { id: "peixe_robalo_uivantes", name: "Robalo-dos-Uivantes", category: "Peixe / Coleta", price: 75, durability: 0, effectType: "Energia", effectVal: "+40", effect: "Energia +40", stackable: true, maxStack: 99, giftable: true, description: "Peixe costeiro pesado e teimoso que testa a resistência da linha.", fish: { waterType: "Água Salgada", tier: "Raro", timeOfDay: "Qualquer", season: "Todas", weather: "Qualquer", weight: 8, agility: 4, stamina: 7, region: "Nação da Caçada" } },
+  { id: "peixe_enguia_termal", name: "Enguia-Geotérmica", category: "Peixe / Coleta", price: 130, durability: 0, effectType: "Energia", effectVal: "+55", effect: "Energia +55", stackable: true, maxStack: 99, giftable: true, description: "Espécie rara de águas aquecidas por fumarolas. Ágil, pesada e incansável.", fish: { waterType: "Ambos", tier: "Lendário", timeOfDay: "Noite", season: "Todas", weather: "Qualquer", weight: 7, agility: 9, stamina: 8, region: "Nação da Caçada" } },
+  { id: "item_basalto", name: "Pedra de Basalto", category: "Material", price: 4, durability: 0, effectType: "Construção", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Rocha vulcânica abundante no Arquipélago da Caçada." },
+  { id: "item_carvao", name: "Carvão Vegetal", category: "Material", price: 8, durability: 0, effectType: "Forja", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Combustível produzido no Forno de Carvão. Usado na Fornalha e no Defumador." },
+  { id: "item_minerio_bronze", name: "Minério de Bronze", category: "Material", price: 14, durability: 0, effectType: "Forja", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Minério bruto pronto para fundição na Fornalha." },
+  { id: "item_lingote_bronze", name: "Lingote de Bronze", category: "Material", price: 48, durability: 0, effectType: "Forja", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Metal Tier 2. Exigido na construção base de bancadas e ferramentas." },
+  { id: "item_minerio_ferro", name: "Minério de Ferro", category: "Material", price: 28, durability: 0, effectType: "Forja", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Minério denso fundido na Fornalha." },
+  { id: "item_lingote_ferro", name: "Lingote de Ferro", category: "Material", price: 95, durability: 0, effectType: "Forja", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Metal Tier 3. Exigido na Expansão I das bancadas (9 → 18 slots)." },
+  { id: "item_lingote_geotermico", name: "Lingote de Ferro-Geotérmico", category: "Material", price: 420, durability: 0, effectType: "Forja", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Metal Tier 4 do Tributo do Norte. Na Caçada, obtido apenas em missões ou compra caríssima de endgame." },
+  { id: "item_argila_termica", name: "Tijolo de Argila Térmica", category: "Material", price: 110, durability: 0, effectType: "Construção", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Material do Tributo do Leste. Usado na Expansão II de Forjas e Fogões." },
+  { id: "item_comp_mecanico", name: "Componente Mecânico", category: "Material", price: 120, durability: 0, effectType: "Construção", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Material do Tributo do Oeste. Usado na Expansão II da Bancada Brunneus." },
+  { id: "item_madeira_lei", name: "Madeira de Lei", category: "Material", price: 115, durability: 0, effectType: "Construção", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Material do Tributo do Sul. Usado na Expansão II da Bancada Viridis." },
+  { id: "item_raiz_nerval", name: "Raiz-Nerval", category: "Material", price: 18, durability: 0, effectType: "Alquimia", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Raiz medicinal usada pela Viridis em extratos e tônicos." },
+  { id: "item_musgo_vulcanico", name: "Musgo Vulcânico", category: "Material", price: 14, durability: 0, effectType: "Alquimia", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Musgo rico em minerais das fumarolas da Ilha." },
+  { id: "item_essencia_nerval", name: "Essência Nerval", category: "Material", price: 45, durability: 0, effectType: "Alquimia", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Extrato purificado a frio no Alambique de Argila Fria." },
+  { id: "item_couro_tratado", name: "Couro Tratado", category: "Material", price: 52, durability: 0, effectType: "Construção", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Couro e quitina prensados para armaduras e equipamentos." },
+  { id: "item_peixe_defumado", name: "Peixe Defumado", category: "Alimento", price: 55, durability: 0, effectType: "Energia", effectVal: "+45", effect: "Energia +45", stackable: true, maxStack: 99, giftable: true, description: "Peixe curado no Defumador. Restaura 45 de Energia." },
+  { id: "item_caldeirada_arq", name: "Caldeirada do Arquipélago", category: "Alimento", price: 95, durability: 0, effectType: "Energia", effectVal: "+60", effect: "Energia +60 • Velocidade +15% (4h)", buffType: "Velocidade", buffVal: 15, buffHours: 4, stackable: true, maxStack: 99, giftable: true, description: "Prato quente da Sede. Concede buff de Velocidade por 4h." },
+  { id: "item_caldo_foco", name: "Caldo de Ervas da Viridis", category: "Alimento", price: 80, durability: 0, effectType: "Energia", effectVal: "+40", effect: "Energia +40 • Foco +25% (4h)", buffType: "Foco", buffVal: 25, buffHours: 4, stackable: true, maxStack: 99, giftable: true, description: "Infusão aromática que amplia o alcance do Sentido por 4h." },
+  { id: "item_tonico_combate", name: "Tônico Rubrum", category: "Medicina / Alquimia", price: 110, durability: 0, effectType: "Combate", effectVal: "+2", effect: "Combate +2 (4h)", drinkSkill: "combate", drinkVal: 2, drinkHours: 4, stackable: true, maxStack: 99, giftable: true, description: "Estimulante da Viridis: +2 em Combate por 4h." },
+  { id: "item_tonico_oficio", name: "Tônico Aurantius", category: "Medicina / Alquimia", price: 110, durability: 0, effectType: "Forja", effectVal: "+2", effect: "Ofício +2 (4h)", drinkSkill: "oficio", drinkVal: 2, drinkHours: 4, stackable: true, maxStack: 99, giftable: true, description: "Estabilizador motor: +2 em Ofício/Forja por 4h." },
+  { id: "item_tonico_biologia", name: "Tônico Viridis", category: "Medicina / Alquimia", price: 110, durability: 0, effectType: "Alquimia", effectVal: "+2", effect: "Biologia +2 (4h)", drinkSkill: "biologia", drinkVal: 2, drinkHours: 4, stackable: true, maxStack: 99, giftable: true, description: "Tônico de percepção orgânica: +2 em Biologia/Pesca por 4h." }
 ];
 
 const DEFAULT_CREATURES = [
@@ -1549,9 +1793,53 @@ const DEFAULT_CREATURES = [
 ];
 const DEFAULT_FURNITURE = [
   { id: "mob_cama_simples", name: "Cama Simples", category: "Leito (Descanso)", environment: "Interno", price: 60, solid: true, stackable: false, maxStack: 1, color: "#7d5444", text: "Descansar até o amanhecer.", param: "", skill: "", sprite: "", animSprite: "", recipe: [] },
-  { id: "mob_bau_madeira", name: "Baú de Madeira", category: "Contêiner (Armazenamento)", environment: "Ambos", price: 45, solid: true, stackable: false, maxStack: 1, color: "#8c6d46", text: "Armazena seus itens.", param: "16 espaços", skill: "", sprite: "", animSprite: "", recipe: [] },
+  { id: "mob_bau_madeira", name: "Baú de Madeira", category: "Contêiner (Armazenamento)", environment: "Ambos", price: 45, solid: true, stackable: false, maxStack: 1, color: "#8c6d46", text: "Armazena seus itens.", param: "27 espaços", skill: "", sprite: "", animSprite: "", recipe: [] },
   { id: "mob_piso_pedra", name: "Caminho de Basalto", category: "Caminho / Piso (Pathway)", environment: "Externo", price: 5, solid: false, stackable: true, maxStack: 999, color: "#5c615d", text: "", param: "", skill: "", sprite: "", animSprite: "", recipe: [] },
-  { id: "mob_boneco_treino", name: "Boneco de Treino", category: "Equipamento de Treino", environment: "Externo", price: 80, solid: true, stackable: false, maxStack: 1, color: "#9e8558", text: "Treino prático de combate.", param: "", skill: "combate", sprite: "", animSprite: "", recipe: [] }
+  { id: "mob_boneco_treino", name: "Boneco de Treino", category: "Equipamento de Treino", environment: "Externo", price: 80, solid: true, stackable: false, maxStack: 1, color: "#9e8558", text: "Treino prático de combate.", param: "", skill: "combate", sprite: "", animSprite: "", recipe: [] },
+  { id: "mob_forja", name: "Forja Aurantius", category: "Bancada de Craft", environment: "Ambos", price: 180, solid: true, stackable: false, maxStack: 1, color: "#a8562a", text: "Forja de armas, ferramentas e upgrades (Anel de Ritmo).", param: "forja", skill: "oficio", sprite: "", animSprite: "", recipe: [] },
+  { id: "mob_bancada_alquimia", name: "Bancada Viridis", category: "Bancada de Craft", environment: "Ambos", price: 180, solid: true, stackable: false, maxStack: 1, color: "#3d6e4c", text: "Bancada de Alquimia & Experimentação da Viridis.", param: "alquimia", skill: "biologia", sprite: "", animSprite: "", recipe: [] },
+  { id: "mob_bancada_engenharia", name: "Bancada Brunneus", category: "Bancada de Craft", environment: "Ambos", price: 190, solid: true, stackable: false, maxStack: 1, color: "#6b503b", text: "Bancada de Engenharia (Alinhamento de Engrenagens).", param: "engenharia", skill: "engenharia", sprite: "", animSprite: "", recipe: [] },
+  { id: "mob_fogao", name: "Fogão de Basalto", category: "Cozinha / Fogão", environment: "Ambos", price: 150, solid: true, stackable: false, maxStack: 1, color: "#59483e", text: "Cozinha instantânea de refeições e buffs.", param: "fogao", skill: "", sprite: "", animSprite: "", recipe: [] },
+  { id: "mob_forno_carvao", name: "Forno de Carvão", category: "Processador (Tempo)", environment: "Externo", price: 85, solid: true, stackable: false, maxStack: 1, color: "#423e3b", text: "Transforma Madeira em Carvão (sem combustível).", param: "forno_carvao", skill: "", sprite: "", animSprite: "", recipe: [] },
+  { id: "mob_fornalha", name: "Fornalha de Mufla", category: "Processador (Tempo)", environment: "Ambos", price: 140, solid: true, stackable: false, maxStack: 1, color: "#7d3c2b", text: "Funde minérios em lingotes (usa 1 Carvão).", param: "fornalha", skill: "", sprite: "", animSprite: "", recipe: [] },
+  { id: "mob_alambique", name: "Alambique de Argila Fria", category: "Processador (Tempo)", environment: "Ambos", price: 140, solid: true, stackable: false, maxStack: 1, color: "#4f6b63", text: "Extração enzimática a frio (sem combustível).", param: "alambique", skill: "", sprite: "", animSprite: "", recipe: [] },
+  { id: "mob_defumador", name: "Defumador", category: "Processador (Tempo)", environment: "Externo", price: 110, solid: true, stackable: false, maxStack: 1, color: "#664a38", text: "Defuma peixes e carnes (usa 1 Carvão).", param: "defumador", skill: "", sprite: "", animSprite: "", recipe: [] },
+  { id: "mob_prensa", name: "Prensa de Couro & Fibra", category: "Processador (Tempo)", environment: "Ambos", price: 120, solid: true, stackable: false, maxStack: 1, color: "#5e5745", text: "Prensa couro e quitina (sem combustível).", param: "prensa", skill: "", sprite: "", animSprite: "", recipe: [] }
+];
+
+const DEFAULT_RECIPES = [
+  // Simples (Bolso)
+  { id: "rec_bau_madeira", name: "Baú de Madeira", station: "simples", outKind: "furn", outId: "mob_bau_madeira", outQty: 1, ingredients: [{ itemId: "item_madeira", qty: 10 }] },
+  { id: "rec_forja_base", name: "Forja Aurantius", station: "simples", outKind: "furn", outId: "mob_forja", outQty: 1, ingredients: [{ itemId: "item_madeira", qty: 10 }, { itemId: "item_basalto", qty: 10 }, { itemId: "item_lingote_bronze", qty: 2 }] },
+  { id: "rec_alq_base", name: "Bancada Viridis", station: "simples", outKind: "furn", outId: "mob_bancada_alquimia", outQty: 1, ingredients: [{ itemId: "item_madeira", qty: 8 }, { itemId: "item_resina", qty: 4 }, { itemId: "item_lingote_bronze", qty: 2 }] },
+  { id: "rec_eng_base", name: "Bancada Brunneus", station: "simples", outKind: "furn", outId: "mob_bancada_engenharia", outQty: 1, ingredients: [{ itemId: "item_madeira", qty: 8 }, { itemId: "item_basalto", qty: 6 }, { itemId: "item_lingote_bronze", qty: 3 }] },
+  { id: "rec_fogao_base", name: "Fogão de Basalto", station: "simples", outKind: "furn", outId: "mob_fogao", outQty: 1, ingredients: [{ itemId: "item_basalto", qty: 12 }, { itemId: "item_carvao", qty: 4 }, { itemId: "item_lingote_bronze", qty: 2 }] },
+  { id: "rec_forno_carvao", name: "Forno de Carvão", station: "simples", outKind: "furn", outId: "mob_forno_carvao", outQty: 1, ingredients: [{ itemId: "item_basalto", qty: 8 }, { itemId: "item_madeira", qty: 6 }] },
+  { id: "rec_fornalha", name: "Fornalha de Mufla", station: "simples", outKind: "furn", outId: "mob_fornalha", outQty: 1, ingredients: [{ itemId: "item_basalto", qty: 12 }, { itemId: "item_lingote_bronze", qty: 2 }] },
+  { id: "rec_alambique", name: "Alambique de Argila Fria", station: "simples", outKind: "furn", outId: "mob_alambique", outQty: 1, ingredients: [{ itemId: "item_basalto", qty: 6 }, { itemId: "item_resina", qty: 4 }] },
+  { id: "rec_defumador", name: "Defumador", station: "simples", outKind: "furn", outId: "mob_defumador", outQty: 1, ingredients: [{ itemId: "item_madeira", qty: 10 }, { itemId: "item_carvao", qty: 2 }] },
+  { id: "rec_prensa", name: "Prensa de Couro & Fibra", station: "simples", outKind: "furn", outId: "mob_prensa", outQty: 1, ingredients: [{ itemId: "item_madeira", qty: 10 }, { itemId: "item_lingote_bronze", qty: 2 }] },
+  // Forja (Aurantius)
+  { id: "rec_forja_machado", name: "Machado de Basalto", station: "forja", outKind: "equip", outId: "eq_machado_basalto", outQty: 1, tier: 1, minLevel: 1, minScore: 55, isUpgrade: false, ingredients: [{ itemId: "item_madeira", qty: 3 }, { itemId: "item_basalto", qty: 4 }] },
+  { id: "rec_forja_lamina", name: "Lâmina de Treino (Bronze)", station: "forja", outKind: "equip", outId: "eq_lamina_treino", outQty: 1, tier: 2, minLevel: 1, minScore: 60, isUpgrade: false, ingredients: [{ itemId: "item_lingote_bronze", qty: 2 }, { itemId: "item_madeira", qty: 2 }] },
+  { id: "rec_forja_colete", name: "Colete Tático Reforçado", station: "forja", outKind: "equip", outId: "eq_colete_academia", outQty: 1, tier: 3, minLevel: 3, minScore: 65, isUpgrade: false, ingredients: [{ itemId: "item_lingote_ferro", qty: 2 }, { itemId: "item_couro_tratado", qty: 2 }] },
+  // Alquimia (Viridis — Experimentação & Coleção)
+  { id: "rec_alq_rubrum", name: "Tônico Rubrum (+2 Combate)", station: "alquimia", outKind: "item", outId: "item_tonico_combate", outQty: 1, region: "Nação da Caçada", purpose: "Tônico de Skill", drinkSkill: "combate", buffHours: 4, clueText: "Carta da Viridis: combine 2 doses de Essência Nerval com 1 Placa de Quitina Biológica.", ingredients: [{ itemId: "item_essencia_nerval", qty: 2 }, { itemId: "item_amostra_quitina", qty: 1 }] },
+  { id: "rec_alq_aurantius", name: "Tônico Aurantius (+2 Ofício)", station: "alquimia", outKind: "item", outId: "item_tonico_oficio", outQty: 1, region: "Nação da Caçada", purpose: "Tônico de Skill", drinkSkill: "oficio", buffHours: 4, clueText: "Anotação de laboratório: 3 doses de Resina de Pinheiro estabilizadas com 2 de Musgo Vulcânico.", ingredients: [{ itemId: "item_resina", qty: 3 }, { itemId: "item_musgo_vulcanico", qty: 2 }] },
+  { id: "rec_alq_viridis", name: "Tônico Viridis (+2 Biologia)", station: "alquimia", outKind: "item", outId: "item_tonico_biologia", outQty: 1, region: "Nação da Caçada", purpose: "Tônico de Skill", drinkSkill: "biologia", buffHours: 4, clueText: "Arquivo da estufa: 2 doses de Raiz-Nerval maceradas com 3 de Musgo Vulcânico.", ingredients: [{ itemId: "item_raiz_nerval", qty: 2 }, { itemId: "item_musgo_vulcanico", qty: 3 }] },
+  // Engenharia (Brunneus)
+  { id: "rec_eng_botas", name: "Botas de Solado Isolante", station: "engenharia", outKind: "equip", outId: "eq_botas_isolantes", outQty: 1, tier: 1, minLevel: 1, minScore: 60, isUpgrade: false, ingredients: [{ itemId: "item_couro_tratado", qty: 2 }, { itemId: "item_resina", qty: 2 }] },
+  { id: "rec_eng_boneco", name: "Boneco de Treino Articulado", station: "engenharia", outKind: "furn", outId: "mob_boneco_treino", outQty: 1, tier: 2, minLevel: 1, minScore: 60, isUpgrade: false, ingredients: [{ itemId: "item_madeira", qty: 8 }, { itemId: "item_lingote_bronze", qty: 1 }] },
+  // Fogão / Culinária (Instantâneo)
+  { id: "rec_cook_caldeirada", name: "Caldeirada do Arquipélago", station: "fogao", outKind: "item", outId: "item_caldeirada_arq", outQty: 1, cookBuff: "Velocidade", cookVal: 15, cookDur: 4, ingredients: [{ itemId: "peixe_lambari_cinza", qty: 1 }, { itemId: "item_musgo_vulcanico", qty: 1 }] },
+  { id: "rec_cook_caldo", name: "Caldo de Ervas da Viridis", station: "fogao", outKind: "item", outId: "item_caldo_foco", outQty: 1, cookBuff: "Foco", cookVal: 25, cookDur: 4, ingredients: [{ itemId: "item_raiz_nerval", qty: 1 }, { itemId: "item_musgo_vulcanico", qty: 1 }] },
+  // Processadores de Tempo
+  { id: "proc_carvao", name: "Queimar Carvão Vegetal", station: "processador", procType: "forno_carvao", procHours: 2, needsFuel: false, outKind: "item", outId: "item_carvao", outQty: 2, ingredients: [{ itemId: "item_madeira", qty: 4 }] },
+  { id: "proc_bronze", name: "Fundir Lingote de Bronze", station: "processador", procType: "fornalha", procHours: 3, needsFuel: true, outKind: "item", outId: "item_lingote_bronze", outQty: 1, ingredients: [{ itemId: "item_minerio_bronze", qty: 3 }] },
+  { id: "proc_ferro", name: "Fundir Lingote de Ferro", station: "processador", procType: "fornalha", procHours: 4, needsFuel: true, outKind: "item", outId: "item_lingote_ferro", outQty: 1, ingredients: [{ itemId: "item_minerio_ferro", qty: 3 }] },
+  { id: "proc_essencia", name: "Destilar Essência Nerval", station: "processador", procType: "alambique", procHours: 3, needsFuel: false, outKind: "item", outId: "item_essencia_nerval", outQty: 1, ingredients: [{ itemId: "item_raiz_nerval", qty: 2 }] },
+  { id: "proc_defumar", name: "Defumar Peixe", station: "processador", procType: "defumador", procHours: 2, needsFuel: true, outKind: "item", outId: "item_peixe_defumado", outQty: 1, ingredients: [{ itemId: "peixe_lambari_cinza", qty: 1 }] },
+  { id: "proc_couro", name: "Prensar Couro Tratado", station: "processador", procType: "prensa", procHours: 3, needsFuel: false, outKind: "item", outId: "item_couro_tratado", outQty: 1, ingredients: [{ itemId: "item_amostra_quitina", qty: 2 }] }
 ];
 const DEFAULT_EQUIPMENTS = [
   { id: "eq_machado_basalto", name: "Machado de Basalto", slot: "Ferramenta", damage: 8, defense: 0, dmgType: "Corte / Obsidiana", range: 44, price: 45, durability: 120, bonus: "Derruba árvores e coleta madeira", hasQuality: true, craftable: true, description: "Ferramenta básica forjada na Ilha da Academia.", sprite: "", animSprite: "", craft: { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 55, recipe: [{ itemId: "item_madeira", qty: 3 }] } },
@@ -1630,10 +1918,31 @@ const DEFAULT_REGIONAL_MAPS = [
     ]
   }
 ];
-let npcs = [], items = structuredClone(DEFAULT_ITEMS), equipments = structuredClone(DEFAULT_EQUIPMENTS), furniture = structuredClone(DEFAULT_FURNITURE), mapObjects = structuredClone(DEFAULT_MAP_OBJECTS), creatures = structuredClone(DEFAULT_CREATURES), maps = structuredClone(DEFAULT_MAPS), regionalMaps = structuredClone(DEFAULT_REGIONAL_MAPS), protagonist = structuredClone(DEFAULT_PROTAG);
-let selectedNpcIdx = -1, selectedItemIdx = 0, selectedFishIdx = -1, selectedEqIdx = 0, selectedFurnIdx = 0, selectedObjIdx = 0, selectedCrIdx = 0, selectedMapIdx = 0, selectedRegMapIdx = 0;
+const DEFAULT_CONFIG = {
+  benchExpansions: {
+    forja: {
+      exp1: { coins: 250, ings: [{ itemId: "item_madeira", qty: 15 }, { itemId: "item_lingote_ferro", qty: 3 }] },
+      exp2: { coins: 800, ings: [{ itemId: "item_lingote_geotermico", qty: 2 }, { itemId: "item_argila_termica", qty: 1 }] }
+    },
+    alquimia: {
+      exp1: { coins: 250, ings: [{ itemId: "item_madeira", qty: 15 }, { itemId: "item_lingote_ferro", qty: 3 }] },
+      exp2: { coins: 800, ings: [{ itemId: "item_lingote_geotermico", qty: 2 }, { itemId: "item_madeira_lei", qty: 1 }] }
+    },
+    engenharia: {
+      exp1: { coins: 250, ings: [{ itemId: "item_madeira", qty: 15 }, { itemId: "item_lingote_ferro", qty: 3 }] },
+      exp2: { coins: 800, ings: [{ itemId: "item_lingote_geotermico", qty: 2 }, { itemId: "item_comp_mecanico", qty: 1 }] }
+    },
+    fogao: {
+      exp1: { coins: 250, ings: [{ itemId: "item_madeira", qty: 15 }, { itemId: "item_lingote_ferro", qty: 3 }] },
+      exp2: { coins: 800, ings: [{ itemId: "item_lingote_geotermico", qty: 2 }, { itemId: "item_argila_termica", qty: 1 }] }
+    }
+  }
+};
+let gameConfig = structuredClone(DEFAULT_CONFIG);
+let npcs = [], items = structuredClone(DEFAULT_ITEMS), equipments = structuredClone(DEFAULT_EQUIPMENTS), furniture = structuredClone(DEFAULT_FURNITURE), mapObjects = structuredClone(DEFAULT_MAP_OBJECTS), creatures = structuredClone(DEFAULT_CREATURES), maps = structuredClone(DEFAULT_MAPS), regionalMaps = structuredClone(DEFAULT_REGIONAL_MAPS), recipes = structuredClone(DEFAULT_RECIPES), protagonist = structuredClone(DEFAULT_PROTAG);
+let selectedNpcIdx = -1, selectedItemIdx = 0, selectedFishIdx = -1, selectedEqIdx = 0, selectedFurnIdx = 0, selectedObjIdx = 0, selectedCrIdx = 0, selectedMapIdx = 0, selectedRegMapIdx = 0, selectedFabIdx = -1, activeFabSub = "simples";
 let pendingImages = {}, isDirty = false;
-let currentTraits = [], currentSkills = {}, currentSchedule = [], currentDialogues = [], currentRecipe = [], currentEqRecipe = [], currentFurnRecipe = [], currentObjDrops = [], currentCrDrops = [];
+let currentTraits = [], currentSkills = {}, currentSchedule = [], currentDialogues = [], currentRecipe = [], currentEqRecipe = [], currentFurnRecipe = [], currentObjDrops = [], currentCrDrops = [], currentFabIngs = [];
 let previewAnimTimer = null, crPreviewAnimTimer = null, protagAnimMoving = true, protagTick = 0;
 let activeMapLayer = 1, currentMapTool = "wall", paintMode = "rect", mapZoom = 0.75;
 let isPaintingMap = false, rectStart = null, rectCur = null, draggingItem = null;
@@ -1661,7 +1970,7 @@ function initStaticUI() {
   populateSelect("rm-region", LOCATIONS);
   const NON_FISH_CATS = ITEM_CATEGORIES.filter(c => c !== "Peixe / Coleta");
   populateSelect("item-cat", NON_FISH_CATS); populateSelect("f-item-cat", NON_FISH_CATS, true);
-  populateSelect("fish-region", LOCATIONS); populateSelect("f-fish-reg", LOCATIONS, true);
+  populateSelect("fish-region", LOCATIONS); populateSelect("f-fish-reg", LOCATIONS, true); populateSelect("fab-alq-region", LOCATIONS);
   populateSelect("furn-cat", FURN_CATEGORIES); populateSelect("f-furn-cat", FURN_CATEGORIES, true);
   populateSelect("eq-slot", EQUIP_SLOTS); populateSelect("f-eq-slot", EQUIP_SLOTS, true);
   populateSelect("obj-cat", MAP_OBJ_CATEGORIES); populateSelect("f-obj-cat", MAP_OBJ_CATEGORIES, true);
@@ -1679,6 +1988,7 @@ function initStaticUI() {
   loadProtagToForm();
   renderMapList(); selectMap(0);
   renderRegMapList(); selectRegMap(0);
+  renderFabList(); selectFirstFabInSub();
 }
 
 function defaultSkillsObj(isApp = true) { const o = {}; SKILLS_META.forEach(s => o[s.id] = { base: isApp ? 1 : 5, growth: isApp ? 1 : 0 }); return o; }
@@ -1725,7 +2035,7 @@ function normalizeItem(it) {
   const cat = ITEM_CATEGORIES.includes(it.category) ? it.category : "Material";
   const defStackable = !["Arma","Armadura / Roupa","Bolsa / Mochila","Ferramenta"].includes(cat);
   const defMax = !defStackable ? 1 : cat === "Material" ? 999 : 99;
-  return { id: it.id || "item_sem_id", name: it.name || "Novo Item", category: cat, price: Number(it.price) || 0, durability: Number(it.durability) || 0, effectType: it.effectType || "Nenhum", effectVal: it.effectVal || it.effect || "", effect: it.effect || "", stackable: it.stackable ?? defStackable, maxStack: Number(it.maxStack) || defMax, giftable: it.giftable ?? true, giftLove: it.giftLove || "", giftHate: it.giftHate || "", hasQuality: !!it.hasQuality, craftable: !!it.craftable, craft: it.craft || { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 60, recipe: [] }, sprite: it.sprite || "", moveSprite: it.moveSprite || "", description: it.description || "", fish: it.fish ? { waterType: it.fish.waterType || "Água Doce", weight: Math.min(10, Math.max(1, Number(it.fish.weight) || 3)), agility: Math.min(10, Math.max(1, Number(it.fish.agility) || 3)), stamina: Math.min(10, Math.max(1, Number(it.fish.stamina) || 3)), region: LOCATIONS.includes(it.fish.region) ? it.fish.region : "Nação da Caçada", season: it.fish.season || "Todas", weather: it.fish.weather || "Qualquer" } : null };
+  return { id: it.id || "item_sem_id", name: it.name || "Novo Item", category: cat, price: Number(it.price) || 0, durability: Number(it.durability) || 0, effectType: it.effectType || "Nenhum", effectVal: it.effectVal || it.effect || "", effect: it.effect || "", stackable: it.stackable ?? defStackable, maxStack: Number(it.maxStack) || defMax, giftable: it.giftable ?? true, giftLove: it.giftLove || "", giftHate: it.giftHate || "", hasQuality: !!it.hasQuality, craftable: !!it.craftable, craft: it.craft || { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 60, recipe: [] }, sprite: it.sprite || "", moveSprite: it.moveSprite || "", description: it.description || "", fish: it.fish ? { waterType: it.fish.waterType || "Água Doce", tier: ["Comum","Incomum","Raro","Lendário"].includes(it.fish.tier) ? it.fish.tier : ((Number(it.fish.level) || 1) >= 10 ? "Lendário" : (Number(it.fish.level) || 1) >= 7 ? "Raro" : (Number(it.fish.level) || 1) >= 3 ? "Incomum" : "Comum"), timeOfDay: ["Qualquer","Manhã","Tarde","Noite"].includes(it.fish.timeOfDay) ? it.fish.timeOfDay : "Qualquer", weight: Math.min(10, Math.max(1, Number(it.fish.weight) || 3)), agility: Math.min(10, Math.max(1, Number(it.fish.agility) || 3)), stamina: Math.min(10, Math.max(1, Number(it.fish.stamina) || 3)), region: LOCATIONS.includes(it.fish.region) ? it.fish.region : "Nação da Caçada", season: it.fish.season || "Todas", weather: it.fish.weather || "Qualquer" } : null };
 }
 function normalizeFurniture(f) {
   const cat = FURN_CATEGORIES.includes(f.category) ? f.category : "Decoração Pura";
@@ -1781,6 +2091,48 @@ function normalizeRegMap(rm) {
     pins: Array.isArray(rm.pins) ? rm.pins : []
   };
 }
+function normalizeConfig(cfg) {
+  const out = structuredClone(DEFAULT_CONFIG);
+  if (cfg && cfg.benchExpansions) {
+    ["forja","alquimia","engenharia","fogao"].forEach(k => {
+      if (cfg.benchExpansions[k]) {
+        if (cfg.benchExpansions[k].exp1) {
+          out.benchExpansions[k].exp1 = {
+            coins: Math.max(0, Number(cfg.benchExpansions[k].exp1.coins) || 0),
+            ings: Array.isArray(cfg.benchExpansions[k].exp1.ings) ? cfg.benchExpansions[k].exp1.ings : out.benchExpansions[k].exp1.ings
+          };
+        }
+        if (cfg.benchExpansions[k].exp2) {
+          out.benchExpansions[k].exp2 = {
+            coins: Math.max(0, Number(cfg.benchExpansions[k].exp2.coins) || 0),
+            ings: Array.isArray(cfg.benchExpansions[k].exp2.ings) ? cfg.benchExpansions[k].exp2.ings : out.benchExpansions[k].exp2.ings
+          };
+        }
+      }
+    });
+  }
+  return out;
+}
+function normalizeRecipe(r) {
+  const st = ["simples","forja","alquimia","engenharia","fogao","processador"].includes(r.station) ? r.station : "simples";
+  const procType = r.procType || "fornalha";
+  return {
+    id: r.id || "rec_" + Date.now(), name: r.name || "Nova Receita", station: st,
+    outKind: ["item","equip","furn"].includes(r.outKind) ? r.outKind : "item",
+    outId: r.outId || "", outQty: Math.max(1, Number(r.outQty) || 1),
+    tier: Math.max(1, Math.min(5, Number(r.tier) || 1)),
+    minLevel: Math.max(1, Math.min(50, Number(r.minLevel) || 1)),
+    minScore: Math.max(20, Math.min(95, Number(r.minScore) || 55)),
+    isUpgrade: !!r.isUpgrade,
+    region: LOCATIONS.includes(r.region) ? r.region : "Nação da Caçada",
+    purpose: r.purpose || "Tônico de Skill", drinkSkill: r.drinkSkill || "", buffHours: Number(r.buffHours) || 4,
+    clueText: r.clueText || "",
+    cookBuff: r.cookBuff || "Nenhum", cookVal: Number(r.cookVal) || 0, cookDur: Number(r.cookDur) || 4,
+    procType, procHours: Math.max(1, Number(r.procHours) || 3),
+    needsFuel: procType === "fornalha" || procType === "defumador",
+    ingredients: Array.isArray(r.ingredients) ? r.ingredients : []
+  };
+}
 function normalizeMap(m) {
   return {
     id: m.id || "mapa_sem_id", name: m.name || "Mapa",
@@ -1800,7 +2152,16 @@ function normalizeMap(m) {
 
 // ==================== GITHUB API ====================
 function getConfig() { return { owner: document.getElementById("gh-owner").value.trim(), repo: document.getElementById("gh-repo").value.trim(), token: document.getElementById("gh-token").value.trim() }; }
-function loadSavedConfig() { const s = localStorage.getItem("prothelos_gh_config"); if (s) { const c = JSON.parse(s); document.getElementById("gh-owner").value = c.owner || ""; document.getElementById("gh-repo").value = c.repo || "Prothelos-RPG"; document.getElementById("gh-token").value = c.token || ""; } }
+function loadSavedConfig() {
+  const s = localStorage.getItem("prothelos_gh_config");
+  if (s) {
+    const c = JSON.parse(s);
+    document.getElementById("gh-owner").value = c.owner || "";
+    document.getElementById("gh-repo").value = c.repo || "Prothelos-RPG";
+    document.getElementById("gh-token").value = c.token || "";
+    if (c.owner && c.repo && c.token) connectAndLoad();
+  }
+}
 async function ghGetFile(path) {
   const { owner, repo, token } = getConfig();
   const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?t=${Date.now()}`, { headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" } });
@@ -1821,9 +2182,9 @@ async function connectAndLoad() {
   localStorage.setItem("prothelos_gh_config", JSON.stringify(c));
   setStatus("Carregando da nuvem...");
   try {
-    const [npcF, itemF, eqF, furnF, objF, crF, mapF, rmF, protagF] = await Promise.all([
+    const [npcF, itemF, eqF, furnF, objF, crF, mapF, rmF, recF, cfgF, protagF] = await Promise.all([
       ghGetFile("dados/npcs.json"), ghGetFile("dados/itens.json"), ghGetFile("dados/equipamentos.json"), ghGetFile("dados/mobilia.json"),
-      ghGetFile("dados/objetos.json"), ghGetFile("dados/criaturas.json"), ghGetFile("dados/mapas.json"), ghGetFile("dados/mapas_regionais.json"), ghGetFile("dados/protagonista.json")
+      ghGetFile("dados/objetos.json"), ghGetFile("dados/criaturas.json"), ghGetFile("dados/mapas.json"), ghGetFile("dados/mapas_regionais.json"), ghGetFile("dados/receitas.json"), ghGetFile("dados/config.json"), ghGetFile("dados/protagonista.json")
     ]);
     npcs = npcF ? JSON.parse(base64ToUtf8(npcF.content)).map(normalizeNpc) : [];
     items = itemF ? JSON.parse(base64ToUtf8(itemF.content)).map(normalizeItem) : structuredClone(DEFAULT_ITEMS);
@@ -1833,12 +2194,14 @@ async function connectAndLoad() {
     creatures = crF ? JSON.parse(base64ToUtf8(crF.content)).map(normalizeCreature) : structuredClone(DEFAULT_CREATURES);
     maps = mapF ? JSON.parse(base64ToUtf8(mapF.content)).map(normalizeMap) : structuredClone(DEFAULT_MAPS);
     regionalMaps = rmF ? JSON.parse(base64ToUtf8(rmF.content)).map(normalizeRegMap) : structuredClone(DEFAULT_REGIONAL_MAPS);
+    recipes = recF ? JSON.parse(base64ToUtf8(recF.content)).map(normalizeRecipe) : structuredClone(DEFAULT_RECIPES);
+    gameConfig = cfgF ? normalizeConfig(JSON.parse(base64ToUtf8(cfgF.content))) : structuredClone(DEFAULT_CONFIG);
     protagonist = protagF ? { ...DEFAULT_PROTAG, ...JSON.parse(base64ToUtf8(protagF.content)) } : structuredClone(DEFAULT_PROTAG);
 
     pendingImages = {}; markDirty(false);
     document.getElementById("config-panel").classList.add("hidden");
-    refreshRoleFilter(); renderNpcList(); renderItemList(); renderFishList(); renderEquipList(); renderFurnitureList(); renderMapObjList(); renderCreatureList(); loadProtagToForm(); renderMapList(); renderRegMapList();
-    if (npcs.length) selectNpc(0); selectFirstNonFishItem(); selectFirstFish(); if (equipments.length) selectEquip(0); if (furniture.length) selectFurniture(0); if (mapObjects.length) selectMapObject(0); if (creatures.length) selectCreature(0); if (maps.length) selectMap(0); if (regionalMaps.length) selectRegMap(0);
+    refreshRoleFilter(); renderNpcList(); renderItemList(); renderFishList(); renderEquipList(); renderFurnitureList(); renderMapObjList(); renderCreatureList(); loadProtagToForm(); renderMapList(); renderRegMapList(); renderFabList();
+    if (npcs.length) selectNpc(0); selectFirstNonFishItem(); selectFirstFish(); if (equipments.length) selectEquip(0); if (furniture.length) selectFurniture(0); if (mapObjects.length) selectMapObject(0); if (creatures.length) selectCreature(0); if (maps.length) selectMap(0); if (regionalMaps.length) selectRegMap(0); selectFirstFabInSub(); renderBenchExpEditor();
     setStatus(`✔ Conectado! ${npcs.length} NPCs, ${items.length} itens, ${furniture.length} mobílias, ${mapObjects.length} objetos, ${creatures.length} hostis e ${maps.length} mapas.`);
   } catch (e) { setStatus("Erro: " + e.message); }
 }
@@ -1852,20 +2215,23 @@ async function saveAllToGitHub() {
   if (!document.getElementById("view-mobilia").classList.contains("hidden") && (selectedFurnIdx >= 0 || document.getElementById("furn-name").value.trim())) applyFurnitureForm(true);
   if (!document.getElementById("view-objetos").classList.contains("hidden") && (selectedObjIdx >= 0 || document.getElementById("obj-name").value.trim())) applyMapObjForm(true);
   if (!document.getElementById("view-hostis").classList.contains("hidden") && (selectedCrIdx >= 0 || document.getElementById("cr-name").value.trim())) applyCreatureForm(true);
+  if (!document.getElementById("view-fabricacao").classList.contains("hidden") && (selectedFabIdx >= 0 || document.getElementById("fab-name").value.trim())) applyRecipeForm(true);
 
   setStatus("Salvando na nuvem...");
   try {
-    for (const [path, b64] of Object.entries(pendingImages)) { setStatus(`Enviando imagem: ${path}...`); await ghPutFile(path, b64, `Estúdio v3.12: upload ${path}`); }
+    for (const [path, b64] of Object.entries(pendingImages)) { setStatus(`Enviando imagem: ${path}...`); await ghPutFile(path, b64, `Estúdio v3.15: upload ${path}`); }
     pendingImages = {};
-    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v3.12: NPCs");
-    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v3.12: Itens");
-    await ghPutFile("dados/equipamentos.json", utf8ToBase64(JSON.stringify(equipments, null, 2)), "Estúdio v3.12: Equipamentos");
-    await ghPutFile("dados/mobilia.json", utf8ToBase64(JSON.stringify(furniture, null, 2)), "Estúdio v3.12: Mobília");
-    await ghPutFile("dados/objetos.json", utf8ToBase64(JSON.stringify(mapObjects, null, 2)), "Estúdio v3.12: Objetos");
-    await ghPutFile("dados/criaturas.json", utf8ToBase64(JSON.stringify(creatures, null, 2)), "Estúdio v3.12: Hostis");
-    await ghPutFile("dados/protagonista.json", utf8ToBase64(JSON.stringify(protagonist, null, 2)), "Estúdio v3.12: Protagonista");
-    await ghPutFile("dados/mapas.json", utf8ToBase64(JSON.stringify(maps, null, 2)), "Estúdio v3.12: Mapas");
-    await ghPutFile("dados/mapas_regionais.json", utf8ToBase64(JSON.stringify(regionalMaps, null, 2)), "Estúdio v3.12: Mapas Regionais");
+    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v3.15: NPCs");
+    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v3.15: Itens");
+    await ghPutFile("dados/equipamentos.json", utf8ToBase64(JSON.stringify(equipments, null, 2)), "Estúdio v3.15: Equipamentos");
+    await ghPutFile("dados/mobilia.json", utf8ToBase64(JSON.stringify(furniture, null, 2)), "Estúdio v3.15: Mobília");
+    await ghPutFile("dados/objetos.json", utf8ToBase64(JSON.stringify(mapObjects, null, 2)), "Estúdio v3.15: Objetos");
+    await ghPutFile("dados/criaturas.json", utf8ToBase64(JSON.stringify(creatures, null, 2)), "Estúdio v3.15: Hostis");
+    await ghPutFile("dados/protagonista.json", utf8ToBase64(JSON.stringify(protagonist, null, 2)), "Estúdio v3.15: Protagonista");
+    await ghPutFile("dados/mapas.json", utf8ToBase64(JSON.stringify(maps, null, 2)), "Estúdio v3.15: Mapas");
+    await ghPutFile("dados/mapas_regionais.json", utf8ToBase64(JSON.stringify(regionalMaps, null, 2)), "Estúdio v3.15: Mapas Regionais");
+    await ghPutFile("dados/receitas.json", utf8ToBase64(JSON.stringify(recipes, null, 2)), "Estúdio v3.15: Receitas de Fabricação");
+    await ghPutFile("dados/config.json", utf8ToBase64(JSON.stringify(gameConfig, null, 2)), "Estúdio v3.15: Configurações e Expansões");
     markDirty(false);
     setStatus(`✔ Tudo salvo no GitHub!`);
   } catch (e) { setStatus("Erro ao salvar: " + e.message); }
@@ -1882,6 +2248,7 @@ const TAB_META = {
   mapas: { group: "mundo", label: "Mapas" },
   regmaps: { group: "mundo", label: "Mapas Regionais" },
   objetos: { group: "mundo", label: "Objetos de Mapa" },
+  fabricacao: { group: null, label: "Fabricação" },
   modelos: { group: null, label: "Modelos" }
 };
 function closeAllNavMenus() {
@@ -1921,6 +2288,7 @@ function switchTab(tab) {
   if (tab === "hostis") renderCreatureDrops();
   if (tab === "equip") renderEqRecipe();
   if (tab === "peixes") { renderFishList(); if (selectedFishIdx < 0) selectFirstFish(); }
+  if (tab === "fabricacao") { populateFabOutputTargets(); renderFabList(); if (selectedFabIdx < 0) selectFirstFabInSub(); }
 }
 function openGame(dev = false) { const { owner, repo } = getConfig(); const q = `?t=${Date.now()}${dev ? "&dev=1" : ""}`; window.open(owner && repo ? `https://${owner}.github.io/${repo}/${q}` : `index.html${q}`, "_blank"); }
 
@@ -2048,15 +2416,21 @@ function selectFirstFish() {
   const idx = items.findIndex(isFishItem);
   if (idx >= 0) selectFish(idx); else selectedFishIdx = -1;
 }
+const FISH_TIER_META = {
+  "Comum": { tickets: 60, baseLvl: 1, expOffset: -8 },
+  "Incomum": { tickets: 25, baseLvl: 4, expOffset: -5 },
+  "Raro": { tickets: 12, baseLvl: 8, expOffset: -2 },
+  "Lendário": { tickets: 3, baseLvl: 10, expOffset: 0 }
+};
 function renderFishList() {
   const fW = document.getElementById("f-fish-water")?.value || "";
   const fR = document.getElementById("f-fish-reg")?.value || "";
   document.getElementById("fish-list").innerHTML = items.map((it, i) => ({ it, i }))
     .filter(({ it }) => isFishItem(it) && (!fW || (it.fish?.waterType || "Água Doce") === fW) && (!fR || (it.fish?.region || "Nação da Caçada") === fR))
     .map(({ it, i }) => {
-      const f = it.fish || { waterType: "Água Doce", weight: 3, agility: 3 };
+      const f = it.fish || { waterType: "Água Doce", tier: "Comum", weight: 3, agility: 3 };
       const wt = f.waterType === "Água Salgada" ? "Salgada" : f.waterType === "Ambos" ? "Ambos" : "Doce";
-      return `<div class="list-item ${i === selectedFishIdx ? 'selected' : ''}" onclick="selectFish(${i})"><span>🐟 ${it.name}</span><span class="badge">${wt} • P${f.weight}/A${f.agility}</span></div>`;
+      return `<div class="list-item ${i === selectedFishIdx ? 'selected' : ''}" onclick="selectFish(${i})"><span>🐟 ${it.name}</span><span class="badge">${f.tier || "Comum"} • ${wt}</span></div>`;
     }).join("") || `<div class="subtitle" style="padding:8px;">Nenhum peixe cadastrado.</div>`;
 }
 function updateFishDifficultyPreview() {
@@ -2064,13 +2438,18 @@ function updateFishDifficultyPreview() {
   const a = Math.min(10, Math.max(1, Number(document.getElementById("fish-agility").value) || 3));
   const s = Math.min(10, Math.max(1, Number(document.getElementById("fish-stamina").value) || 3));
   const avg = (w + a + s) / 3;
-  const tier = avg <= 3 ? "Leve (Iniciante)" : avg <= 5.5 ? "Moderado" : avg <= 7.5 ? "Difícil" : "Raro / Extremo";
-  const xp = 18 + Math.round((w + a + s) * 2.5);
-  document.getElementById("fish-diff-preview").innerHTML = `<strong>Dificuldade estimada:</strong> ${tier} • <strong>XP de Biologia:</strong> +${xp} XP`;
+  const diff = avg <= 3 ? "Leve" : avg <= 5.5 ? "Moderado" : avg <= 7.5 ? "Difícil" : "Extremo";
+  const tierName = document.getElementById("fish-tier")?.value || "Comum";
+  const meta = FISH_TIER_META[tierName] || FISH_TIER_META["Comum"];
+  const reg = document.getElementById("fish-region")?.value || "Nação da Caçada";
+  const isBase = reg === "Nação da Caçada";
+  const lvlTxt = isBase ? `Fixo Nv.${meta.baseLvl} (Faixa 1)` : `Relativo: Nv.${20 + meta.expOffset} → Nv.${50 + meta.expOffset} (conforme expansões)`;
+  const xp = 18 + Math.round((w + a + s) * 2.5 + meta.baseLvl * 1.5);
+  document.getElementById("fish-diff-preview").innerHTML = `<strong>${tierName} (${meta.tickets} bilhetes)</strong> • ${lvlTxt} • <strong>Briga:</strong> ${diff} • <strong>XP Base:</strong> +${xp} Biologia`;
 }
 function selectFish(i) {
   selectedFishIdx = i; const it = items[i]; if (!it) return;
-  const f = it.fish || { waterType: "Água Doce", weight: 3, agility: 3, stamina: 3, region: "Nação da Caçada", season: "Todas", weather: "Qualquer" };
+  const f = it.fish || { waterType: "Água Doce", tier: "Comum", timeOfDay: "Qualquer", weight: 3, agility: 3, stamina: 3, region: "Nação da Caçada", season: "Todas", weather: "Qualquer" };
   document.getElementById("fish-id").value = it.id;
   document.getElementById("fish-name").value = it.name;
   document.getElementById("fish-region").value = LOCATIONS.includes(f.region) ? f.region : "Nação da Caçada";
@@ -2082,6 +2461,8 @@ function selectFish(i) {
   document.getElementById("fish-gift-hate").value = it.giftHate || "";
   document.getElementById("fish-desc").value = it.description || "";
   document.getElementById("fish-water").value = f.waterType || "Água Doce";
+  document.getElementById("fish-tier").value = FISH_TIER_META[f.tier] ? f.tier : "Comum";
+  document.getElementById("fish-time").value = f.timeOfDay || "Qualquer";
   document.getElementById("fish-weight").value = f.weight || 3;
   document.getElementById("fish-agility").value = f.agility || 3;
   document.getElementById("fish-stamina").value = f.stamina || 3;
@@ -2098,7 +2479,7 @@ function newFish() {
     id: "peixe_" + count, name: "Novo Peixe " + count, category: "Peixe / Coleta",
     price: 25, effectType: "Energia", effectVal: "+20", effect: "Energia +20",
     stackable: true, maxStack: 99, giftable: true,
-    fish: { waterType: "Água Doce", weight: 3, agility: 3, stamina: 3, region: "Nação da Caçada", season: "Todas", weather: "Qualquer" }
+    fish: { waterType: "Água Doce", tier: "Comum", timeOfDay: "Qualquer", weight: 3, agility: 3, stamina: 3, region: "Nação da Caçada", season: "Todas", weather: "Qualquer" }
   }));
   markDirty(); selectFish(items.length - 1);
 }
@@ -2118,7 +2499,7 @@ function ensureFishSelected() {
       id: document.getElementById("fish-id").value.trim() || ("peixe_" + (items.filter(isFishItem).length + 1)),
       name: document.getElementById("fish-name").value.trim() || "Novo Peixe",
       category: "Peixe / Coleta", stackable: true, maxStack: 99, giftable: true,
-      fish: { waterType: "Água Doce", weight: 3, agility: 3, stamina: 3, region: "Nação da Caçada", season: "Todas", weather: "Qualquer" }
+      fish: { waterType: "Água Doce", tier: "Comum", timeOfDay: "Qualquer", weight: 3, agility: 3, stamina: 3, region: "Nação da Caçada", season: "Todas", weather: "Qualquer" }
     }));
     selectedFishIdx = items.length - 1;
   }
@@ -2144,6 +2525,8 @@ function applyFishForm(silent = false) {
   cur.hasQuality = false; cur.craftable = false;
   cur.fish = {
     waterType: document.getElementById("fish-water").value || "Água Doce",
+    tier: document.getElementById("fish-tier").value || "Comum",
+    timeOfDay: document.getElementById("fish-time").value || "Qualquer",
     weight: Math.min(10, Math.max(1, Number(document.getElementById("fish-weight").value) || 3)),
     agility: Math.min(10, Math.max(1, Number(document.getElementById("fish-agility").value) || 3)),
     stamina: Math.min(10, Math.max(1, Number(document.getElementById("fish-stamina").value) || 3)),
@@ -2995,6 +3378,196 @@ function drawRegMapEditor() {
     rmctx.fillStyle = "#eef2ec"; rmctx.font = "11px sans-serif";
     rmctx.fillText(p.label, x - tw / 2 + 5, y - 13);
   });
+}
+
+
+// ==================== ABA FABRICAÇÃO (SIMPLES, BANCADAS, FOGÃO & PROCESSADORES) ====================
+function switchFabSub(sub) {
+  activeFabSub = sub;
+  ["simples","forja","alquimia","engenharia","fogao","processador","expansoes"].forEach(s => {
+    const b = document.getElementById(`fab-sub-${s}`); if (b) b.classList.toggle("active", s === sub);
+  });
+  const isExp = sub === "expansoes";
+  document.getElementById("fab-editor").classList.toggle("hidden", isExp);
+  document.getElementById("fab-expansoes-editor").classList.toggle("hidden", !isExp);
+  if (isExp) { renderBenchExpEditor(); return; }
+  renderFabList(); selectFirstFabInSub();
+}
+function selectFirstFabInSub() {
+  const idx = recipes.findIndex(r => r.station === activeFabSub);
+  if (idx >= 0) selectRecipeEntry(idx); else { selectedFabIdx = -1; document.getElementById("fab-station").value = activeFabSub; updateFabDynamicFields(); }
+}
+function renderFabList() {
+  document.getElementById("fab-list").innerHTML = recipes.map((r, i) => ({ r, i }))
+    .filter(({ r }) => r.station === activeFabSub)
+    .map(({ r, i }) => {
+      const badge = r.station === "processador" ? `${r.procHours}h` : r.station === "alquimia" ? (r.purpose || "Alq") : (r.station === "forja" || r.station === "engenharia") ? `T${r.tier || 1}` : `×${r.outQty || 1}`;
+      return `<div class="list-item ${i === selectedFabIdx ? 'selected' : ''}" onclick="selectRecipeEntry(${i})"><span>${r.name}</span><span class="badge">${badge}</span></div>`;
+    }).join("") || `<div class="subtitle" style="padding:8px;">Nenhuma receita nesta estação.</div>`;
+}
+function populateFabOutputTargets() {
+  const kind = document.getElementById("fab-out-kind").value;
+  const sel = document.getElementById("fab-out-id");
+  const prev = sel.value;
+  const list = kind === "equip" ? equipments : kind === "furn" ? furniture : items;
+  sel.innerHTML = list.map(x => `<option value="${x.id}">${x.name} (${x.id})</option>`).join("");
+  if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+function updateFabMasterworkHint() {
+  const t = Math.max(1, Math.min(5, Number(document.getElementById("fab-tier").value) || 1));
+  const mwMap = { 1: 5, 2: 5, 3: 15, 4: 25, 5: 35 };
+  document.getElementById("fab-mw-hint").innerText = `Faixa ${t}: Obra-Prima (zona dourada) liberada a partir do Nv. ${mwMap[t] || 5} e alarga conforme o nível sobe.`;
+}
+function updateFabProcFuelNote() {
+  const pt = document.getElementById("fab-proc-type").value;
+  const needs = pt === "fornalha" || pt === "defumador";
+  document.getElementById("fab-proc-fuel-note").innerText = needs ? "🔥 Combustível: 1 Carvão Vegetal por ciclo" : "✔ Sem combustível (processo a frio / mecânico)";
+}
+function updateFabDynamicFields() {
+  const st = document.getElementById("fab-station").value;
+  document.getElementById("fab-sec-minigame").classList.toggle("hidden", !(st === "forja" || st === "engenharia"));
+  document.getElementById("fab-sec-alquimia").classList.toggle("hidden", st !== "alquimia");
+  document.getElementById("fab-sec-fogao").classList.toggle("hidden", st !== "fogao");
+  document.getElementById("fab-sec-proc").classList.toggle("hidden", st !== "processador");
+  updateFabMasterworkHint(); updateFabProcFuelNote(); renderFabIngs();
+}
+function renderFabIngs() {
+  const st = document.getElementById("fab-station").value;
+  const isAlq = st === "alquimia";
+  const opts = items.map(it => `<option value="${it.id}">${it.name}</option>`).join("");
+  document.getElementById("fab-ing-list").innerHTML = currentFabIngs.map((ing, idx) => `
+    <div class="row-inline">
+      <select style="flex:2;" onchange="currentFabIngs[${idx}].itemId=this.value"><option value="">-- Ingrediente --</option>${opts}</select>
+      <span class="subtitle">${isAlq ? 'Dose (1–5):' : 'Qtd:'}</span>
+      <input type="number" min="1" max="${isAlq ? 5 : 999}" value="${ing.qty || 1}" style="width:72px;" oninput="currentFabIngs[${idx}].qty=Number(this.value)">
+      <button class="danger small" onclick="currentFabIngs.splice(${idx},1);renderFabIngs()">×</button>
+    </div>`).join("");
+  const sels = document.querySelectorAll("#fab-ing-list select");
+  currentFabIngs.forEach((ing, idx) => { if (sels[idx]) sels[idx].value = ing.itemId || ""; });
+}
+function addFabIngRow() { currentFabIngs.push({ itemId: items[0]?.id || "", qty: 1 }); renderFabIngs(); }
+function selectRecipeEntry(i) {
+  selectedFabIdx = i; const r = recipes[i]; if (!r) return;
+  document.getElementById("fab-id").value = r.id;
+  document.getElementById("fab-name").value = r.name;
+  document.getElementById("fab-station").value = r.station || activeFabSub;
+  document.getElementById("fab-out-kind").value = r.outKind || "item";
+  populateFabOutputTargets();
+  document.getElementById("fab-out-id").value = r.outId || "";
+  document.getElementById("fab-out-qty").value = r.outQty || 1;
+  document.getElementById("fab-tier").value = r.tier || 1;
+  document.getElementById("fab-min-lvl").value = r.minLevel || 1;
+  document.getElementById("fab-min-score").value = r.minScore || 55;
+  document.getElementById("fab-is-upgrade").checked = !!r.isUpgrade;
+  document.getElementById("fab-alq-region").value = LOCATIONS.includes(r.region) ? r.region : "Nação da Caçada";
+  document.getElementById("fab-alq-purpose").value = r.purpose || "Tônico de Skill";
+  document.getElementById("fab-alq-skill").value = r.drinkSkill || "";
+  document.getElementById("fab-alq-dur").value = r.buffHours || 4;
+  document.getElementById("fab-alq-tier").value = r.tier || 1;
+  document.getElementById("fab-alq-lvl").value = r.minLevel || 1;
+  document.getElementById("fab-alq-clue").value = r.clueText || "";
+  document.getElementById("fab-cook-buff").value = r.cookBuff || "Nenhum";
+  document.getElementById("fab-cook-val").value = r.cookVal || 0;
+  document.getElementById("fab-cook-dur").value = r.cookDur || 4;
+  document.getElementById("fab-proc-type").value = r.procType || "fornalha";
+  document.getElementById("fab-proc-hours").value = r.procHours || 3;
+  currentFabIngs = structuredClone(r.ingredients || []);
+  updateFabDynamicFields(); renderFabList();
+}
+function newRecipeEntry() {
+  const r = normalizeRecipe({ id: `rec_${activeFabSub}_${recipes.length + 1}`, name: "Nova Receita", station: activeFabSub, outKind: activeFabSub === "forja" ? "equip" : "item", outId: items[0]?.id || "", ingredients: [{ itemId: items[0]?.id || "", qty: 1 }] });
+  recipes.push(r); markDirty(); selectRecipeEntry(recipes.length - 1);
+}
+function duplicateRecipeEntry() {
+  if (selectedFabIdx < 0) return;
+  const c = structuredClone(recipes[selectedFabIdx]); c.id += "_copia"; c.name += " (Cópia)";
+  recipes.push(c); markDirty(); selectRecipeEntry(recipes.length - 1);
+}
+function deleteRecipeEntry() {
+  if (selectedFabIdx < 0) return;
+  recipes.splice(selectedFabIdx, 1); markDirty(); selectFirstFabInSub(); renderFabList();
+}
+function ensureFabSelected() {
+  if (selectedFabIdx < 0) {
+    recipes.push(normalizeRecipe({ id: document.getElementById("fab-id").value.trim() || ("rec_" + (recipes.length + 1)), name: document.getElementById("fab-name").value.trim() || "Nova Receita", station: document.getElementById("fab-station").value }));
+    selectedFabIdx = recipes.length - 1;
+  }
+  return recipes[selectedFabIdx];
+}
+function applyRecipeForm(silent = false) {
+  const cur = ensureFabSelected();
+  cur.id = document.getElementById("fab-id").value.trim() || cur.id;
+  cur.name = document.getElementById("fab-name").value.trim() || cur.id;
+  cur.station = document.getElementById("fab-station").value;
+  cur.outKind = document.getElementById("fab-out-kind").value;
+  cur.outId = document.getElementById("fab-out-id").value;
+  cur.outQty = Math.max(1, Number(document.getElementById("fab-out-qty").value) || 1);
+  cur.tier = Math.max(1, Math.min(5, Number(document.getElementById(cur.station === "alquimia" ? "fab-alq-tier" : "fab-tier").value) || 1));
+  cur.minLevel = Math.max(1, Math.min(50, Number(document.getElementById(cur.station === "alquimia" ? "fab-alq-lvl" : "fab-min-lvl").value) || 1));
+  cur.minScore = Math.max(20, Math.min(95, Number(document.getElementById("fab-min-score").value) || 55));
+  cur.isUpgrade = document.getElementById("fab-is-upgrade").checked;
+  cur.region = document.getElementById("fab-alq-region").value;
+  cur.purpose = document.getElementById("fab-alq-purpose").value;
+  cur.drinkSkill = document.getElementById("fab-alq-skill").value;
+  cur.buffHours = Number(document.getElementById("fab-alq-dur").value) || 4;
+  cur.clueText = document.getElementById("fab-alq-clue").value.trim();
+  cur.cookBuff = document.getElementById("fab-cook-buff").value;
+  cur.cookVal = Number(document.getElementById("fab-cook-val").value) || 0;
+  cur.cookDur = Number(document.getElementById("fab-cook-dur").value) || 4;
+  cur.procType = document.getElementById("fab-proc-type").value;
+  cur.procHours = Math.max(1, Number(document.getElementById("fab-proc-hours").value) || 3);
+  cur.needsFuel = cur.procType === "fornalha" || cur.procType === "defumador";
+  cur.ingredients = structuredClone(currentFabIngs).filter(x => x.itemId);
+  activeFabSub = cur.station;
+  markDirty(); renderFabList();
+  if (!silent) setStatus(`✔ Receita "${cur.name}" salva!`);
+}
+
+
+function renderBenchExpEditor() {
+  const bKey = document.getElementById("exp-bench-sel")?.value || "forja";
+  const cfg = gameConfig.benchExpansions[bKey] || DEFAULT_CONFIG.benchExpansions[bKey];
+  document.getElementById("exp1-coins").value = cfg.exp1.coins ?? 250;
+  document.getElementById("exp2-coins").value = cfg.exp2.coins ?? 800;
+  const opts = items.map(it => `<option value="${it.id}">${it.name}</option>`).join("");
+  [1, 2].forEach(n => {
+    const arr = cfg["exp" + n].ings || [];
+    const el = document.getElementById(`exp${n}-ings-list`);
+    el.innerHTML = arr.map((ing, idx) => `
+      <div class="row-inline">
+        <select style="flex:2;" onchange="setBenchExpIng(${n},${idx},'itemId',this.value)"><option value="">-- Material --</option>${opts}</select>
+        <span class="subtitle">Qtd:</span>
+        <input type="number" min="1" max="999" value="${ing.qty || 1}" style="width:72px;" oninput="setBenchExpIng(${n},${idx},'qty',Number(this.value))">
+        <button class="danger small" onclick="removeBenchExpIng(${n},${idx})">×</button>
+      </div>`).join("");
+    const sels = el.querySelectorAll("select");
+    arr.forEach((ing, idx) => { if (sels[idx]) sels[idx].value = ing.itemId || ""; });
+  });
+}
+function updateBenchExpCoins(n, val) {
+  const bKey = document.getElementById("exp-bench-sel").value;
+  gameConfig.benchExpansions[bKey]["exp" + n].coins = Math.max(0, Number(val) || 0);
+  markDirty();
+}
+function setBenchExpIng(n, idx, field, val) {
+  const bKey = document.getElementById("exp-bench-sel").value;
+  gameConfig.benchExpansions[bKey]["exp" + n].ings[idx][field] = val;
+  markDirty();
+}
+function addBenchExpIng(n) {
+  const bKey = document.getElementById("exp-bench-sel").value;
+  gameConfig.benchExpansions[bKey]["exp" + n].ings.push({ itemId: items[0]?.id || "", qty: 1 });
+  markDirty(); renderBenchExpEditor();
+}
+function removeBenchExpIng(n, idx) {
+  const bKey = document.getElementById("exp-bench-sel").value;
+  gameConfig.benchExpansions[bKey]["exp" + n].ings.splice(idx, 1);
+  markDirty(); renderBenchExpEditor();
+}
+function resetBenchExpDefaults() {
+  const bKey = document.getElementById("exp-bench-sel").value;
+  gameConfig.benchExpansions[bKey] = structuredClone(DEFAULT_CONFIG.benchExpansions[bKey]);
+  markDirty(); renderBenchExpEditor(); setStatus("Valores padrão restaurados para esta bancada.");
 }
 
 initStaticUI();
