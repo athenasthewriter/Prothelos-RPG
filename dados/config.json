@@ -1,0 +1,116 @@
+{
+  "benchExpansions": {
+    "forja": {
+      "exp1": {
+        "coins": 250,
+        "ings": [
+          {
+            "itemId": "item_madeira",
+            "qty": 15
+          },
+          {
+            "itemId": "item_lingote_ferro",
+            "qty": 3
+          }
+        ]
+      },
+      "exp2": {
+        "coins": 800,
+        "ings": [
+          {
+            "itemId": "item_lingote_geotermico",
+            "qty": 2
+          },
+          {
+            "itemId": "item_argila_termica",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    "alquimia": {
+      "exp1": {
+        "coins": 250,
+        "ings": [
+          {
+            "itemId": "item_madeira",
+            "qty": 15
+          },
+          {
+            "itemId": "item_lingote_ferro",
+            "qty": 3
+          }
+        ]
+      },
+      "exp2": {
+        "coins": 800,
+        "ings": [
+          {
+            "itemId": "item_lingote_geotermico",
+            "qty": 2
+          },
+          {
+            "itemId": "item_madeira_lei",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    "engenharia": {
+      "exp1": {
+        "coins": 250,
+        "ings": [
+          {
+            "itemId": "item_madeira",
+            "qty": 15
+          },
+          {
+            "itemId": "item_lingote_ferro",
+            "qty": 3
+          }
+        ]
+      },
+      "exp2": {
+        "coins": 800,
+        "ings": [
+          {
+            "itemId": "item_lingote_geotermico",
+            "qty": 2
+          },
+          {
+            "itemId": "item_comp_mecanico",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    "fogao": {
+      "exp1": {
+        "coins": 250,
+        "ings": [
+          {
+            "itemId": "item_madeira",
+            "qty": 15
+          },
+          {
+            "itemId": "item_lingote_ferro",
+            "qty": 3
+          }
+        ]
+      },
+      "exp2": {
+        "coins": 800,
+        "ings": [
+          {
+            "itemId": "item_lingote_geotermico",
+            "qty": 2
+          },
+          {
+            "itemId": "item_argila_termica",
+            "qty": 1
+          }
+        ]
+      }
+    }
+  }
+}
