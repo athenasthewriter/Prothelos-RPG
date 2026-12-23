@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Prothelos — RPG v0.21 (Pesca: Roleta Dinâmica de Pesos & Patamar Relativo)</title>
+  <title>Prothelos — RPG v0.24 (Bloco 3A: Combate, Arco/Besta, Esquiva, Aparar, Sobrecarga & Nascens)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
@@ -282,7 +282,13 @@
     <div class="vital-track"><div id="bar-en" class="vital-fill-en" style="width:100%;"></div></div>
     <span id="txt-en">100/100</span>
   </div>
-  <span id="txt-exhausted" style="display:none; color:#f09489; font-weight:bold;">⚠ EXAUSTO (Coma ou durma)</span>
+  <div class="vital-item" id="vital-sense-wrap" style="display:none;">
+    <strong style="color:#9eb8d9;">Sentido</strong>
+    <div class="vital-track" style="width:76px;"><div id="bar-sense" style="height:100%; width:0%; background:#6c9cc4; transition:width 0.1s;"></div></div>
+    <span id="txt-sense">0%</span>
+  </div>
+  <span id="txt-exhausted" style="display:none; color:#f09489; font-weight:bold;">⚠ EXAUSTO</span>
+  <span id="txt-bleed" style="display:none; color:#f26d6d; font-weight:bold;">🩸 SANGRANDO</span>
   <span id="hud-buffs" style="display:flex; gap:6px; align-items:center;"></span>
   <span id="txt-tool-extra" style="margin-left:auto; color:#8fb0c2;"></span>
 </div>
@@ -432,6 +438,23 @@
     </div>
   </div>
 
+  <!-- MODAL ABRIGO DE PECUÁRIA (GALINHEIRO, APRISCO, CURRAL) -->
+  <div id="modal-livestock" class="modal" style="top:16px; bottom:16px; left:36px; right:36px; padding:14px 16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #323a35; padding-bottom:6px; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <h2 id="ls-title" style="margin:0; border:none; padding:0;">Abrigo de Pecuária</h2>
+        <span id="ls-cap-pill" class="pill-muted">0/4</span>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button id="btn-ls-door" class="small" onclick="toggleCurrentShelterDoor()">🚪 Porta Aberta</button>
+        <button id="btn-ls-buy" class="small primary" onclick="buyAnimalForCurrentShelter()">+ Comprar Animal</button>
+        <button class="small" onclick="closeModals()">Fechar [Esc]</button>
+      </div>
+    </div>
+    <div id="ls-feed-bar" style="background:#121715; border:1px solid #2b3530; border-radius:4px; padding:8px 10px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:11px;"></div>
+    <div id="ls-animals-list" class="grid-2"></div>
+  </div>
+
   <!-- MODAL PROCESSADOR DE TEMPO -->
   <div id="modal-processor" class="modal" style="top:60px; bottom:60px; left:110px; right:110px; padding:14px 16px;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #323a35; padding-bottom:6px; margin-bottom:8px;">
@@ -524,7 +547,7 @@
 <div id="hotbar"></div>
 
 <div id="controls">
-  <span><strong>WASD:</strong> Mover | <strong>1–9 / Tab:</strong> Hotbar | <strong>E / Clique:</strong> Usar Ferramenta / Interagir | <strong>C:</strong> Mobília | <strong>M:</strong> Mapa | <strong>I/K/R/B/P:</strong> Menus | <strong>Shift:</strong> Sentido</span>
+  <span><strong>WASD:</strong> Mover | <strong>Clique Esq:</strong> Atacar/Usar | <strong>Clique Dir:</strong> Bloquear/Aparar | <strong>Espaço/Q:</strong> Esquiva | <strong>E:</strong> Interagir | <strong>Shift:</strong> Sentido</span>
   <span id="status-msg">Carregando...</span>
 </div>
 
@@ -559,6 +582,7 @@
           <button class="small" onclick="devSetTime(20,0)">20:00</button>
           <button class="small" onclick="devAdvanceHours(2)">+2h</button>
           <button class="small primary" onclick="advanceDay('Dia avançado pelo Modo Dev.')">+1 Dia</button>
+          <button class="small" onclick="devAdvanceDays(7)" title="Avança 7 dias (ideal p/ testar fome de 14d e evolução de animais)">+7 Dias</button>
           <button class="small" onclick="devNextSeason()">+1 Estação</button>
         </div>
         <span class="dev-label">Teleporte Rápido & Água do Mapa (Pesca)</span>
@@ -688,6 +712,10 @@
           <button class="small primary" onclick="devGiveEquip()">+ Dar</button>
           <button class="small" onclick="devGiveBlock1Kit()" title="Dá Espada, Machado, Picareta, Foice, Enxada, Regador, Vara de Pesca e Ração">+ Kit Bloco 1</button>
           <button class="small primary" onclick="devGiveBlock2Kit()" title="Dá Bancadas, Processadores e Materiais do Bloco 2">+ Kit Bloco 2</button>
+          <button class="small" onclick="devGiveFarmingKit()" title="Dá as 10 sementes do Jogo Base + Enxada, Regador e Foice">+ Kit Cultivo</button>
+          <button class="small" onclick="devWaterAllSoil()" title="Rega todo o solo arado no mapa atual">💧 Regar Tudo</button>
+          <button class="small primary" onclick="devGiveLivestockKit()" title="Dá Galinheiro, Aprisco, Curral, grãos e moedas">+ Kit Pecuária</button>
+          <button class="small primary" onclick="devGiveCombatKit()" title="Dá Lâmina, Arco, Besta, 40 Flechas e Botas Isolantes">+ Kit Combate</button>
         </div>
         <span class="dev-label">Adicionar Mobília no Inventário [I / C]</span>
         <div class="dev-row" style="margin-bottom:0;">
@@ -714,6 +742,7 @@
         <div style="padding-top:14px; display:flex; gap:6px;">
           <button class="small primary" onclick="devSpawnHostile()">+ Spawnar no Mapa</button>
           <button class="small" onclick="devClearHostiles()">Limpar Hostis</button>
+          <button class="small" onclick="devUnlockNascensAll()">🔓 Liberar Perímetros Nascens</button>
         </div>
       </div>
       <div class="dev-row" style="margin-bottom:0; justify-content:space-between;">
@@ -891,7 +920,37 @@ const FALLBACK_ITEMS = [
   { id: "item_caldo_foco", name: "Caldo de Ervas da Viridis", category: "Alimento", price: 80, effectType: "Energia", effectVal: "+40", effect: "Energia +40 • Foco +25% (4h)", buffType: "Foco", buffVal: 25, buffHours: 4, stackable: true, maxStack: 99, giftable: true },
   { id: "item_tonico_combate", name: "Tônico Rubrum", category: "Medicina / Alquimia", price: 110, effectType: "Combate", effectVal: "+2", effect: "Combate +2 (4h)", drinkSkill: "combate", drinkVal: 2, drinkHours: 4, stackable: true, maxStack: 99, giftable: true },
   { id: "item_tonico_oficio", name: "Tônico Aurantius", category: "Medicina / Alquimia", price: 110, effectType: "Forja", effectVal: "+2", effect: "Ofício +2 (4h)", drinkSkill: "oficio", drinkVal: 2, drinkHours: 4, stackable: true, maxStack: 99, giftable: true },
-  { id: "item_tonico_biologia", name: "Tônico Viridis", category: "Medicina / Alquimia", price: 110, effectType: "Alquimia", effectVal: "+2", effect: "Biologia +2 (4h)", drinkSkill: "biologia", drinkVal: 2, drinkHours: 4, stackable: true, maxStack: 99, giftable: true }
+  { id: "item_tonico_biologia", name: "Tônico Viridis", category: "Medicina / Alquimia", price: 110, effectType: "Alquimia", effectVal: "+2", effect: "Biologia +2 (4h)", drinkSkill: "biologia", drinkVal: 2, drinkHours: 4, stackable: true, maxStack: 99, giftable: true },
+  { id: "sem_couve", name: "Semente de Couve", category: "Semente / Muda", price: 12, stackable: true, maxStack: 999, description: "Primavera / Outono — 4 dias (Mãos)." },
+  { id: "sem_aveia", name: "Semente de Aveia", category: "Semente / Muda", price: 15, stackable: true, maxStack: 999, description: "Primavera — 6 dias (Foice)." },
+  { id: "sem_ervilha", name: "Semente de Ervilha-de-Encosta", category: "Semente / Muda", price: 30, stackable: true, maxStack: 999, description: "Primavera / Verão — 6d + rebrota 3d (Mãos)." },
+  { id: "sem_batata", name: "Batata-Semente", category: "Semente / Muda", price: 28, stackable: true, maxStack: 999, description: "Primavera — 11 dias (Mãos)." },
+  { id: "sem_alho_poro", name: "Semente de Alho-Poró", category: "Semente / Muda", price: 14, stackable: true, maxStack: 999, description: "Verão — 4 dias (Mãos)." },
+  { id: "sem_cevada", name: "Semente de Cevada", category: "Semente / Muda", price: 18, stackable: true, maxStack: 999, description: "Verão — 6 dias (Foice)." },
+  { id: "sem_raiz_nerval", name: "Muda de Raiz-Nerval", category: "Semente / Muda", price: 35, stackable: true, maxStack: 999, description: "Verão — 12 dias (Alquimia Viridis)." },
+  { id: "sem_centeio", name: "Semente de Centeio", category: "Semente / Muda", price: 18, stackable: true, maxStack: 999, description: "Outono — 7 dias (Foice)." },
+  { id: "sem_groselha", name: "Muda de Groselha-Preta", category: "Semente / Muda", price: 36, stackable: true, maxStack: 999, description: "Outono — 7d + rebrota 3d (Mãos)." },
+  { id: "sem_abobora", name: "Semente de Abóbora-do-Frio", category: "Semente / Muda", price: 42, stackable: true, maxStack: 999, description: "Outono — 12 dias (Mãos)." },
+  { id: "item_couve", name: "Couve da Encosta", category: "Alimento", price: 28, effectType: "Energia", effectVal: "+18", effect: "Energia +18", stackable: true, maxStack: 99, giftable: true },
+  { id: "item_aveia", name: "Aveia", category: "Material", price: 24, stackable: true, maxStack: 999 },
+  { id: "item_ervilha", name: "Ervilha-de-Encosta", category: "Alimento", price: 26, effectType: "Energia", effectVal: "+15", effect: "Energia +15", stackable: true, maxStack: 99, giftable: true },
+  { id: "item_batata", name: "Batata Vulcânica", category: "Alimento", price: 52, effectType: "Energia", effectVal: "+25", effect: "Energia +25", stackable: true, maxStack: 99, giftable: true },
+  { id: "item_alho_poro", name: "Alho-Poró", category: "Alimento", price: 32, effectType: "Energia", effectVal: "+20", effect: "Energia +20", stackable: true, maxStack: 99, giftable: true },
+  { id: "item_cevada", name: "Cevada", category: "Material", price: 28, stackable: true, maxStack: 999 },
+  { id: "item_centeio", name: "Centeio", category: "Material", price: 32, stackable: true, maxStack: 999 },
+  { id: "item_groselha", name: "Groselha-Preta", category: "Alimento", price: 34, effectType: "Energia", effectVal: "+22", effect: "Energia +22", stackable: true, maxStack: 99, giftable: true },
+  { id: "item_abobora", name: "Abóbora-do-Frio", category: "Alimento", price: 115, effectType: "Energia", effectVal: "+40", effect: "Energia +40", stackable: true, maxStack: 99, giftable: true },
+  { id: "item_ovo", name: "Ovo Fresco", category: "Alimento", price: 24, effectType: "Energia", effectVal: "+20", effect: "Energia +20", stackable: true, maxStack: 99, giftable: true },
+  { id: "item_la", name: "Lã de Ovelha", category: "Material", price: 55, stackable: true, maxStack: 999 },
+  { id: "item_leite_ovelha", name: "Leite de Ovelha", category: "Alimento", price: 42, effectType: "Energia", effectVal: "+25", effect: "Energia +25", stackable: true, maxStack: 99, giftable: true },
+  { id: "item_leite", name: "Leite Fresco", category: "Alimento", price: 48, effectType: "Energia", effectVal: "+30", effect: "Energia +30", stackable: true, maxStack: 99, giftable: true },
+  { id: "item_carne_ave", name: "Carne de Ave", category: "Alimento", price: 45, effectType: "Energia", effectVal: "+30", effect: "Energia +30", stackable: true, maxStack: 99, giftable: false },
+  { id: "item_carne_cordeiro", name: "Carne de Cordeiro", category: "Alimento", price: 75, effectType: "Energia", effectVal: "+45", effect: "Energia +45", stackable: true, maxStack: 99, giftable: false },
+  { id: "item_carne_bovina", name: "Carne Bovina", category: "Alimento", price: 95, effectType: "Energia", effectVal: "+55", effect: "Energia +55", stackable: true, maxStack: 99, giftable: false },
+  { id: "item_carne_defumada", name: "Carne Defumada de Inverno", category: "Alimento", price: 145, effectType: "Energia", effectVal: "+80", effect: "Energia +80 • Resistência +20% (5h)", buffType: "Resistência", buffVal: 20, buffHours: 5, stackable: true, maxStack: 99, giftable: true },
+  { id: "item_ensopado_cordeiro", name: "Ensopado de Cordeiro da Sede", category: "Alimento", price: 185, effectType: "Energia", effectVal: "+95", effect: "Energia +95 • Resistência +25% (6h)", buffType: "Resistência", buffVal: 25, buffHours: 6, stackable: true, maxStack: 99, giftable: true },
+  { id: "item_assado_bovino", name: "Assado Bovino das Casas", category: "Alimento", price: 220, effectType: "Energia", effectVal: "+100", effect: "Energia +100 • Velocidade +20% (6h)", buffType: "Velocidade", buffVal: 20, buffHours: 6, stackable: true, maxStack: 99, giftable: true },
+  { id: "item_flecha", name: "Flecha / Virote de Basalto", category: "Material", price: 6, stackable: true, maxStack: 999, description: "Munição padrão para Arco e Besta." }
 ];
 const CHEST_COLORS = ["#8c6d46", "#6b4c35", "#386641", "#2d5678", "#8c322b", "#bfa036", "#613b6e", "#5c6461"];
 const FALLBACK_CREATURES = [
@@ -909,7 +968,7 @@ const FALLBACK_CREATURES = [
     region: "Nação do Oeste", color: "#455a66",
     description: "Predador solitário de emboscada em águas turvas. Antebraços fundidos em esporas ósseas afiadas.",
     hp: 110, damage: 24, defense: 5, speed: 3.5, bioSignature: 1, knockbackRes: 35, xp: 95,
-    ai: "Emboscador / Furtivo", attackType: "Investida", weakness: "Corte / Obsidiana", statusEffect: "Sangramento",
+    ai: "Emboscador / Furtivo", attackType: "Investida", weakness: "Corte", statusEffect: "Sangramento",
     frenzy: true, fieldDominance: false, spawns: { contencao: true, arena: true, expedicao: true }, minSector: 5, groupMin: 1, groupMax: 1,
     w: 40, h: 44, sprite: "", animSprite: "", drops: [{ itemId: "item_espora_ossea", min: 1, max: 2, chance: 75 }]
   },
@@ -918,7 +977,7 @@ const FALLBACK_CREATURES = [
     region: "Nação do Oeste", color: "#6e4234",
     description: "Titã colossal revestido de destroços metálicos. Seu campo bioelétrico coordena Enxames próximos até ser abatido.",
     hp: 420, damage: 45, defense: 14, speed: 2, bioSignature: 5, knockbackRes: 90, xp: 320,
-    ai: "Investida Pesada", attackType: "Investida", weakness: "Fogo / Calor", statusEffect: "Sobrecarga do Sentido",
+    ai: "Investida Pesada", attackType: "Investida", weakness: "Fogo", statusEffect: "Sobrecarga do Sentido",
     frenzy: true, fieldDominance: true, spawns: { contencao: true, arena: false, expedicao: true }, minSector: 15, groupMin: 1, groupMax: 1,
     w: 64, h: 64, sprite: "", animSprite: "", drops: [{ itemId: "item_sucata_liga", min: 2, max: 5, chance: 100 }]
   }
@@ -935,15 +994,17 @@ const BODY_SLOTS = [
   { key: "acessorio", label: "Acessório" }
 ];
 const FALLBACK_EQUIPMENTS = [
-  { id: "eq_lamina_treino", name: "Lâmina de Treino", slot: "Arma", damage: 14, defense: 0, dmgType: "Corte / Obsidiana", range: 52, price: 70, durability: 0, bonus: "+10% XP em duelos (0 Energia)" },
-  { id: "eq_machado_basalto", name: "Machado de Basalto", slot: "Ferramenta", damage: 8, defense: 0, dmgType: "Corte / Obsidiana", range: 44, price: 45, durability: 0, bonus: "Derruba árvores (2 Energia)" },
+  { id: "eq_lamina_treino", name: "Lâmina de Treino", slot: "Arma", damage: 14, defense: 0, dmgType: "Corte", range: 52, price: 70, durability: 0, bonus: "+10% XP em duelos (0 Energia)" },
+  { id: "eq_machado_basalto", name: "Machado de Basalto", slot: "Ferramenta", damage: 8, defense: 0, dmgType: "Corte", range: 44, price: 45, durability: 0, bonus: "Derruba árvores (2 Energia)" },
   { id: "eq_picareta_ferro", name: "Picareta de Basalto", slot: "Ferramenta", damage: 9, defense: 0, dmgType: "Impacto", range: 44, price: 45, durability: 0, bonus: "Quebra rochas e sucata (2 Energia)" },
-  { id: "eq_foice_basalto", name: "Foice de Basalto", slot: "Ferramenta", damage: 6, defense: 0, dmgType: "Corte / Obsidiana", range: 48, price: 35, durability: 0, bonus: "Corta mato e ervas (0 Energia)" },
+  { id: "eq_foice_basalto", name: "Foice de Basalto", slot: "Ferramenta", damage: 6, defense: 0, dmgType: "Corte", range: 48, price: 35, durability: 0, bonus: "Corta mato e ervas (0 Energia)" },
   { id: "eq_enxada_basalto", name: "Enxada de Basalto", slot: "Ferramenta", damage: 5, defense: 0, dmgType: "Impacto", range: 44, price: 40, durability: 0, bonus: "Ara solo externo (2 Energia)" },
   { id: "eq_regador_basalto", name: "Regador de Basalto", slot: "Ferramenta", damage: 0, defense: 0, dmgType: "Nenhum", range: 44, price: 40, durability: 0, bonus: "Rega solo arado (2 Energia • 20 cargas)" },
   { id: "eq_vara_pesca", name: "Vara de Pesca Simples", slot: "Ferramenta", damage: 0, defense: 0, dmgType: "Nenhum", range: 56, price: 50, durability: 0, bonus: "Pesca em água doce e salgada (4 Energia)" },
   { id: "eq_botas_isolantes", name: "Botas de Solado Isolante", slot: "Botas", damage: 0, defense: 4, dmgType: "Nenhum", range: 0, price: 95, durability: 0, bonus: "-20% sobrecarga do Sentido" },
-  { id: "eq_colete_academia", name: "Colete Tático da Academia", slot: "Peitoral", damage: 0, defense: 6, dmgType: "Nenhum", range: 0, price: 110, durability: 0, bonus: "Proteção leve padrão" }
+  { id: "eq_colete_academia", name: "Colete Tático da Academia", slot: "Peitoral", damage: 0, defense: 6, dmgType: "Nenhum", range: 0, price: 110, durability: 0, bonus: "Proteção leve padrão" },
+  { id: "eq_arco_treino", name: "Arco de Treino", slot: "Arma", damage: 12, defense: 0, dmgType: "Corte", range: 260, price: 85, durability: 0, bonus: "Disparo à distância (usa Flecha/Virote)" },
+  { id: "eq_besta_leve", name: "Besta Leve Brunneus", slot: "Arma", damage: 18, defense: 0, dmgType: "Impacto", range: 320, price: 160, durability: 0, bonus: "Disparo pesado perfurante (usa Flecha/Virote)" }
 ];
 const FALLBACK_FURNITURE = [
   { id: "mob_cama_simples", name: "Cama Simples", category: "Leito (Descanso)", environment: "Interno", price: 60, solid: true, stackable: false, maxStack: 1, color: "#7d5444", text: "Descansar até o amanhecer." },
@@ -958,7 +1019,10 @@ const FALLBACK_FURNITURE = [
   { id: "mob_fornalha", name: "Fornalha de Mufla", category: "Processador (Tempo)", environment: "Ambos", price: 140, solid: true, stackable: false, maxStack: 1, color: "#7d3c2b", param: "fornalha" },
   { id: "mob_alambique", name: "Alambique de Argila Fria", category: "Processador (Tempo)", environment: "Ambos", price: 140, solid: true, stackable: false, maxStack: 1, color: "#4f6b63", param: "alambique" },
   { id: "mob_defumador", name: "Defumador", category: "Processador (Tempo)", environment: "Externo", price: 110, solid: true, stackable: false, maxStack: 1, color: "#664a38", param: "defumador" },
-  { id: "mob_prensa", name: "Prensa de Couro & Fibra", category: "Processador (Tempo)", environment: "Ambos", price: 120, solid: true, stackable: false, maxStack: 1, color: "#5e5745", param: "prensa" }
+  { id: "mob_prensa", name: "Prensa de Couro & Fibra", category: "Processador (Tempo)", environment: "Ambos", price: 120, solid: true, stackable: false, maxStack: 1, color: "#5e5745", param: "prensa" },
+  { id: "mob_galinheiro", name: "Galinheiro", category: "Abrigo de Pecuária", environment: "Externo", price: 320, solid: true, stackable: false, maxStack: 1, color: "#8c6943", param: "animal_galinha" },
+  { id: "mob_aprisco", name: "Aprisco", category: "Abrigo de Pecuária", environment: "Externo", price: 480, solid: true, stackable: false, maxStack: 1, color: "#6e6552", param: "animal_ovelha" },
+  { id: "mob_curral", name: "Curral", category: "Abrigo de Pecuária", environment: "Externo", price: 680, solid: true, stackable: false, maxStack: 1, color: "#5e4637", param: "animal_vaca" }
 ];
 const FALLBACK_RECIPES = [
   { id: "rec_bau_madeira", name: "Baú de Madeira", station: "simples", outKind: "furn", outId: "mob_bau_madeira", outQty: 1, ingredients: [{ itemId: "item_madeira", qty: 10 }] },
@@ -986,7 +1050,27 @@ const FALLBACK_RECIPES = [
   { id: "proc_ferro", name: "Fundir Lingote de Ferro", station: "processador", procType: "fornalha", procHours: 4, needsFuel: true, outKind: "item", outId: "item_lingote_ferro", outQty: 1, ingredients: [{ itemId: "item_minerio_ferro", qty: 3 }] },
   { id: "proc_essencia", name: "Destilar Essência Nerval", station: "processador", procType: "alambique", procHours: 3, needsFuel: false, outKind: "item", outId: "item_essencia_nerval", outQty: 1, ingredients: [{ itemId: "item_raiz_nerval", qty: 2 }] },
   { id: "proc_defumar", name: "Defumar Peixe", station: "processador", procType: "defumador", procHours: 2, needsFuel: true, outKind: "item", outId: "item_peixe_defumado", outQty: 1, ingredients: [{ itemId: "peixe_lambari_cinza", qty: 1 }] },
-  { id: "proc_couro", name: "Prensar Couro Tratado", station: "processador", procType: "prensa", procHours: 3, needsFuel: false, outKind: "item", outId: "item_couro_tratado", outQty: 1, ingredients: [{ itemId: "item_amostra_quitina", qty: 2 }] }
+  { id: "proc_couro", name: "Prensar Couro Tratado", station: "processador", procType: "prensa", procHours: 3, needsFuel: false, outKind: "item", outId: "item_couro_tratado", outQty: 1, ingredients: [{ itemId: "item_amostra_quitina", qty: 2 }] },
+  { id: "proc_defumar_carne", name: "Defumar Carne Bovina", station: "processador", procType: "defumador", procHours: 3, needsFuel: true, outKind: "item", outId: "item_carne_defumada", outQty: 1, ingredients: [{ itemId: "item_carne_bovina", qty: 1 }] },
+  { id: "rec_cook_cordeiro", name: "Ensopado de Cordeiro da Sede", station: "fogao", outKind: "item", outId: "item_ensopado_cordeiro", outQty: 1, cookBuff: "Resistência", cookVal: 25, cookDur: 6, ingredients: [{ itemId: "item_carne_cordeiro", qty: 1 }, { itemId: "item_batata", qty: 1 }, { itemId: "item_alho_poro", qty: 1 }] },
+  { id: "rec_cook_bovino", name: "Assado Bovino das Casas", station: "fogao", outKind: "item", outId: "item_assado_bovino", outQty: 1, cookBuff: "Velocidade", cookVal: 20, cookDur: 6, ingredients: [{ itemId: "item_carne_bovina", qty: 1 }, { itemId: "item_batata", qty: 2 }] }
+];
+const FALLBACK_ANIMALS = [
+  { id: "animal_galinha", name: "Galinha Doméstica", region: "Nação da Caçada", structureId: "mob_galinheiro", buyPrice: 120, maxLevel: 5, daysPerLevel: 5, produceEveryDays: 1, productItemId: "item_ovo", secondaryProductId: "", meatItemId: "item_carne_ave", meatBaseQty: 3, meatPerLevel: 1, starveDaysToDie: 14, xp: 12, color: "#d6c4a8", sprite: "" },
+  { id: "animal_ovelha", name: "Ovelha da Encosta", region: "Nação da Caçada", structureId: "mob_aprisco", buyPrice: 280, maxLevel: 5, daysPerLevel: 5, produceEveryDays: 2, productItemId: "item_la", secondaryProductId: "item_leite_ovelha", meatItemId: "item_carne_cordeiro", meatBaseQty: 10, meatPerLevel: 3, starveDaysToDie: 14, xp: 18, color: "#e3e0d8", sprite: "" },
+  { id: "animal_vaca", name: "Vaca Leiteira", region: "Nação da Caçada", structureId: "mob_curral", buyPrice: 450, maxLevel: 5, daysPerLevel: 6, produceEveryDays: 1, productItemId: "item_leite", secondaryProductId: "", meatItemId: "item_carne_bovina", meatBaseQty: 24, meatPerLevel: 6, starveDaysToDie: 14, xp: 22, color: "#7d5c45", sprite: "" }
+];
+const FALLBACK_CROPS = [
+  { id: "crop_couve", name: "Couve", region: "Nação da Caçada", role: "Rápida", seasons: ["Primavera", "Outono"], growDays: 4, regrowDays: 0, harvestTool: "Mãos", minQty: 1, maxQty: 1, seedItemId: "sem_couve", harvestItemId: "item_couve", color: "#579e5e", xp: 14, sprite: "" },
+  { id: "crop_aveia", name: "Aveia", region: "Nação da Caçada", role: "Foice", seasons: ["Primavera"], growDays: 6, regrowDays: 0, harvestTool: "Foice", minQty: 2, maxQty: 3, seedItemId: "sem_aveia", harvestItemId: "item_aveia", color: "#c9b36b", xp: 16, sprite: "" },
+  { id: "crop_ervilha", name: "Ervilha-de-Encosta", region: "Nação da Caçada", role: "Contínua", seasons: ["Primavera", "Verão"], growDays: 6, regrowDays: 3, harvestTool: "Mãos", minQty: 1, maxQty: 2, seedItemId: "sem_ervilha", harvestItemId: "item_ervilha", color: "#6ec274", xp: 15, sprite: "" },
+  { id: "crop_batata", name: "Batata", region: "Nação da Caçada", role: "Longa", seasons: ["Primavera"], growDays: 11, regrowDays: 0, harvestTool: "Mãos", minQty: 1, maxQty: 2, seedItemId: "sem_batata", harvestItemId: "item_batata", color: "#b58b52", xp: 24, sprite: "" },
+  { id: "crop_alho_poro", name: "Alho-Poró", region: "Nação da Caçada", role: "Rápida", seasons: ["Verão"], growDays: 4, regrowDays: 0, harvestTool: "Mãos", minQty: 1, maxQty: 1, seedItemId: "sem_alho_poro", harvestItemId: "item_alho_poro", color: "#79b870", xp: 14, sprite: "" },
+  { id: "crop_cevada", name: "Cevada", region: "Nação da Caçada", role: "Foice", seasons: ["Verão"], growDays: 6, regrowDays: 0, harvestTool: "Foice", minQty: 2, maxQty: 3, seedItemId: "sem_cevada", harvestItemId: "item_cevada", color: "#d4b55b", xp: 16, sprite: "" },
+  { id: "crop_raiz_nerval", name: "Raiz-Nerval", region: "Nação da Caçada", role: "Longa", seasons: ["Verão"], growDays: 12, regrowDays: 0, harvestTool: "Mãos", minQty: 1, maxQty: 2, seedItemId: "sem_raiz_nerval", harvestItemId: "item_raiz_nerval", color: "#6d8c9e", xp: 28, sprite: "" },
+  { id: "crop_centeio", name: "Centeio", region: "Nação da Caçada", role: "Foice", seasons: ["Outono"], growDays: 7, regrowDays: 0, harvestTool: "Foice", minQty: 2, maxQty: 3, seedItemId: "sem_centeio", harvestItemId: "item_centeio", color: "#b89650", xp: 18, sprite: "" },
+  { id: "crop_groselha", name: "Groselha-Preta", region: "Nação da Caçada", role: "Contínua", seasons: ["Outono"], growDays: 7, regrowDays: 3, harvestTool: "Mãos", minQty: 1, maxQty: 2, seedItemId: "sem_groselha", harvestItemId: "item_groselha", color: "#6e4c85", xp: 18, sprite: "" },
+  { id: "crop_abobora", name: "Abóbora-do-Frio", region: "Nação da Caçada", role: "Longa", seasons: ["Outono"], growDays: 12, regrowDays: 0, harvestTool: "Mãos", minQty: 1, maxQty: 1, seedItemId: "sem_abobora", harvestItemId: "item_abobora", color: "#c97434", xp: 30, sprite: "" }
 ];
 const FALLBACK_CONFIG = {
   benchExpansions: {
@@ -1025,6 +1109,43 @@ const FALLBACK_MAPS = [
     walls: makeBorderWalls(14, 10), water: [],
     doors: [{ x: 12, y: 5, label: "PÁTIO", targetMap: "patio_academia", tx: 2, ty: 6 }],
     placedObjects: [], furniture: [{ furnId: "mob_cama_simples", x: 3, y: 3 }, { furnId: "mob_bau_madeira", x: 5, y: 3 }]
+  },
+  {
+    id: "nascens_p1", name: "Nascens — Perímetro 1 (Orla Basáltica)", region: "Nação da Caçada", environment: "Externo", waterType: "Água Salgada", cols: 26, rows: 16, ambience: "Vento", floorColor: "#262320", bgImage: "",
+    walls: makeBorderWalls(26, 16), water: [],
+    doors: [
+      { x: 1, y: 8, label: "EXTR. SEDE", targetMap: "patio_academia", tx: 22, ty: 8 },
+      { x: 24, y: 8, label: "PERÍM. 2", targetMap: "nascens_p2", tx: 2, ty: 8 }
+    ],
+    placedObjects: [
+      { uid: "np1_r1", objId: "obj_rocha_basalto", x: 240, y: 120, locked: false },
+      { uid: "np1_r2", objId: "obj_rocha_basalto", x: 560, y: 360, locked: false }
+    ],
+    furniture: []
+  },
+  {
+    id: "nascens_p2", name: "Nascens — Perímetro 2 (Encosta das Fumarolas)", region: "Nação da Caçada", environment: "Externo", waterType: "Água Doce", cols: 28, rows: 16, ambience: "Nevoa", floorColor: "#241f1c", bgImage: "",
+    walls: makeBorderWalls(28, 16), water: [],
+    doors: [
+      { x: 1, y: 8, label: "PERÍM. 1", targetMap: "nascens_p1", tx: 23, ty: 8 },
+      { x: 26, y: 8, label: "PERÍM. 3", targetMap: "nascens_p3", tx: 2, ty: 8 }
+    ],
+    placedObjects: [
+      { uid: "np2_r1", objId: "obj_rocha_basalto", x: 360, y: 160, locked: false },
+      { uid: "np2_r2", objId: "obj_rocha_basalto", x: 720, y: 400, locked: false }
+    ],
+    furniture: []
+  },
+  {
+    id: "nascens_p3", name: "Nascens — Perímetro 3 (Borda da Caldeira)", region: "Nação da Caçada", environment: "Externo", waterType: "Água Doce", cols: 28, rows: 18, ambience: "Nevoa", floorColor: "#291b18", bgImage: "",
+    walls: makeBorderWalls(28, 18), water: [],
+    doors: [
+      { x: 1, y: 8, label: "PERÍM. 2", targetMap: "nascens_p2", tx: 25, ty: 8 }
+    ],
+    placedObjects: [
+      { uid: "np3_r1", objId: "obj_rocha_basalto", x: 480, y: 240, locked: false }
+    ],
+    furniture: []
   }
 ];
 const FALLBACK_REGIONAL_MAPS = [
@@ -1057,10 +1178,12 @@ const FALLBACK_REGIONAL_MAPS = [
 ];
 const FALLBACK_PROTAG = { name: "Aprendiz", bodyType: "Feminino", skinColor: "#d1ad90", hairStyle: "Trança", hairColor: "#3a2b23", topStyle: "Camisa Tática", topColor: "#4c564b", bottomStyle: "Calça Tática", bottomColor: "#343734", sashStyle: "Enrolada no pescoço (cachecol)", sashColor: "#6e7370" };
 
-let WORLD = { npcs: [], items: structuredClone(FALLBACK_ITEMS), equipments: structuredClone(FALLBACK_EQUIPMENTS), furniture: structuredClone(FALLBACK_FURNITURE), mapObjects: structuredClone(FALLBACK_OBJECTS), creatures: structuredClone(FALLBACK_CREATURES), maps: structuredClone(FALLBACK_MAPS), regionalMaps: structuredClone(FALLBACK_REGIONAL_MAPS), recipes: structuredClone(FALLBACK_RECIPES), config: structuredClone(FALLBACK_CONFIG), protagonist: structuredClone(FALLBACK_PROTAG) };
+let WORLD = { npcs: [], items: structuredClone(FALLBACK_ITEMS), equipments: structuredClone(FALLBACK_EQUIPMENTS), furniture: structuredClone(FALLBACK_FURNITURE), mapObjects: structuredClone(FALLBACK_OBJECTS), creatures: structuredClone(FALLBACK_CREATURES), maps: structuredClone(FALLBACK_MAPS), regionalMaps: structuredClone(FALLBACK_REGIONAL_MAPS), recipes: structuredClone(FALLBACK_RECIPES), config: structuredClone(FALLBACK_CONFIG), crops: structuredClone(FALLBACK_CROPS), animals: structuredClone(FALLBACK_ANIMALS), protagonist: structuredClone(FALLBACK_PROTAG) };
 const spriteCache = {}, npcRuntime = {}, objRuntime = {};
-let activeHostiles = []; // Hostis spawnados no mapa atual
-let worldDrops = []; // Drops físicos no chão do mapa atual
+let activeHostiles = []; // Hostis ativos no mapa atual
+let worldDrops = []; // Drops físicos no chão
+let projectiles = []; // Flechas/virotes em voo
+let floatingTexts = []; // Números de dano e avisos de combate
 const windParticles = Array.from({ length: 28 }, () => ({ x: Math.random() * 800, y: Math.random() * 480, spd: 25 + Math.random() * 35 }));
 const cam = { x: 0, y: 0 };
 
@@ -1094,14 +1217,14 @@ function createFreshState(legacyCoins = 100, legacyCount = 1, keptInventory = []
     activeHotbarIdx: 0,
     hp: 100, maxHp: 100, energy: 100, maxEnergy: 100, exhausted: false,
     wateringCanWater: 20, wateringCanMax: 20,
-    tilledSoil: {}, chests: {}, benches: {}, processors: {},
+    tilledSoil: {}, chests: {}, benches: {}, processors: {}, livestock: {},
     buffs: { food: null, drink: null },
-    discoveredAlq: [], alqClues: []
+    discoveredAlq: [], alqClues: [], nascensAccess: 1, nascensKills: { p1: 0, p2: 0 }
   };
 }
 
 let state = createFreshState();
-let ui = { sense: false, dialogueNpc: null, dialogueOpen: false, modal: null, pulse: 0, fadeAlpha: 0, furnMode: false, selectedFurnId: null, hoverTile: null, devOpen: false, godMode: false, debugOverlay: false, heldSlot: null, viewingRegMapId: null, swing: { active: false, timer: 0, duration: 0.24, toolKind: "Mãos", dir: 0 }, activeChestKey: null, activeBenchKey: null, activeBenchType: null, activeProcKey: null, activeProcType: null, sleepPrompt: false, fishing: null, craftMg: null, alqNotebookOpen: false, alqFilterMode: "region", alqDraft: [{ itemId: "", qty: 1 }, { itemId: "", qty: 1 }], alqLastLog: "", mouseDownAt: 0 };
+let ui = { sense: false, dialogueNpc: null, dialogueOpen: false, modal: null, pulse: 0, fadeAlpha: 0, furnMode: false, selectedFurnId: null, hoverTile: null, devOpen: false, godMode: false, debugOverlay: false, heldSlot: null, viewingRegMapId: null, swing: { active: false, timer: 0, duration: 0.24, toolKind: "Mãos", dir: 0 }, activeChestKey: null, activeBenchKey: null, activeBenchType: null, activeProcKey: null, activeProcType: null, activeShelterKey: null, activeShelterSpeciesId: null, sleepPrompt: false, fishing: null, craftMg: null, alqNotebookOpen: false, alqFilterMode: "region", alqDraft: [{ itemId: "", qty: 1 }, { itemId: "", qty: 1 }], alqLastLog: "", mouseDownAt: 0, mouseWorld: { x: 400, y: 240 }, dodge: { active: false, timer: 0, cd: 0, vx: 0, vy: 0, invuln: 0, trail: [] }, blocking: false, parryWindow: 0, senseOverload: 0, senseLocked: 0, bleedTimer: 0, bleedTick: 0, playerHurtFlash: 0, attackCd: 0 };
 const keys = {};
 const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
 ctx.imageSmoothingEnabled = false;
@@ -1132,10 +1255,10 @@ function preload(p) { if (p && !spriteCache[p]) { const img = new Image(); img.c
 
 async function loadWorldData() {
   document.getElementById("status-msg").innerText = "Sincronizando...";
-  const [npcsD, itemsD, eqD, furnD, objsD, crD, mapsD, rmD, recD, cfgD, protagD] = await Promise.all([
+  const [npcsD, itemsD, eqD, furnD, objsD, crD, mapsD, rmD, recD, cfgD, cropD, anD, protagD] = await Promise.all([
     fetchJsonSmart("dados/npcs.json", []), fetchJsonSmart("dados/itens.json", null), fetchJsonSmart("dados/equipamentos.json", null),
     fetchJsonSmart("dados/mobilia.json", null), fetchJsonSmart("dados/objetos.json", null),
-    fetchJsonSmart("dados/criaturas.json", null), fetchJsonSmart("dados/mapas.json", null), fetchJsonSmart("dados/mapas_regionais.json", null), fetchJsonSmart("dados/receitas.json", null), fetchJsonSmart("dados/config.json", null), fetchJsonSmart("dados/protagonista.json", null)
+    fetchJsonSmart("dados/criaturas.json", null), fetchJsonSmart("dados/mapas.json", null), fetchJsonSmart("dados/mapas_regionais.json", null), fetchJsonSmart("dados/receitas.json", null), fetchJsonSmart("dados/config.json", null), fetchJsonSmart("dados/cultivos.json", null), fetchJsonSmart("dados/animais.json", null), fetchJsonSmart("dados/protagonista.json", null)
   ]);
   WORLD.npcs = Array.isArray(npcsD) ? npcsD : [];
   WORLD.items = Array.isArray(itemsD) && itemsD.length ? itemsD : structuredClone(FALLBACK_ITEMS);
@@ -1147,9 +1270,15 @@ async function loadWorldData() {
   FALLBACK_FURNITURE.forEach(fb => { if (!WORLD.furniture.some(f => f.id === fb.id)) WORLD.furniture.push(structuredClone(fb)); });
   WORLD.recipes = Array.isArray(recD) && recD.length ? recD : structuredClone(FALLBACK_RECIPES);
   WORLD.config = (cfgD && cfgD.benchExpansions) ? cfgD : structuredClone(FALLBACK_CONFIG);
+  WORLD.crops = Array.isArray(cropD) && cropD.length ? cropD : structuredClone(FALLBACK_CROPS);
+  WORLD.animals = Array.isArray(anD) && anD.length ? anD : structuredClone(FALLBACK_ANIMALS);
   WORLD.mapObjects = Array.isArray(objsD) && objsD.length ? objsD : structuredClone(FALLBACK_OBJECTS);
   WORLD.creatures = Array.isArray(crD) && crD.length ? crD : structuredClone(FALLBACK_CREATURES);
   WORLD.maps = Array.isArray(mapsD) && mapsD.length ? mapsD : structuredClone(FALLBACK_MAPS);
+  FALLBACK_MAPS.forEach(fb => { if (!WORLD.maps.some(m => m.id === fb.id)) WORLD.maps.push(structuredClone(fb)); });
+  const _dMap = { "Corte / Obsidiana": "Corte", "Fogo / Calor": "Fogo", "Alquimia / Veneno": "Veneno" };
+  WORLD.equipments.forEach(e => { if (_dMap[e.dmgType]) e.dmgType = _dMap[e.dmgType]; });
+  WORLD.creatures.forEach(c => { if (_dMap[c.weakness]) c.weakness = _dMap[c.weakness]; });
   WORLD.regionalMaps = Array.isArray(rmD) && rmD.length ? rmD : structuredClone(FALLBACK_REGIONAL_MAPS);
   WORLD.protagonist = protagD ? { ...FALLBACK_PROTAG, ...protagD } : structuredClone(FALLBACK_PROTAG);
 
@@ -1160,6 +1289,7 @@ async function loadWorldData() {
   WORLD.creatures.forEach(c => { preload(c.sprite); preload(c.animSprite); });
   WORLD.equipments.forEach(e => { preload(e.sprite); preload(e.animSprite); });
   WORLD.regionalMaps.forEach(rm => preload(rm.bgImage));
+  WORLD.crops.forEach(c => preload(c.sprite));
   if (!WORLD.maps.some(m => m.id === state.currentMapId)) state.currentMapId = WORLD.maps[0].id;
   updateRoomBanner(); snapCamera();
   document.getElementById("status-msg").innerText = `Pronto (${WORLD.npcs.length} NPCs, ${WORLD.creatures.length} Hostis, ${WORLD.maps.length} mapas)`;
@@ -1216,11 +1346,11 @@ function addItemToInventory(itemId, qty) {
   if (rem > 0) showToast(`Inventário cheio! (${rem} não coube — faça upgrade da mochila)`);
   return rem === 0;
 }
-function addEquipToInventory(eqId) {
+function addEquipToInventory(eqId, quality = "Comum") {
   ensureSlotsArray();
   for (let i = 0; i < state.bagSize; i++) {
     if (!state.slots[i]) {
-      state.slots[i] = { kind: "equip", id: eqId, qty: 1 };
+      state.slots[i] = { kind: "equip", id: eqId, qty: 1, quality: quality || "Comum" };
       renderHotbar();
       if (ui.modal === "modal-inv") renderInventory();
       return true;
@@ -1329,12 +1459,14 @@ function renderFurnitureBar() {
 function selectFurnChip(id) { ui.selectedFurnId = id; renderFurnitureBar(); }
 
 canvas.addEventListener("mousemove", (e) => {
-  if (!ui.furnMode) { ui.hoverTile = null; return; }
   const r = canvas.getBoundingClientRect();
   const wx = (e.clientX - r.left) * (canvas.width / r.width) + cam.x;
   const wy = (e.clientY - r.top) * (canvas.height / r.height) + cam.y;
+  ui.mouseWorld = { x: wx, y: wy };
+  if (!ui.furnMode) { ui.hoverTile = null; return; }
   ui.hoverTile = [Math.floor(wx / 40), Math.floor(wy / 40)];
 });
+canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 window.addEventListener("contextmenu", (e) => { if (ui.fishing) e.preventDefault(); });
 window.addEventListener("mousedown", (e) => {
   if (!ui.fishing) return;
@@ -1346,7 +1478,10 @@ canvas.addEventListener("mousedown", (e) => {
   if (ui.fishing) return;
   if (ui.sleepPrompt) return;
   if (!ui.furnMode) {
-    if (e.button === 0 && !ui.dialogueOpen && !ui.modal) { ui.mouseDownAt = performance.now(); useEquippedHotbarTool(); }
+    if (!ui.dialogueOpen && !ui.modal) {
+      if (e.button === 0) { ui.mouseDownAt = performance.now(); useEquippedHotbarTool(); }
+      else if (e.button === 2) { startBlockingAndParry(); }
+    }
     return;
   }
   if (!ui.hoverTile) return;
@@ -1366,6 +1501,13 @@ canvas.addEventListener("mousedown", (e) => {
       const bn = state.benches?.[getChestKey(map.id, rem.x, rem.y)];
       if (bn && (bn.slots || []).some(Boolean)) {
         showToast("Esvazie o estoque da bancada antes de recolhê-la!");
+        return;
+      }
+    }
+    if (remDef?.category === "Abrigo de Pecuária") {
+      const sh = state.livestock?.[getChestKey(map.id, rem.x, rem.y)];
+      if (sh && (sh.animals || []).length > 0) {
+        showToast("Não é possível recolher um abrigo que ainda possui animais dentro!");
         return;
       }
     }
@@ -1438,7 +1580,7 @@ window.addEventListener("keydown", (e) => {
   }
   if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
   const k = e.key.toLowerCase(); keys[k] = true;
-  if (e.key === "Shift") ui.sense = true;
+  if (e.key === "Shift" && ui.senseLocked <= 0) ui.sense = true;
   if (ui.craftMg) {
     if (e.key === " ") { e.preventDefault(); triggerCraftMgAction(); }
     if (e.key === "Escape") cancelCraftMg();
@@ -1453,7 +1595,12 @@ window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") confirmSleep(false);
     return;
   }
-  if (k === "e" || e.key === " ") { e.preventDefault(); handleInteract(); }
+  if (k === "e") { e.preventDefault(); handleInteract(); }
+  if (e.key === " " || k === "q") {
+    e.preventDefault();
+    if (ui.dialogueOpen) { closeDialogue(); return; }
+    triggerDodge();
+  }
   if (k === "f") toggleModal("modal-pocket-craft");
   if (k === "c") toggleFurnitureMode();
   if (k === "m") toggleModal("modal-map");
@@ -1466,7 +1613,7 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "Tab" && !ui.modal && !ui.dialogueOpen) { e.preventDefault(); rotateHotbarRows(); }
   if (e.key === "Escape") { if (ui.furnMode) toggleFurnitureMode(); closeModals(); }
 });
-window.addEventListener("mouseup", (e) => { ui.mouseDownAt = 0; if (ui.fishing) { if (e.button === 0) ui.fishing.mouseLeft = false; if (e.button === 2) ui.fishing.mouseRight = false; } });
+window.addEventListener("mouseup", (e) => { ui.mouseDownAt = 0; if (e.button === 2) ui.blocking = false; if (ui.fishing) { if (e.button === 0) ui.fishing.mouseLeft = false; if (e.button === 2) ui.fishing.mouseRight = false; } });
 window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; if (e.key === "Shift") ui.sense = false;  });
 
 let lastTime = performance.now(), clockAcc = 0, walkTick = 0;
@@ -1476,10 +1623,21 @@ function canPlayerMoveTo(nx, ny) {
 }
 function changeMap(targetMapId, tx, ty) {
   const dest = WORLD.maps.find(m => m.id === targetMapId); if (!dest) return;
+  const acc = state.nascensAccess || 1;
+  if (dest.id === "nascens_p2" && acc < 2) {
+    showToast(`🔒 Portão da Cyaneus trancado! Abata 3 Hostis no Perímetro 1 (${state.nascensKills?.p1 || 0}/3) para liberar.`);
+    return;
+  }
+  if (dest.id === "nascens_p3" && acc < 3) {
+    showToast(`🔒 Portão da Cyaneus trancado! Abata 4 Hostis no Perímetro 2 (${state.nascensKills?.p2 || 0}/4) para liberar.`);
+    return;
+  }
   state.currentMapId = dest.id;
   state.player.x = Math.min((dest.cols || 20) - 2, Math.max(1, tx)) * 40 + 4;
   state.player.y = Math.min((dest.rows || 12) - 2, Math.max(1, ty)) * 40 + 4;
-  activeHostiles = []; worldDrops = []; ui.fadeAlpha = 1; updateRoomBanner(); snapCamera(); updateDevHostileCount();
+  activeHostiles = []; worldDrops = []; projectiles = []; ui.fadeAlpha = 1;
+  spawnNascensPerimeterHostiles(dest);
+  updateRoomBanner(); snapCamera(); updateDevHostileCount();
 }
 
 function update(dt) {
@@ -1495,18 +1653,27 @@ function update(dt) {
 
   clockAcc += dt;
   if (clockAcc >= 6) { clockAcc = 0; state.minutes += 10; tickBuffs(10); if (state.minutes >= 23 * 60) advanceDay("Você ficou acordado até tarde e voltou ao alojamento."); updateHUD(); }
+  updateCombatTimers(dt);
   updateNpcs(dt);
   updateHostiles(dt);
+  updateProjectiles(dt);
   updateWorldDrops(dt);
 
   let dx = 0, dy = 0;
-  let spd = ui.sense ? state.player.speed * 0.65 : state.player.speed;
-  if (state.exhausted) spd *= 0.5;
-  if (state.buffs?.food?.type === "Velocidade") spd *= (1 + (state.buffs.food.val || 15) / 100);
-  if (keys["w"] || keys["arrowup"]) { dy -= spd; state.player.dir = 3; }
-  if (keys["s"] || keys["arrowdown"]) { dy += spd; state.player.dir = 0; }
-  if (keys["a"] || keys["arrowleft"]) { dx -= spd; state.player.dir = 1; }
-  if (keys["d"] || keys["arrowright"]) { dx += spd; state.player.dir = 2; }
+  if (ui.dodge.active) {
+    dx = ui.dodge.vx * dt; dy = ui.dodge.vy * dt;
+    ui.dodge.trail.push({ x: state.player.x, y: state.player.y, life: 0.22 });
+  } else {
+    let spd = (ui.sense && ui.senseLocked <= 0) ? state.player.speed * 0.65 : state.player.speed;
+    if (ui.blocking) spd *= 0.52;
+    if (state.exhausted) spd *= 0.5;
+    if (ui.senseLocked > 0) spd *= 0.85;
+    if (state.buffs?.food?.type === "Velocidade") spd *= (1 + (state.buffs.food.val || 15) / 100);
+    if (keys["w"] || keys["arrowup"]) { dy -= spd; state.player.dir = 3; }
+    if (keys["s"] || keys["arrowdown"]) { dy += spd; state.player.dir = 0; }
+    if (keys["a"] || keys["arrowleft"]) { dx -= spd; state.player.dir = 1; }
+    if (keys["d"] || keys["arrowright"]) { dx += spd; state.player.dir = 2; }
+  }
   state.player.moving = (dx !== 0 || dy !== 0);
   if (state.player.moving) {
     walkTick += dt * 8; state.player.frame = Math.floor(walkTick) % 4;
@@ -1534,6 +1701,7 @@ function handleFurnitureCategory(def, furnEntry) {
   if (cat.startsWith("Contêiner")) { openChestModal(furnEntry, def); return; }
   if (cat === "Bancada de Craft" || cat === "Cozinha / Fogão") { openBenchModal(furnEntry, def); return; }
   if (cat === "Processador (Tempo)") { openProcessorModal(furnEntry, def); return; }
+  if (cat === "Abrigo de Pecuária") { openLivestockModal(furnEntry, def); return; }
   if (cat.startsWith("Equipamento de Treino")) { const sk = def.skill || "combate"; gainSkillXp(sk, 25); showToast(`+25 XP em ${sk}`); return; }
   if (cat.startsWith("Mesa Tática")) { toggleModal("modal-rel"); return; }
   if (cat.startsWith("Caixa de Correio")) { openSystemDialogue(def.name, "Correio da Sede", "Jornal Resumido: Nenhuma tempestade de Vento Leste prevista para hoje."); return; }
@@ -1588,6 +1756,8 @@ function getActiveHotbarToolInfo() {
   else if (n.includes("enxada")) kind = "Enxada";
   else if (n.includes("regador")) kind = "Regador";
   else if (n.includes("vara") || n.includes("pesca")) kind = "Vara";
+  else if (n.includes("besta")) kind = "Besta";
+  else if (n.includes("arco")) kind = "Arco";
   else if (def?.slot === "Arma" || n.includes("lâmina") || n.includes("espada")) kind = "Lâmina";
   return { kind, name: def?.name || entry.id, def, entry };
 }
@@ -1694,6 +1864,123 @@ function consumeActiveHotbarItem(tool) {
   return true;
 }
 
+
+// ==================== SISTEMA DE CULTIVO (PLANTIO, CRESCIMENTO & COLHEITA) ====================
+function getCropBySeedId(seedId) { return (WORLD.crops || []).find(c => c.seedItemId === seedId); }
+function getCropById(cropId) { return (WORLD.crops || []).find(c => c.id === cropId); }
+
+function plantSeedAt(tx, ty, seedDef) {
+  const map = getCurrentMap();
+  const cropDef = getCropBySeedId(seedDef.id);
+  if (!cropDef) { showToast("Esta semente ainda não está vinculada a um cultivo no Estúdio."); return false; }
+  const soil = state.tilledSoil?.[map.id]?.[`${tx},${ty}`];
+  if (!soil) { showToast("Are o solo com a Enxada primeiro antes de plantar!"); return false; }
+  if (soil.crop) { showToast("Já existe uma planta neste quadradinho!"); return false; }
+
+  const curSeason = SEASONS[state.seasonIdx] || "Primavera";
+  const isGreenhouse = map.environment === "Estufa";
+  if (!isGreenhouse && !(cropDef.seasons || []).includes(curSeason)) {
+    showToast(`${cropDef.name} não cresce no(a) ${curSeason} a céu aberto (só em: ${(cropDef.seasons||[]).join(", ")} ou na Estufa)!`);
+    return false;
+  }
+
+  soil.crop = { cropId: cropDef.id, daysGrown: 0, ready: false, wilted: false };
+  const idx = state.activeHotbarIdx || 0;
+  state.slots[idx].qty--;
+  if (state.slots[idx].qty <= 0) state.slots[idx] = null;
+  renderHotbar(); saveGame();
+  showToast(`🌱 Plantou ${cropDef.name} (${cropDef.growDays}d)`);
+  return true;
+}
+
+function tryHarvestAt(tx, ty, usingToolKind = "Mãos") {
+  const map = getCurrentMap();
+  const soil = state.tilledSoil?.[map.id]?.[`${tx},${ty}`];
+  if (!soil || !soil.crop) return false;
+  const c = soil.crop;
+  const def = getCropById(c.cropId);
+
+  if (c.wilted) {
+    if (usingToolKind === "Foice" || usingToolKind === "Enxada" || usingToolKind === "Mãos") {
+      delete soil.crop;
+      if (usingToolKind === "Foice") triggerToolSwing("Foice");
+      saveGame(); showToast("Planta seca removida.");
+      return true;
+    }
+    return false;
+  }
+
+  if (!def || !c.ready) return false;
+
+  if (def.harvestTool === "Foice" && usingToolKind !== "Foice") {
+    showToast(`Use a Foice para colher ${def.name} (0 Energia)!`);
+    return true;
+  }
+  if (def.harvestTool === "Mãos" && usingToolKind === "Foice") {
+    return false;
+  }
+
+  if (usingToolKind === "Foice") triggerToolSwing("Foice");
+  const bioLvl = getEffectiveSkill("biologia");
+  const minQ = Number(def.minQty) || 1, maxQ = Math.max(minQ, Number(def.maxQty) || minQ);
+  let qty = minQ + Math.floor(Math.random() * (maxQ - minQ + 1));
+  if (Math.random() < Math.min(0.45, (bioLvl - 1) * 0.025)) qty++;
+
+  const cx = tx * 40 + 20, cy = ty * 40 + 20;
+  spawnWorldDrop(def.harvestItemId, qty, cx, cy);
+  gainSkillXp("biologia", Number(def.xp) || 15);
+
+  if (def.regrowDays > 0) {
+    c.ready = false;
+    c.daysGrown = Math.max(0, def.growDays - def.regrowDays);
+    showToast(`🌾 Colheu ${def.name} ×${qty} (rebrota em ${def.regrowDays}d)`);
+  } else {
+    delete soil.crop;
+    showToast(`🌾 Colheu ${def.name} ×${qty}`);
+  }
+  saveGame();
+  return true;
+}
+
+function advanceCropsOnNewDay() {
+  if (!state.tilledSoil) return;
+  const curSeason = SEASONS[state.seasonIdx] || "Primavera";
+  Object.entries(state.tilledSoil).forEach(([mapId, mSoil]) => {
+    const mapDef = WORLD.maps.find(m => m.id === mapId);
+    const isGreenhouse = mapDef?.environment === "Estufa";
+    Object.values(mSoil).forEach(tile => {
+      if (tile.crop && !tile.crop.wilted) {
+        const def = getCropById(tile.crop.cropId);
+        if (def) {
+          if (!isGreenhouse && !(def.seasons || []).includes(curSeason)) {
+            tile.crop.wilted = true;
+            tile.crop.ready = false;
+          } else if (tile.watered && !tile.crop.ready) {
+            tile.crop.daysGrown = (tile.crop.daysGrown || 0) + 1;
+            if (tile.crop.daysGrown >= def.growDays) tile.crop.ready = true;
+          }
+        }
+      }
+      tile.watered = state.weather === "Chuva";
+    });
+  });
+}
+
+function devGiveFarmingKit() {
+  state.bagSize = Math.max(state.bagSize || 9, 27);
+  ["eq_enxada_basalto", "eq_regador_basalto", "eq_foice_basalto"].forEach(id => {
+    if (!state.slots.some(s => s && s.kind === "equip" && s.id === id)) addEquipToInventory(id);
+  });
+  (WORLD.crops || FALLBACK_CROPS).forEach(c => { if (c.seedItemId) addItemToInventory(c.seedItemId, 10); });
+  saveGame(); refreshDevPanel(); showToast("🌱 Kit Cultivo (10 sementes ×10 + ferramentas) adicionado!");
+}
+function devWaterAllSoil() {
+  const mSoil = state.tilledSoil?.[getCurrentMap().id];
+  if (!mSoil || !Object.keys(mSoil).length) { showToast("Nenhum solo arado neste mapa ainda."); return; }
+  Object.values(mSoil).forEach(t => { t.watered = true; });
+  saveGame(); showToast("💧 Todos os canteiros deste mapa foram regados!");
+}
+
 function useHoeAt(tx, ty) {
   const map = getCurrentMap();
   if ((map.environment || "Externo") === "Interno") { showToast("Não é possível arar o chão em ambiente interno."); return; }
@@ -1751,11 +2038,20 @@ function tryStartFishingAt(tx, ty) {
 
 function useEquippedHotbarTool() {
   const tool = getActiveHotbarToolInfo();
-  if (tool.kind === "Item") { consumeActiveHotbarItem(tool); return; }
   const [ftx, fty] = getFacingTile();
+  if (tool.kind === "Item") {
+    if (tool.def?.category === "Semente / Muda") { plantSeedAt(ftx, fty, tool.def); return; }
+    consumeActiveHotbarItem(tool); return;
+  }
   if (tool.kind === "Enxada") { useHoeAt(ftx, fty); return; }
   if (tool.kind === "Regador") { useWateringCanAt(ftx, fty); return; }
   if (tool.kind === "Vara") { tryStartFishingAt(ftx, fty); return; }
+  if (tool.kind === "Arco" || tool.kind === "Besta") { fireRangedWeapon(tool); return; }
+  if (tool.kind === "Foice") {
+    const ptx = Math.floor((state.player.x + 17) / 40), pty = Math.floor((state.player.y + 22) / 40);
+    if (tryHarvestAt(ftx, fty, "Foice") || tryHarvestAt(ptx, pty, "Foice")) return;
+  }
+  if ((tool.kind === "Lâmina" || tool.kind === "Arma" || activeHostiles.length > 0) && performMeleeAttack(tool)) return;
 
   // Verifica se há objeto coletável na frente/perto da protagonista
   const map = getCurrentMap(), px = state.player.x + 17, py = state.player.y + 17;
@@ -2107,7 +2403,13 @@ function handleInteract() {
       if (def && !def.category.startsWith("Decoração") && !def.category.startsWith("Caminho")) { handleFurnitureCategory(def, f); return; }
     }
   }
+  const [ftx, fty] = getFacingTile();
+  const ptx = Math.floor((state.player.x + 17) / 40), pty = Math.floor((state.player.y + 22) / 40);
   const activeTool = getActiveHotbarToolInfo();
+  if (activeTool.kind === "Item" && activeTool.def?.category === "Semente / Muda") {
+    if (plantSeedAt(ftx, fty, activeTool.def)) return;
+  }
+  if (tryHarvestAt(ftx, fty, activeTool.kind === "Foice" ? "Foice" : "Mãos") || tryHarvestAt(ptx, pty, activeTool.kind === "Foice" ? "Foice" : "Mãos")) return;
   if (activeTool.kind !== "Mãos") useEquippedHotbarTool();
 }
 
@@ -2160,13 +2462,11 @@ function advanceDay(msg) {
   state.energy = state.maxEnergy || 100;
   state.exhausted = false;
   state.buffs = { food: null, drink: null };
-  // Seca o solo arado no amanhecer (exceto se estiver chovendo)
-  if (state.tilledSoil) {
-    Object.values(state.tilledSoil).forEach(mSoil => {
-      Object.values(mSoil).forEach(tile => { tile.watered = state.weather === "Chuva"; });
-    });
-  }
-  saveGame(); updateHUD(); openSystemDialogue("Alojamento", "Amanhecer", msg);
+  // Atualiza crescimento das culturas e seca o solo (exceto se chover)
+  advanceCropsOnNewDay();
+  const lsReport = advanceLivestockOnNewDay();
+  const fullMsg = lsReport ? `${msg} ${lsReport}` : msg;
+  saveGame(); updateHUD(); openSystemDialogue("Alojamento", "Amanhecer", fullMsg);
 }
 function getSkillCap() {
   if (state.phase !== "Sede") return 5; // Academia: Ciclos 1 a 3
@@ -2831,42 +3131,438 @@ function getHostileDetectRadius(bioSignature) {
   return Math.round((60 + bio * 45) * (1 + senseLvl * 0.04) * weatherMod);
 }
 
+
+// ==================== BLOCO 3A: COMBATE, ARCO/BESTA, ESQUIVA, APARAR, SOBRECARGA & NASCENS ====================
+const QUALITY_COMBAT_MULT = { "Comum": 1.0, "Boa": 1.15, "Superior": 1.35, "Obra-Prima": 1.6 };
+
+function addFloatingText(x, y, text, color = "#fff") {
+  floatingTexts.push({ x, y, text, color, life: 0.85, vy: -32 });
+}
+
+function getPlayerDefenseTotal() {
+  let def = Math.floor(getEffectiveSkill("tatica") * 0.6);
+  Object.values(state.equipped || {}).forEach(eqId => {
+    if (!eqId) return;
+    const eq = WORLD.equipments.find(e => e.id === eqId);
+    if (eq) def += Number(eq.defense) || 0;
+  });
+  return def;
+}
+
+function triggerDodge() {
+  if (ui.modal || ui.furnMode || ui.fishing || ui.craftMg || ui.sleepPrompt) return;
+  if (ui.dodge.active || ui.dodge.cd > 0) return;
+  let vx = 0, vy = 0;
+  if (keys["w"] || keys["arrowup"]) vy -= 1;
+  if (keys["s"] || keys["arrowdown"]) vy += 1;
+  if (keys["a"] || keys["arrowleft"]) vx -= 1;
+  if (keys["d"] || keys["arrowright"]) vx += 1;
+  if (vx === 0 && vy === 0) {
+    if (state.player.dir === 0) vy = 1;
+    else if (state.player.dir === 1) vx = -1;
+    else if (state.player.dir === 2) vx = 1;
+    else vy = -1;
+  }
+  const len = Math.hypot(vx, vy) || 1;
+  const dashSpd = 340;
+  ui.dodge.active = true;
+  ui.dodge.timer = 0.20;
+  ui.dodge.invuln = 0.32;
+  ui.dodge.cd = 1.05;
+  ui.dodge.vx = (vx / len) * dashSpd;
+  ui.dodge.vy = (vy / len) * dashSpd;
+  ui.blocking = false;
+}
+
+function startBlockingAndParry() {
+  if (ui.dodge.active) return;
+  ui.blocking = true;
+  const combLvl = getEffectiveSkill("combate");
+  ui.parryWindow = 0.24 + Math.min(0.18, combLvl * 0.006);
+}
+
+function faceCursorAngle() {
+  const px = state.player.x + 17, py = state.player.y + 17;
+  const ang = Math.atan2((ui.mouseWorld?.y ?? py) - py, (ui.mouseWorld?.x ?? px) - px);
+  const absX = Math.abs(Math.cos(ang)), absY = Math.abs(Math.sin(ang));
+  state.player.dir = absX > absY ? (Math.cos(ang) < 0 ? 1 : 2) : (Math.sin(ang) < 0 ? 3 : 0);
+  return ang;
+}
+
+function performMeleeAttack(tool) {
+  if (ui.attackCd > 0) return true;
+  const px = state.player.x + 17, py = state.player.y + 17;
+  const ang = faceCursorAngle();
+  const def = tool.def;
+  const range = Math.max(48, Number(def?.range) || 54);
+  const qMult = QUALITY_COMBAT_MULT[tool.entry?.quality || "Comum"] || 1.0;
+  const combLvl = getEffectiveSkill("combate");
+  const baseDmg = Math.max(5, Number(def?.damage) || 8);
+  const dmgType = def?.dmgType || "Corte";
+
+  let hitAny = false;
+  for (let i = activeHostiles.length - 1; i >= 0; i--) {
+    const h = activeHostiles[i];
+    const hx = h.x + h.w / 2, hy = h.y + h.h / 2;
+    const dist = Math.hypot(hx - px, hy - py);
+    if (dist > range + Math.max(h.w, h.h) * 0.45) continue;
+    const toH = Math.atan2(hy - py, hx - px);
+    let diff = Math.abs(((toH - ang + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+    if (diff <= 1.25 || dist < 34) {
+      const dmg = Math.round((baseDmg + combLvl * 1.3) * qMult);
+      damageHostile(h, dmg, dmgType, Math.cos(toH), Math.sin(toH), 190);
+      hitAny = true;
+    }
+  }
+  if (hitAny || tool.kind === "Lâmina" || tool.kind === "Arma") {
+    ui.attackCd = 0.30;
+    triggerToolSwing(tool.kind);
+    return true;
+  }
+  return false;
+}
+
+function fireRangedWeapon(tool) {
+  if (ui.attackCd > 0) return;
+  if (countAvailableItem("item_flecha", null) <= 0) {
+    showToast("Sem Flechas / Virotes na mochila!");
+    return;
+  }
+  consumeIngredients([{ itemId: "item_flecha", qty: 1 }], null);
+  const px = state.player.x + 17, py = state.player.y + 17;
+  const ang = faceCursorAngle();
+  const def = tool.def;
+  const qName = tool.entry?.quality || "Comum";
+  const qMult = QUALITY_COMBAT_MULT[qName] || 1.0;
+  const combLvl = getEffectiveSkill("combate");
+  const isBesta = tool.kind === "Besta";
+  const dmg = Math.round(((Number(def?.damage) || (isBesta ? 18 : 12)) + combLvl * 1.1) * qMult);
+  const maxDist = Math.round((Number(def?.range) || (isBesta ? 320 : 260)) * qMult);
+  const spd = isBesta ? 460 : 370;
+
+  projectiles.push({
+    x: px + Math.cos(ang) * 14, y: py + Math.sin(ang) * 14,
+    vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+    traveled: 0, maxDist, dmg,
+    dmgType: def?.dmgType || (isBesta ? "Impacto" : "Corte"),
+    isBesta
+  });
+  ui.attackCd = isBesta ? 0.55 : 0.36;
+  triggerToolSwing(tool.kind);
+}
+
+function damageHostile(h, rawDmg, dmgType, kbDirX, kbDirY, kbForce) {
+  const def = h.def;
+  const isWeak = def.weakness && def.weakness !== "Nenhuma" && def.weakness === dmgType;
+  let dmg = isWeak ? Math.round(rawDmg * 1.5) : rawDmg;
+  const dt = getDifficultyTier();
+  const armor = Math.round((Number(def.defense) || 0) * dt.mult);
+  dmg = Math.max(1, dmg - armor);
+  if (h.stunTimer > 0) dmg = Math.round(dmg * 1.25);
+
+  h.hp = (h.hp ?? h.scaledHp) - dmg;
+  h.hurtFlash = 0.16;
+  h.stealthed = false;
+  h.alerted = true;
+  const kbRes = Math.min(100, Math.max(0, Number(def.knockbackRes) || 0)) / 100;
+  h.kbVx = (kbDirX || 0) * kbForce * (1 - kbRes);
+  h.kbVy = (kbDirY || 0) * kbForce * (1 - kbRes);
+
+  const hx = h.x + h.w / 2, hy = h.y;
+  addFloatingText(hx, hy - 4, isWeak ? `${dmg}! (${dmgType})` : `-${dmg}`, isWeak ? "#ffd966" : "#fff");
+
+  if (h.hp <= 0) killHostile(h);
+}
+
+function killHostile(h) {
+  const idx = activeHostiles.indexOf(h);
+  if (idx >= 0) activeHostiles.splice(idx, 1);
+  const def = h.def, dt = getDifficultyTier();
+  const cx = h.x + h.w / 2, cy = h.y + h.h / 2;
+  (def.drops || []).forEach(d => {
+    if (Math.random() * 100 <= (d.chance ?? 100)) {
+      const min = Number(d.min) || 1, max = Math.max(min, Number(d.max) || min);
+      const qty = min + Math.floor(Math.random() * (max - min + 1));
+      spawnWorldDrop(d.itemId, qty, cx, cy);
+    }
+  });
+  const xp = Math.round((Number(def.xp) || 35) * dt.mult);
+  gainSkillXp("combate", xp);
+  addFloatingText(cx, cy - 10, `+${xp} XP`, "#8ae0a5");
+
+  // Progresso de desbloqueio dos Portões da Cyaneus em Nascens
+  state.nascensKills = state.nascensKills || { p1: 0, p2: 0 };
+  if (state.currentMapId === "nascens_p1") {
+    state.nascensKills.p1 = (state.nascensKills.p1 || 0) + 1;
+    if ((state.nascensAccess || 1) < 2 && state.nascensKills.p1 >= 3) {
+      state.nascensAccess = 2;
+      showToast("🔓 Portão da Cyaneus para o Perímetro 2 liberado!");
+    }
+  } else if (state.currentMapId === "nascens_p2") {
+    state.nascensKills.p2 = (state.nascensKills.p2 || 0) + 1;
+    if ((state.nascensAccess || 1) < 3 && state.nascensKills.p2 >= 4) {
+      state.nascensAccess = 3;
+      showToast("🔓 Portão da Cyaneus para o Perímetro 3 liberado!");
+    }
+  }
+  updateDevHostileCount();
+  saveGame();
+}
+
+function hurtPlayer(rawDmg, attacker) {
+  if (ui.godMode || ui.dodge.invuln > 0) return;
+  const px = state.player.x + 17, py = state.player.y + 17;
+
+  // Aparar (Parry / Antevisão Motora)
+  if (ui.blocking && ui.parryWindow > 0 && attacker) {
+    attacker.stunTimer = 1.3;
+    attacker.telegraph = 0;
+    attacker.atkCd = 1.6;
+    ui.parryWindow = 0;
+    gainSkillXp("tatica", 18);
+    addFloatingText(px, py - 18, "⚡ APAROU!", "#ffd966");
+    showToast("⚡ Antevisão Motora! Hostil atordoado para contra-ataque!");
+    return;
+  }
+
+  let dmg = Math.max(1, rawDmg - getPlayerDefenseTotal());
+  if (ui.blocking) {
+    const red = Math.min(0.80, 0.45 + getEffectiveSkill("tatica") * 0.01);
+    dmg = Math.max(1, Math.round(dmg * (1 - red)));
+    gainSkillXp("tatica", 6);
+    addFloatingText(px, py - 14, `🛡 -${dmg}`, "#9eb8d9");
+  } else {
+    addFloatingText(px, py - 14, `-${dmg}`, "#f26d6d");
+    if (attacker?.def?.statusEffect === "Sangramento" && Math.random() < 0.45) {
+      ui.bleedTimer = 4.0; ui.bleedTick = 1.0;
+      showToast("🩸 Sangramento aplicado!");
+    }
+  }
+  ui.playerHurtFlash = 0.25;
+  state.hp = Math.max(0, (state.hp ?? 100) - dmg);
+  updateHUD();
+  if (state.hp <= 0) triggerPlayerFaint();
+}
+
+function triggerPlayerFaint() {
+  activeHostiles = []; projectiles = []; ui.bleedTimer = 0; ui.blocking = false;
+  ensureSlotsArray();
+  const occupied = state.slots.map((s, i) => ({ s, i })).filter(x => x.s && x.s.kind === "item");
+  let lostTxt = "Nenhum item solto perdido.";
+  if (occupied.length > 0) {
+    const pick = occupied[Math.floor(Math.random() * occupied.length)];
+    const name = WORLD.items.find(i => i.id === pick.s.id)?.name || pick.s.id;
+    lostTxt = `Perdeu o slot: ${name} (x${pick.s.qty}).`;
+    state.slots[pick.i] = null;
+    renderHotbar();
+  }
+  if (Math.random() < 0.35 && !state.sequela) {
+    state.sequela = "Sobrecarga Residual (-15% energia até tratamento da Viridis)";
+  }
+  changeMap("alojamento", 4, 4);
+  advanceDay(`Você desmaiou em combate e foi resgatado para a enfermaria! ${lostTxt}`);
+}
+
+function updateCombatTimers(dt) {
+  if (ui.attackCd > 0) ui.attackCd = Math.max(0, ui.attackCd - dt);
+  if (ui.parryWindow > 0) ui.parryWindow = Math.max(0, ui.parryWindow - dt);
+  if (ui.playerHurtFlash > 0) ui.playerHurtFlash = Math.max(0, ui.playerHurtFlash - dt);
+  if (ui.dodge.cd > 0) ui.dodge.cd = Math.max(0, ui.dodge.cd - dt);
+  if (ui.dodge.invuln > 0) ui.dodge.invuln = Math.max(0, ui.dodge.invuln - dt);
+  if (ui.dodge.active) {
+    ui.dodge.timer -= dt;
+    if (ui.dodge.timer <= 0) ui.dodge.active = false;
+  }
+  ui.dodge.trail.forEach(t => t.life -= dt);
+  ui.dodge.trail = ui.dodge.trail.filter(t => t.life > 0);
+
+  // Sangramento
+  if (ui.bleedTimer > 0) {
+    ui.bleedTimer -= dt;
+    ui.bleedTick -= dt;
+    if (ui.bleedTick <= 0 && !ui.godMode) {
+      ui.bleedTick = 1.0;
+      state.hp = Math.max(1, (state.hp ?? 100) - 3);
+      addFloatingText(state.player.x + 17, state.player.y - 6, "🩸 -3", "#f26d6d");
+      updateHUD();
+    }
+    if (ui.bleedTimer <= 0) updateHUD();
+  }
+
+  // Sobrecarga do Sentido
+  if (ui.senseLocked > 0) {
+    ui.senseLocked = Math.max(0, ui.senseLocked - dt);
+    ui.senseOverload = Math.max(0, ui.senseOverload - 18 * dt);
+    updateHUD();
+  } else if (ui.sense) {
+    const px = state.player.x + 17, py = state.player.y + 17;
+    let loadRate = 3;
+    for (const h of activeHostiles) {
+      const dist = Math.hypot(px - (h.x + h.w / 2), py - (h.y + h.h / 2));
+      if (dist <= getHostileDetectRadius(h.def.bioSignature)) {
+        loadRate += (Number(h.def.bioSignature) || 3) * (h.def.archetype === "Titã" ? 5.5 : 2.2);
+      }
+    }
+    if (state.equipped?.botas === "eq_botas_isolantes") loadRate *= 0.75;
+    ui.senseOverload = Math.min(100, ui.senseOverload + loadRate * dt);
+    if (ui.senseOverload >= 100) {
+      ui.senseLocked = 5.0;
+      ui.sense = false;
+      showToast("⚠ Sobrecarga do Sentido! Travado por 5 segundos.");
+    }
+    updateHUD();
+  } else if (ui.senseOverload > 0) {
+    ui.senseOverload = Math.max(0, ui.senseOverload - 22 * dt);
+    updateHUD();
+  }
+
+  // Textos flutuantes
+  floatingTexts.forEach(ft => { ft.y += ft.vy * dt; ft.life -= dt; });
+  floatingTexts = floatingTexts.filter(ft => ft.life > 0);
+}
+
+function updateProjectiles(dt) {
+  const map = getCurrentMap();
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles[i];
+    const stepX = p.vx * dt, stepY = p.vy * dt;
+    p.x += stepX; p.y += stepY;
+    p.traveled += Math.hypot(stepX, stepY);
+    if (p.traveled >= p.maxDist || isTileBlocked(map, Math.floor(p.x / 40), Math.floor(p.y / 40))) {
+      projectiles.splice(i, 1); continue;
+    }
+    for (let j = activeHostiles.length - 1; j >= 0; j--) {
+      const h = activeHostiles[j];
+      if (p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y && p.y <= h.y + h.h) {
+        const len = Math.hypot(p.vx, p.vy) || 1;
+        damageHostile(h, p.dmg, p.dmgType, p.vx / len, p.vy / len, p.isBesta ? 160 : 95);
+        projectiles.splice(i, 1);
+        break;
+      }
+    }
+  }
+}
+
 function updateHostiles(dt) {
   const map = getCurrentMap(), px = state.player.x + 17, py = state.player.y + 17;
+  const dtTier = getDifficultyTier();
+  const titans = activeHostiles.filter(t => t.def.fieldDominance);
+
   for (const h of activeHostiles) {
     const def = h.def, cx = h.x + h.w / 2, cy = h.y + h.h / 2;
+    if (h.hp === undefined) h.hp = h.scaledHp || Math.round((def.hp || 50) * dtTier.mult);
+    if (h.hurtFlash > 0) h.hurtFlash = Math.max(0, h.hurtFlash - dt);
+    if (h.atkCd > 0) h.atkCd = Math.max(0, h.atkCd - dt);
+
+    // Knockback physics
+    if (Math.hypot(h.kbVx || 0, h.kbVy || 0) > 6) {
+      const nx = h.x + h.kbVx * dt, ny = h.y + h.kbVy * dt;
+      if (!isTileBlocked(map, Math.floor((nx + h.w / 2) / 40), Math.floor((h.y + h.h * 0.8) / 40))) h.x = nx;
+      if (!isTileBlocked(map, Math.floor((h.x + h.w / 2) / 40), Math.floor((ny + h.h * 0.8) / 40))) h.y = ny;
+      h.kbVx *= Math.pow(0.05, dt); h.kbVy *= Math.pow(0.05, dt);
+    }
+
+    if (h.stunTimer > 0) {
+      h.stunTimer = Math.max(0, h.stunTimer - dt);
+      h.moving = false; continue;
+    }
+
     const dx = px - cx, dy = py - cy, dist = Math.hypot(dx, dy);
-    const aggroRange = def.ai === "Emboscador / Furtivo" ? 130 : 280;
-    const stopDist = def.ai === "À Distância" ? 140 : 28;
-    if (dist < aggroRange) h.alerted = true;
-    else if (dist > aggroRange * 1.45) h.alerted = false;
+    const isStalker = def.archetype === "Espreitador";
+    const isTitan = def.archetype === "Titã";
+    const dominated = !isTitan && !isStalker && titans.some(t => Math.hypot((t.x + t.w / 2) - cx, (t.y + t.h / 2) - cy) <= 150);
+    h.dominated = dominated;
+
+    const aggroRange = isStalker ? 115 : dominated ? 340 : 260;
+    if (dist < aggroRange) { h.alerted = true; h.stealthed = false; }
+    else if (dist > aggroRange * 1.55) { h.alerted = false; if (isStalker) h.stealthed = true; }
+
+    // Telegraph & Ataque
+    if (h.telegraph > 0) {
+      h.telegraph -= dt;
+      h.moving = false;
+      if (h.telegraph <= 0) {
+        const reach = isTitan ? 78 : isStalker ? 58 : 44;
+        if (dist <= reach) {
+          const dmg = Math.round((Number(def.damage) || 12) * dtTier.mult * (dominated ? 1.15 : 1));
+          hurtPlayer(dmg, h);
+        }
+        h.atkCd = isTitan ? 1.8 : isStalker ? 1.3 : 1.05;
+      }
+      continue;
+    }
+
+    const atkRange = isTitan ? 64 : isStalker ? 52 : 38;
+    if (h.alerted && dist <= atkRange && (h.atkCd || 0) <= 0) {
+      h.telegraph = isTitan ? 0.68 : isStalker ? 0.36 : 0.32;
+      h.moving = false;
+      continue;
+    }
 
     let mvX = 0, mvY = 0;
-    if (h.alerted && dist > stopDist) {
-      const spd = (Number(def.speed) || 3) * 26 * dt;
-      mvX = (dx / dist) * spd;
-      mvY = (dy / dist) * spd;
-    } else if (h.alerted && def.ai === "À Distância" && dist < 95) {
-      const spd = (Number(def.speed) || 3) * 20 * dt;
-      mvX = -(dx / dist) * spd;
-      mvY = -(dy / dist) * spd;
+    if (h.alerted && dist > atkRange * 0.75) {
+      const spdMult = (dominated ? 1.32 : 1.0) * (def.frenzy && h.hp < h.scaledHp * 0.35 ? 1.25 : 1.0);
+      const spd = (Number(def.speed) || 3) * 28 * spdMult * dt;
+      mvX = (dx / dist) * spd; mvY = (dy / dist) * spd;
     }
 
     if (mvX !== 0 || mvY !== 0) {
       const nx = h.x + mvX, ny = h.y + mvY;
-      const canX = !isTileBlocked(map, Math.floor((nx + h.w / 2) / 40), Math.floor((h.y + h.h * 0.8) / 40));
-      const canY = !isTileBlocked(map, Math.floor((h.x + h.w / 2) / 40), Math.floor((ny + h.h * 0.8) / 40));
-      if (canX) h.x = nx;
-      if (canY) h.y = ny;
+      if (!isTileBlocked(map, Math.floor((nx + h.w / 2) / 40), Math.floor((h.y + h.h * 0.8) / 40))) h.x = nx;
+      if (!isTileBlocked(map, Math.floor((h.x + h.w / 2) / 40), Math.floor((ny + h.h * 0.8) / 40))) h.y = ny;
       h.dir = Math.abs(mvX) > Math.abs(mvY) ? (mvX < 0 ? 1 : 2) : (mvY < 0 ? 3 : 0);
       h.moving = true;
       h.frame = Math.floor(ui.pulse * 2.5) % 4;
     } else {
-      h.moving = false;
-      h.frame = 0;
+      h.moving = false; h.frame = 0;
     }
   }
 }
+
+function spawnNascensPerimeterHostiles(map) {
+  if (!map || !map.id.startsWith("nascens_p")) return;
+  const cols = map.cols || 26, rows = map.rows || 16, dt = getDifficultyTier();
+  const swarms = WORLD.creatures.filter(c => c.archetype === "Enxame");
+  const stalkers = WORLD.creatures.filter(c => c.archetype === "Espreitador");
+  const swDef = swarms[0] || FALLBACK_CREATURES[0];
+  const stDef = stalkers[0] || FALLBACK_CREATURES[1];
+
+  const plan = map.id === "nascens_p1"
+    ? [{ def: swDef, n: 3 }]
+    : map.id === "nascens_p2"
+      ? [{ def: swDef, n: 3 }, { def: stDef, n: 2 }]
+      : [{ def: swDef, n: 4 }, { def: stDef, n: 3 }];
+
+  plan.forEach(({ def, n }) => {
+    for (let i = 0; i < n; i++) {
+      const sx = (5 + Math.floor(Math.random() * (cols - 9))) * 40;
+      const sy = (3 + Math.floor(Math.random() * (rows - 6))) * 40;
+      const maxHp = Math.round((def.hp || 50) * dt.mult);
+      activeHostiles.push({
+        uid: `nas_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        def, x: sx, y: sy, w: def.w || 36, h: def.h || 36,
+        dir: 0, frame: 0, moving: false, alerted: false,
+        stealthed: def.archetype === "Espreitador",
+        scaledHp: maxHp, hp: maxHp, stunTimer: 0, telegraph: 0, atkCd: 0, hurtFlash: 0, kbVx: 0, kbVy: 0
+      });
+    }
+  });
+}
+
+function devGiveCombatKit() {
+  state.bagSize = Math.max(state.bagSize || 9, 27);
+  [["eq_lamina_treino", "Boa"], ["eq_arco_treino", "Superior"], ["eq_besta_leve", "Obra-Prima"], ["eq_botas_isolantes", "Comum"]].forEach(([id, q]) => {
+    if (!state.slots.some(s => s && s.kind === "equip" && s.id === id)) addEquipToInventory(id, q);
+  });
+  addItemToInventory("item_flecha", 40);
+  saveGame(); refreshDevPanel();
+  showToast("⚔ Kit Combate (Lâmina, Arco Superior, Besta Obra-Prima, 40 Flechas, Botas) adicionado!");
+}
+function devUnlockNascensAll() {
+  state.nascensAccess = 3;
+  saveGame(); showToast("🔓 Todos os 3 Perímetros Horizontais de Nascens liberados!");
+}
+
 
 // ==================== MODO DESENVOLVEDOR ====================
 function toggleDevPanel(force = null) {
@@ -3000,7 +3696,7 @@ function consumeIngredients(ings, benchKey = null) {
 function grantRecipeOutput(rec, quality = "Comum") {
   const qty = Number(rec.outQty) || 1;
   if (rec.outKind === "equip") {
-    if (!addEquipToInventory(rec.outId)) showToast("Inventário cheio para receber o equipamento!");
+    if (!addEquipToInventory(rec.outId, quality)) showToast("Inventário cheio para receber o equipamento!");
   } else if (rec.outKind === "furn") {
     if (!addFurnToInventory(rec.outId, qty)) showToast("Inventário cheio para receber a mobília!");
   } else {
@@ -3530,6 +4226,239 @@ function devGiveBlock2Kit() {
   showToast("✔ Kit Bloco 2 (Bancadas, Processadores e Materiais) adicionado!");
 }
 
+
+// ==================== SISTEMA DE PECUÁRIA (ABRIGOS, FOME 14D & ABATE PROPORCIONAL) ====================
+const FEED_ITEM_IDS = ["item_aveia", "item_cevada", "item_centeio"];
+
+function getAnimalDef(animalId) {
+  return (WORLD.animals || FALLBACK_ANIMALS).find(a => a.id === animalId) || FALLBACK_ANIMALS[0];
+}
+function getOrCreateShelterData(key) {
+  state.livestock = state.livestock || {};
+  if (!state.livestock[key]) state.livestock[key] = { sheltered: false, feedStock: 0, capacity: 4, animals: [] };
+  return state.livestock[key];
+}
+function getAnimalMeatYield(def, level) {
+  const base = Number(def?.meatBaseQty) || 3;
+  const per = Number(def?.meatPerLevel) || 1;
+  return base + Math.max(0, (Number(level) || 1) - 1) * per;
+}
+
+function openLivestockModal(furnEntry, def) {
+  const map = getCurrentMap();
+  const key = getChestKey(map.id, furnEntry.x, furnEntry.y);
+  const speciesId = def.param || "animal_galinha";
+  closeModals();
+  ui.activeShelterKey = key;
+  ui.activeShelterSpeciesId = speciesId;
+  ui.modal = "modal-livestock";
+  getOrCreateShelterData(key);
+  document.getElementById("ls-title").innerText = def.name || "Abrigo de Pecuária";
+  renderLivestockModal();
+  document.getElementById("modal-livestock").style.display = "block";
+}
+
+function toggleCurrentShelterDoor() {
+  if (!ui.activeShelterKey) return;
+  const sh = getOrCreateShelterData(ui.activeShelterKey);
+  sh.sheltered = !sh.sheltered;
+  saveGame(); renderLivestockModal();
+  showToast(sh.sheltered ? "🛡 Animais recolhidos (protegidos do Vento Leste)." : "🚪 Porta aberta para pastagem.");
+}
+
+function depositFeedToShelter(itemId, qty) {
+  if (!ui.activeShelterKey) return;
+  const have = countAvailableItem(itemId, null);
+  const take = Math.min(qty, have);
+  if (take <= 0) { showToast("Você não tem este grão na mochila!"); return; }
+  consumeIngredients([{ itemId, qty: take }], null);
+  const sh = getOrCreateShelterData(ui.activeShelterKey);
+  sh.feedStock = (sh.feedStock || 0) + take;
+  saveGame(); renderLivestockModal();
+  showToast(`🌾 +${take} ração colocada no cocho (Total: ${sh.feedStock}).`);
+}
+
+function buyAnimalForCurrentShelter() {
+  if (!ui.activeShelterKey) return;
+  const sh = getOrCreateShelterData(ui.activeShelterKey);
+  const def = getAnimalDef(ui.activeShelterSpeciesId);
+  if ((sh.animals || []).length >= (sh.capacity || 4)) { showToast("Este abrigo já está na capacidade máxima!"); return; }
+  if (state.coins < def.buyPrice) { showToast(`Moedas insuficientes! Precisa de ${def.buyPrice} moedas.`); return; }
+  state.coins -= def.buyPrice;
+  const num = sh.animals.length + 1;
+  sh.animals.push({
+    uid: "an_" + Date.now() + "_" + num,
+    animalId: def.id,
+    name: `${def.name.split(" ")[0]} #${num}`,
+    level: 1,
+    fedDays: 0,
+    daysHungry: 0,
+    prodTimer: 0,
+    readyProd: false,
+    pettedToday: false
+  });
+  saveGame(); updateHUD(); renderLivestockModal();
+  showToast(`✔ Comprou ${def.name} por ${def.buyPrice} moedas!`);
+}
+
+function petAnimalInShelter(uid) {
+  const sh = getOrCreateShelterData(ui.activeShelterKey);
+  const a = (sh.animals || []).find(x => x.uid === uid); if (!a) return;
+  if (a.pettedToday) { showToast(`${a.name} já recebeu carinho hoje.`); return; }
+  const def = getAnimalDef(a.animalId);
+  a.pettedToday = true;
+  gainSkillXp("biologia", Math.max(5, Math.round((def.xp || 15) * 0.5)));
+  saveGame(); renderLivestockModal();
+  showToast(`❤ ${a.name} ficou mais saudável e dócil!`);
+}
+
+function collectAnimalProduct(uid) {
+  const sh = getOrCreateShelterData(ui.activeShelterKey);
+  const a = (sh.animals || []).find(x => x.uid === uid); if (!a || !a.readyProd) return;
+  const def = getAnimalDef(a.animalId);
+  const got = [];
+  if (def.productItemId) {
+    if (!addItemToInventory(def.productItemId, 1)) spawnWorldDrop(def.productItemId, 1, state.player.x + 17, state.player.y + 17);
+    got.push(WORLD.items.find(i => i.id === def.productItemId)?.name || def.productItemId);
+  }
+  if (def.secondaryProductId) {
+    if (!addItemToInventory(def.secondaryProductId, 1)) spawnWorldDrop(def.secondaryProductId, 1, state.player.x + 17, state.player.y + 17);
+    got.push(WORLD.items.find(i => i.id === def.secondaryProductId)?.name || def.secondaryProductId);
+  }
+  a.readyProd = false;
+  a.prodTimer = 0;
+  gainSkillXp("biologia", def.xp || 15);
+  saveGame(); renderLivestockModal();
+  showToast(`🧺 Coletou de ${a.name}: ${got.join(" + ")}`);
+}
+
+function slaughterAnimalInShelter(uid) {
+  const sh = getOrCreateShelterData(ui.activeShelterKey);
+  const idx = (sh.animals || []).findIndex(x => x.uid === uid); if (idx < 0) return;
+  const a = sh.animals[idx], def = getAnimalDef(a.animalId);
+  const qty = getAnimalMeatYield(def, a.level);
+  const meatName = WORLD.items.find(i => i.id === def.meatItemId)?.name || def.meatItemId;
+  if (!confirm(`Abater ${a.name} (Nv.${a.level})?\n\nVocê receberá ${qty}× ${meatName}. Esta ação não pode ser desfeita.`)) return;
+  sh.animals.splice(idx, 1);
+  if (def.meatItemId) {
+    if (!addItemToInventory(def.meatItemId, qty)) spawnWorldDrop(def.meatItemId, qty, state.player.x + 17, state.player.y + 17);
+  }
+  gainSkillXp("oficio", 15 + a.level * 5);
+  saveGame(); renderLivestockModal();
+  showToast(`🔪 Abate concluído: +${qty} ${meatName}`);
+}
+
+function renderLivestockModal() {
+  if (!ui.activeShelterKey) return;
+  const sh = getOrCreateShelterData(ui.activeShelterKey);
+  const def = getAnimalDef(ui.activeShelterSpeciesId);
+  document.getElementById("ls-cap-pill").innerText = `${sh.animals.length}/${sh.capacity || 4} • ${def.name}`;
+  const doorBtn = document.getElementById("btn-ls-door");
+  doorBtn.innerText = sh.sheltered ? "🛡 Recolhido (Vento Leste OK)" : "🚪 Porta Aberta";
+  doorBtn.classList.toggle("primary", !!sh.sheltered);
+  const buyBtn = document.getElementById("btn-ls-buy");
+  buyBtn.innerText = `+ Comprar ${def.name.split(" ")[0]} (${def.buyPrice}m)`;
+  buyBtn.disabled = sh.animals.length >= (sh.capacity || 4);
+
+  // Cocho de ração
+  const feedBtns = FEED_ITEM_IDS.map(fid => {
+    const nm = WORLD.items.find(i => i.id === fid)?.name || fid;
+    const have = countAvailableItem(fid, null);
+    return `<button class="small" ${have > 0 ? '' : 'disabled'} onclick="depositFeedToShelter('${fid}', 5)">+${Math.min(5, have || 5)} ${nm} (${have})</button>`;
+  }).join(" ");
+  document.getElementById("ls-feed-bar").innerHTML = `
+    <div><strong>🌾 Cocho de Ração:</strong> <span style="color:${sh.feedStock > 0 ? '#9ad4af' : '#f0887a'}; font-weight:bold;">${sh.feedStock || 0} porções</span> (consome 1 por animal/dia)</div>
+    <div style="display:flex; gap:5px; flex-wrap:wrap;">${feedBtns}</div>
+  `;
+
+  // Lista de animais
+  document.getElementById("ls-animals-list").innerHTML = sh.animals.map(a => {
+    const ad = getAnimalDef(a.animalId);
+    const meatQty = getAnimalMeatYield(ad, a.level);
+    const meatName = WORLD.items.find(i => i.id === ad.meatItemId)?.name || "Carne";
+    const starveMax = ad.starveDaysToDie || 14;
+    const hungerTxt = a.daysHungry > 0
+      ? `<span style="color:${a.daysHungry >= 10 ? '#f07c74' : '#e6be5a'};">⚠ Sem comer: ${a.daysHungry}/${starveMax}d</span>`
+      : `<span style="color:#8ae0a5;">✔ Alimentado</span>`;
+    const lvlTxt = a.level >= (ad.maxLevel || 5)
+      ? `Nv.${a.level} (MÁX)`
+      : `Nv.${a.level}/${ad.maxLevel || 5} (${a.fedDays}/${ad.daysPerLevel || 5}d)`;
+    return `<div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <strong style="color:#c7a97b;">${a.name}</strong>
+        <span style="font-size:10px; color:#9eb8ad;">${lvlTxt}</span>
+      </div>
+      <div style="font-size:11px; margin-bottom:6px;">${hungerTxt} • ${a.readyProd ? '<strong style="color:#8ae0a5;">★ Produto pronto!</strong>' : `Próx. coleta: ${Math.max(1, (ad.produceEveryDays||1) - (a.prodTimer||0))}d`}</div>
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button class="small" ${a.pettedToday ? 'disabled' : ''} onclick="petAnimalInShelter('${a.uid}')">${a.pettedToday ? '❤ Carinho OK' : '❤ Carinho'}</button>
+        <button class="small ${a.readyProd ? 'primary' : ''}" ${a.readyProd ? '' : 'disabled'} onclick="collectAnimalProduct('${a.uid}')">🧺 Coletar</button>
+        <button class="small" style="border-color:#783c38; color:#f0b8b4;" onclick="slaughterAnimalInShelter('${a.uid}')" title="Abate permanente por ${meatQty}× ${meatName}">🔪 Abater (+${meatQty})</button>
+      </div>
+    </div>`;
+  }).join("") || `<div style="grid-column:span 2; font-size:12px; color:#8f9a92; padding:12px;">Nenhum animal neste abrigo ainda. Clique em "+ Comprar" acima e abasteça o cocho com Aveia, Cevada ou Centeio.</div>`;
+}
+
+function advanceLivestockOnNewDay() {
+  if (!state.livestock) return "";
+  let deaths = 0, starvingWarn = 0;
+  const isVentoLeste = state.weather === "Vento Leste";
+  Object.values(state.livestock).forEach(sh => {
+    const survivors = [];
+    for (const a of (sh.animals || [])) {
+      const def = getAnimalDef(a.animalId);
+      const starveLimit = def.starveDaysToDie || 14;
+      if ((sh.feedStock || 0) > 0) {
+        sh.feedStock--;
+        a.daysHungry = 0;
+        const gain = a.pettedToday ? 2 : 1;
+        a.fedDays = (a.fedDays || 0) + gain;
+        const reqDays = def.daysPerLevel || 5;
+        if (a.level < (def.maxLevel || 5) && a.fedDays >= reqDays) {
+          a.fedDays -= reqDays;
+          a.level++;
+        }
+        if (!(isVentoLeste && !sh.sheltered)) {
+          a.prodTimer = (a.prodTimer || 0) + 1;
+          if (a.prodTimer >= (def.produceEveryDays || 1)) a.readyProd = true;
+        }
+      } else {
+        a.daysHungry = (a.daysHungry || 0) + 1;
+        if (a.daysHungry >= starveLimit) { deaths++; continue; }
+        if (a.daysHungry >= Math.max(1, starveLimit - 4)) starvingWarn++;
+      }
+      a.pettedToday = false;
+      survivors.push(a);
+    }
+    sh.animals = survivors;
+  });
+  const notes = [];
+  if (deaths > 0) notes.push(`☠ ${deaths} animal(is) morreram após 14 dias sem alimento!`);
+  if (starvingWarn > 0) notes.push(`⚠ ${starvingWarn} animal(is) estão em fome crítica — abasteça o cocho!`);
+  return notes.join(" ");
+}
+
+function devAdvanceDays(n) {
+  let lastReport = "";
+  for (let i = 0; i < n; i++) {
+    state.day++; state.totalDays = (state.totalDays || 1) + 1; state.talkedToday = {};
+    if (state.day > 28) { state.day = 1; state.seasonIdx++; if (state.seasonIdx > 3) { state.seasonIdx = 0; state.year++; state.age++; } }
+    advanceCropsOnNewDay();
+    const r = advanceLivestockOnNewDay();
+    if (r) lastReport = r;
+  }
+  state.minutes = 7 * 60; state.hp = state.maxHp || 100; state.energy = state.maxEnergy || 100; state.exhausted = false;
+  saveGame(); updateHUD();
+  openSystemDialogue("Modo Dev", `+${n} Dias`, `Avançou ${n} dias.${lastReport ? " " + lastReport : ""}`);
+}
+
+function devGiveLivestockKit() {
+  state.bagSize = 36; state.coins = Math.max(state.coins, 2500);
+  ["mob_galinheiro", "mob_aprisco", "mob_curral"].forEach(id => addFurnToInventory(id, 1));
+  [["item_aveia", 30], ["item_centeio", 30], ["item_batata", 10], ["item_alho_poro", 10]].forEach(([id, q]) => addItemToInventory(id, q));
+  saveGame(); updateHUD(); refreshDevPanel();
+  showToast("🐾 Kit Pecuária (Galinheiro, Aprisco, Curral + Grãos) adicionado!");
+}
+
 function devToggleGod() { ui.godMode = document.getElementById("dev-god").checked; document.getElementById("dev-god-badge").style.display = ui.godMode ? "inline-block" : "none"; }
 function devSetBagSize(val) {
   state.bagSize = Number(val) || 9;
@@ -3576,7 +4505,7 @@ function devSpawnHostile() {
     activeHostiles.push({
       uid: "h_" + Date.now() + "_" + i, def, x: sx, y: sy,
       w: def.w || 36, h: def.h || 36, dir: 0, frame: 0, moving: false, alerted: false,
-      scaledHp: Math.round((def.hp || 50) * dt.mult)
+      scaledHp: Math.round((def.hp || 50) * dt.mult), hp: Math.round((def.hp || 50) * dt.mult), stealthed: def.archetype === "Espreitador", stunTimer: 0, telegraph: 0, atkCd: 0, hurtFlash: 0, kbVx: 0, kbVy: 0
     });
     spawned++;
   }
@@ -3697,21 +4626,60 @@ function draw() {
     ctx.fillStyle = "#d9c39c"; ctx.font = "10px sans-serif"; ctx.fillText(d.label, d.x * 40 + 2, d.y * 40 - 4);
   });
 
-  // Solo arado e regado (Enxada & Regador)
+  // Solo arado, regado e culturas em crescimento
   const mapSoil = state.tilledSoil?.[map.id] || {};
   Object.entries(mapSoil).forEach(([k, tile]) => {
     const [sx, sy] = k.split(",").map(Number);
+    const x0 = sx * 40, y0 = sy * 40;
     ctx.fillStyle = tile.watered ? "#261b12" : "#423123";
-    ctx.fillRect(sx * 40 + 2, sy * 40 + 2, 36, 36);
+    ctx.fillRect(x0 + 2, y0 + 2, 36, 36);
     ctx.fillStyle = tile.watered ? "#1a120c" : "#2e2117";
-    for (let row = 6; row <= 32; row += 8) ctx.fillRect(sx * 40 + 5, sy * 40 + row, 30, 3);
+    for (let row = 6; row <= 32; row += 8) ctx.fillRect(x0 + 5, y0 + row, 30, 3);
     ctx.strokeStyle = tile.watered ? "rgba(110, 175, 210, 0.35)" : "rgba(199, 169, 123, 0.22)";
-    ctx.strokeRect(sx * 40 + 2.5, sy * 40 + 2.5, 35, 35);
+    ctx.strokeRect(x0 + 2.5, y0 + 2.5, 35, 35);
+
+    if (tile.crop) {
+      const c = tile.crop, def = getCropById(c.cropId);
+      const ratio = def ? Math.min(1, (c.daysGrown || 0) / Math.max(1, def.growDays)) : 0;
+      const stage = c.ready ? 3 : ratio >= 0.6 ? 2 : ratio >= 0.25 ? 1 : 0;
+      const cImg = def?.sprite ? spriteCache[def.sprite] : null;
+      if (cImg && cImg.complete && cImg.naturalWidth > 0 && !c.wilted) {
+        const fw = cImg.width / 4;
+        ctx.drawImage(cImg, stage * fw, 0, fw, cImg.height, x0, y0, 40, 40);
+      } else if (c.wilted) {
+        ctx.fillStyle = "#5c4a38";
+        ctx.fillRect(x0 + 14, y0 + 18, 12, 12);
+        ctx.fillStyle = "#3b2f24";
+        ctx.fillRect(x0 + 17, y0 + 12, 6, 8);
+      } else if (stage === 0) {
+        ctx.fillStyle = "#c7b287";
+        ctx.fillRect(x0 + 12, y0 + 16, 4, 4); ctx.fillRect(x0 + 24, y0 + 20, 4, 4); ctx.fillRect(x0 + 18, y0 + 25, 4, 4);
+      } else if (stage === 1) {
+        ctx.fillStyle = "#4d8a52";
+        ctx.fillRect(x0 + 18, y0 + 18, 4, 12);
+        ctx.fillRect(x0 + 13, y0 + 16, 6, 4); ctx.fillRect(x0 + 21, y0 + 18, 6, 4);
+      } else if (stage === 2) {
+        ctx.fillStyle = "#3e7a46";
+        ctx.fillRect(x0 + 12, y0 + 14, 16, 16);
+        ctx.fillStyle = "#5ea366";
+        ctx.fillRect(x0 + 14, y0 + 10, 12, 10);
+      } else {
+        const col = def?.color || "#78c27a";
+        const sway = Math.sin(ui.pulse * 1.4 + sx) * 1.5;
+        ctx.fillStyle = "#386b3e";
+        ctx.fillRect(x0 + 10, y0 + 14, 20, 18);
+        ctx.fillStyle = col;
+        ctx.fillRect(x0 + 12 + sway, y0 + 8, 16, 14);
+        ctx.fillStyle = "#f2e7b1";
+        ctx.fillRect(x0 + 18 + sway, y0 + 5, 4, 4);
+      }
+    }
   });
 
-  // Destaque sutil do quadradinho alvo quando segurando Enxada ou Regador
+  // Destaque sutil do quadradinho alvo quando segurando Enxada, Regador, Foice ou Semente
   const heldTool = getActiveHotbarToolInfo();
-  if (!ui.furnMode && !ui.modal && !ui.dialogueOpen && (heldTool.kind === "Enxada" || heldTool.kind === "Regador")) {
+  const isHoldingSeed = heldTool.kind === "Item" && heldTool.def?.category === "Semente / Muda";
+  if (!ui.furnMode && !ui.modal && !ui.dialogueOpen && (heldTool.kind === "Enxada" || heldTool.kind === "Regador" || heldTool.kind === "Foice" || isHoldingSeed)) {
     const [ftx, fty] = getFacingTile();
     ctx.strokeStyle = heldTool.kind === "Regador" ? "rgba(120, 200, 235, 0.7)" : "rgba(215, 185, 130, 0.7)";
     ctx.lineWidth = 1.5;
@@ -3773,6 +4741,24 @@ function draw() {
         }
       }
     }
+    if (def?.category === "Abrigo de Pecuária") {
+      const sKey = getChestKey(map.id, f.x, f.y);
+      const sh = state.livestock?.[sKey];
+      if (sh && (sh.animals || []).length > 0) {
+        const hasReady = sh.animals.some(a => a.readyProd);
+        const hasStarving = sh.animals.some(a => (a.daysHungry || 0) >= 10);
+        const bob = Math.sin(ui.pulse * 2.2) * 3;
+        if (hasStarving) {
+          ctx.fillStyle = "#6e2420"; ctx.fillRect(f.x * 40 + 8, f.y * 40 - 24 + bob, 24, 16);
+          ctx.strokeStyle = "#f07c74"; ctx.strokeRect(f.x * 40 + 8, f.y * 40 - 24 + bob, 24, 16);
+          ctx.fillStyle = "#fff"; ctx.font = "bold 10px sans-serif"; ctx.fillText("⚠", f.x * 40 + 15, f.y * 40 - 12 + bob);
+        } else if (hasReady) {
+          ctx.fillStyle = "#2b4d38"; ctx.fillRect(f.x * 40 + 8, f.y * 40 - 24 + bob, 24, 16);
+          ctx.strokeStyle = "#8ae0a5"; ctx.strokeRect(f.x * 40 + 8, f.y * 40 - 24 + bob, 24, 16);
+          ctx.fillStyle = "#e8fff0"; ctx.font = "bold 10px sans-serif"; ctx.fillText("★", f.x * 40 + 15, f.y * 40 - 12 + bob);
+        }
+      }
+    }
   });
 
   if (ui.furnMode) {
@@ -3815,29 +4801,78 @@ function draw() {
     }
   }
 
+  // Rastro da Esquiva
+  ui.dodge.trail.forEach(t => {
+    ctx.fillStyle = `rgba(199, 169, 123, ${(t.life / 0.22) * 0.35})`;
+    ctx.fillRect(t.x + 6, t.y + 4, 22, 26);
+  });
+
   const sashInfo = getSashAppearance();
   const pDir = ui.swing.active ? ui.swing.dir : state.player.dir;
   if (ui.swing.active && pDir === 3) drawToolSwing(ctx, state.player.x, state.player.y, 34, pDir, ui.swing.timer / ui.swing.duration, ui.swing.toolKind);
+  ctx.save();
+  if (ui.playerHurtFlash > 0) ctx.globalAlpha = 0.65;
   drawPaperDoll(ctx, { ...WORLD.protagonist, sashColor: sashInfo.color || WORLD.protagonist.sashColor }, state.player.x, state.player.y, 34, pDir, state.player.frame, state.player.moving, ui.pulse, sashInfo.isCivil);
+  ctx.restore();
   if (ui.swing.active && pDir !== 3) drawToolSwing(ctx, state.player.x, state.player.y, 34, pDir, ui.swing.timer / ui.swing.duration, ui.swing.toolKind);
+  if (ui.blocking) {
+    ctx.strokeStyle = ui.parryWindow > 0 ? "#ffd966" : "#8eb8d9";
+    ctx.lineWidth = ui.parryWindow > 0 ? 3 : 2;
+    ctx.beginPath(); ctx.arc(state.player.x + 17, state.player.y + 18, 21, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 1;
+  }
 
-  // Hostis ativos no mapa (spawnados via Dev ou futuros Setores)
+  // Hostis ativos no mapa (IA, camuflagem, telegraph, HP e atordoamento)
   for (const h of activeHostiles) {
     const def = h.def, img = def.sprite ? spriteCache[def.sprite] : null;
     const breathY = h.moving ? 0 : (Math.sin(ui.pulse * 1.1 + h.x) > 0.35 ? 1 : 0);
+    ctx.save();
+    if (h.stealthed) ctx.globalAlpha = 0.16;
     if (img && img.complete && img.naturalWidth > 0) {
       const fw = img.width / 4, fh = img.height / 4;
       ctx.drawImage(img, h.frame * fw, h.dir * fh, fw, fh, h.x, h.y + breathY, h.w, h.h);
     } else {
-      ctx.fillStyle = def.color || "#7d3c3c";
+      ctx.fillStyle = h.hurtFlash > 0 ? "#ffffff" : (def.color || "#7d3c3c");
       ctx.fillRect(h.x, h.y + breathY, h.w, h.h);
-      ctx.strokeStyle = def.archetype === "Titã" ? "#ff7b6b" : "#e3a196";
-      ctx.lineWidth = def.archetype === "Titã" ? 2 : 1;
+      ctx.strokeStyle = h.telegraph > 0 ? "#ffd966" : h.dominated ? "#ff5247" : def.archetype === "Titã" ? "#ff7b6b" : "#e3a196";
+      ctx.lineWidth = (h.telegraph > 0 || def.archetype === "Titã") ? 2.5 : 1;
       ctx.strokeRect(h.x, h.y + breathY, h.w, h.h);
       ctx.lineWidth = 1;
     }
-    ctx.fillStyle = "#f5d4cf"; ctx.font = "10px sans-serif";
-    ctx.fillText(`${def.name} (${def.archetype})`, h.x - 4, h.y - 4);
+    if (h.telegraph > 0) {
+      ctx.strokeStyle = "rgba(255, 210, 80, 0.85)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(h.x + h.w / 2, h.y + h.h / 2, Math.max(h.w, h.h) * 0.72, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1;
+    }
+    if (!h.stealthed) {
+      const maxHp = h.scaledHp || 50, curHp = Math.max(0, h.hp ?? maxHp);
+      ctx.fillStyle = "#111"; ctx.fillRect(h.x, h.y - 8, h.w, 4);
+      ctx.fillStyle = h.stunTimer > 0 ? "#ffd966" : "#d94e45";
+      ctx.fillRect(h.x, h.y - 8, Math.round(h.w * (curHp / maxHp)), 4);
+      ctx.fillStyle = "#f5d4cf"; ctx.font = "10px sans-serif";
+      ctx.fillText(h.stunTimer > 0 ? "⚡ ATORDOADO" : `${def.name}`, h.x - 4, h.y - 12);
+    }
+    ctx.restore();
+  }
+
+  // Projéteis (Flechas / Virotes)
+  for (const p of projectiles) {
+    const ang = Math.atan2(p.vy, p.vx);
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(ang);
+    ctx.fillStyle = p.isBesta ? "#e6cfa5" : "#c7b287";
+    ctx.fillRect(-8, -1.5, 16, 3);
+    ctx.fillStyle = "#f2f5f3";
+    ctx.fillRect(6, -2.5, 4, 5);
+    ctx.restore();
+  }
+
+  // Textos flutuantes de dano/XP
+  for (const ft of floatingTexts) {
+    ctx.fillStyle = ft.color;
+    ctx.font = "bold 12px sans-serif";
+    ctx.fillText(ft.text, ft.x - 10, ft.y);
   }
 
   // Overlay de Debug (Modo Dev)
@@ -3916,7 +4951,21 @@ function updateHUD() {
   document.getElementById("txt-exhausted").style.display = state.exhausted ? "inline" : "none";
   const tool = getActiveHotbarToolInfo();
   const extraEl = document.getElementById("txt-tool-extra");
-  if (extraEl) extraEl.innerText = tool.kind === "Regador" ? `💧 Regador: ${state.wateringCanWater ?? 20}/${state.wateringCanMax || 20}` : "";
+  if (extraEl) {
+    if (tool.kind === "Regador") extraEl.innerText = `💧 Regador: ${state.wateringCanWater ?? 20}/${state.wateringCanMax || 20}`;
+    else if (tool.kind === "Arco" || tool.kind === "Besta") extraEl.innerText = `🏹 Flechas: ${countAvailableItem("item_flecha", null)} (${tool.entry?.quality || "Comum"})`;
+    else extraEl.innerText = "";
+  }
+  const sWrap = document.getElementById("vital-sense-wrap");
+  if (sWrap) {
+    const showSense = ui.sense || ui.senseOverload > 0 || ui.senseLocked > 0;
+    sWrap.style.display = showSense ? "flex" : "none";
+    document.getElementById("bar-sense").style.width = Math.round(ui.senseOverload || 0) + "%";
+    document.getElementById("bar-sense").style.background = ui.senseLocked > 0 ? "#d94e45" : ui.senseOverload > 70 ? "#e6be5a" : "#6c9cc4";
+    document.getElementById("txt-sense").innerText = ui.senseLocked > 0 ? `TRAVADO ${Math.ceil(ui.senseLocked)}s` : `${Math.round(ui.senseOverload || 0)}%`;
+  }
+  const bTxt = document.getElementById("txt-bleed");
+  if (bTxt) bTxt.style.display = ui.bleedTimer > 0 ? "inline" : "none";
   const bEl = document.getElementById("hud-buffs");
   if (bEl) {
     const parts = [];

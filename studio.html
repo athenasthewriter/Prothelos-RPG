@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Estúdio Prothelos v3.15</title>
+  <title>Estúdio Prothelos v3.17</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { background: #111413; color: #d8dcd3; padding: 18px; max-width: 1280px; margin: 0 auto; }
@@ -135,7 +135,7 @@
 
 <header>
   <div>
-    <h1>ESTÚDIO PROTHELOS v3.15</h1>
+    <h1>ESTÚDIO PROTHELOS v3.17</h1>
     <div class="subtitle">Seres · Catálogo · Fabricação · Mundo · Modelos</div>
   </div>
   <div class="header-actions">
@@ -175,6 +175,8 @@
       <div class="nav-item" id="tab-itens" onclick="switchTab('itens')">Itens</div>
       <div class="nav-item" id="tab-peixes" onclick="switchTab('peixes')">Peixes</div>
       <div class="nav-item" id="tab-equip" onclick="switchTab('equip')">Equipamentos</div>
+      <div class="nav-item" id="tab-cultivos" onclick="switchTab('cultivos')">Cultivos</div>
+      <div class="nav-item" id="tab-pecuaria" onclick="switchTab('pecuaria')">Pecuária</div>
       <div class="nav-item" id="tab-mobilia" onclick="switchTab('mobilia')">Mobília</div>
     </div>
   </div>
@@ -534,6 +536,179 @@
         <button onclick="duplicateFish()">Duplicar</button>
       </div>
       <button class="primary" onclick="applyFishForm()">✔ Aplicar Peixe</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ABA CULTIVOS (SEMENTES & CICLOS) ==================== -->
+<div id="view-cultivos" class="workspace hidden">
+  <div class="panel">
+    <button class="primary" style="width:100%; margin-bottom:10px;" onclick="newCrop()">+ Novo Cultivo</button>
+    <div class="filter-box">
+      <div>
+        <label>Estação</label>
+        <select id="f-crop-season" onchange="renderCropList()">
+          <option value="">Todas</option>
+          <option value="Primavera">Primavera</option>
+          <option value="Verão">Verão</option>
+          <option value="Outono">Outono</option>
+          <option value="Inverno">Inverno</option>
+        </select>
+      </div>
+      <div>
+        <label>Papel no Ciclo</label>
+        <select id="f-crop-role" onchange="renderCropList()">
+          <option value="">Todos</option>
+          <option value="Rápida">Rápida</option>
+          <option value="Foice">Foice (Grão)</option>
+          <option value="Contínua">Contínua</option>
+          <option value="Longa">Longa</option>
+        </select>
+      </div>
+      <div><label>Região</label><select id="f-crop-reg" onchange="renderCropList()"></select></div>
+    </div>
+    <div id="crop-list" class="list-scroll"></div>
+    <div class="info-note" style="margin-top:10px;">
+      Salvo em <code>dados/cultivos.json</code>. No Jogo Base são 10 sementes (4 papéis por estação ativa, sem adubo — reservado à Expansão do Sul).
+    </div>
+  </div>
+
+  <div class="panel" id="crop-editor">
+    <h3 style="margin-top:0;">1. Identidade do Cultivo</h3>
+    <div class="grid-3">
+      <div><label>ID Fixo</label><input id="crop-id" placeholder="ex: crop_couve"></div>
+      <div><label>Nome do Cultivo</label><input id="crop-name" placeholder="ex: Couve"></div>
+      <div><label>Região de Origem</label><select id="crop-region"></select></div>
+    </div>
+    <div class="grid-4">
+      <div>
+        <label>Papel no Ciclo</label>
+        <select id="crop-role">
+          <option value="Rápida">Rápida (4–5d)</option>
+          <option value="Foice">Foice / Grão (6–7d)</option>
+          <option value="Contínua">Contínua (Rebrota)</option>
+          <option value="Longa">Longa (11–12d)</option>
+        </select>
+      </div>
+      <div>
+        <label>Ferramenta de Colheita</label>
+        <select id="crop-tool">
+          <option value="Mãos">Mãos [E]</option>
+          <option value="Foice">Foice (0 Energia)</option>
+        </select>
+      </div>
+      <div><label>Cor Provisória (Madura)</label><input type="color" id="crop-color" value="#5a9e60" style="height:34px; padding:2px;"></div>
+      <div><label>XP de Biologia ao Colher</label><input id="crop-xp" type="number" min="5" max="100" value="15"></div>
+    </div>
+
+    <h3>2. Estações & Crescimento</h3>
+    <div class="check-row">
+      <span class="subtitle" style="margin-right:4px;">Estações a céu aberto:</span>
+      <label><input type="checkbox" id="crop-s-Primavera"> Primavera</label>
+      <label><input type="checkbox" id="crop-s-Verão"> Verão</label>
+      <label><input type="checkbox" id="crop-s-Outono"> Outono</label>
+      <label><input type="checkbox" id="crop-s-Inverno"> Inverno</label>
+      <span class="subtitle" style="margin-left:auto;">(Na Estufa Viridis cresce o ano todo)</span>
+    </div>
+    <div class="grid-4">
+      <div><label>Dias p/ Crescer (1ª colheita)</label><input id="crop-grow" type="number" min="1" max="28" value="4"></div>
+      <div><label>Rebrota (dias, 0 = única)</label><input id="crop-regrow" type="number" min="0" max="14" value="0"></div>
+      <div><label>Colheita Mín.</label><input id="crop-min" type="number" min="1" max="10" value="1"></div>
+      <div><label>Colheita Máx.</label><input id="crop-max" type="number" min="1" max="10" value="1"></div>
+    </div>
+
+    <h3>3. Vínculo com Itens (Semente → Colheita)</h3>
+    <div class="grid-2">
+      <div><label>Item Semente / Muda (plantado pela Hotbar)</label><select id="crop-seed-id"></select></div>
+      <div><label>Item Colhido (entregue ao colher)</label><select id="crop-harvest-id"></select></div>
+    </div>
+
+    <h3>4. Arte (Opcional — Spritesheet 4×1 de Estágios)</h3>
+    <div class="art-card" style="max-width:340px;">
+      <label>Sprite 4 Estágios (160×40 px, fundo transparente)</label>
+      <div class="preview-box" id="prev-crop-sprite"><span class="subtitle">—</span></div>
+      <input type="file" id="file-crop-sprite" accept="image/png,image/webp" onchange="uploadAsset(event, 'crop', 'sprite')">
+      <div class="subtitle" id="lbl-crop-sprite" style="margin-top:4px;">Sem arquivo (usa desenho procedural)</div>
+    </div>
+
+    <div class="actions-row">
+      <div style="display:flex; gap:8px;">
+        <button class="danger" onclick="deleteCrop()">Excluir</button>
+        <button onclick="duplicateCrop()">Duplicar</button>
+      </div>
+      <button class="primary" onclick="applyCropForm()">✔ Aplicar Cultivo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ABA PECUÁRIA (ANIMAIS, PRODUTOS & ABATE) ==================== -->
+<div id="view-pecuaria" class="workspace hidden">
+  <div class="panel">
+    <button class="primary" style="width:100%; margin-bottom:10px;" onclick="newAnimal()">+ Novo Animal</button>
+    <div id="animal-list" class="list-scroll"></div>
+    <div class="info-note" style="margin-top:10px;">
+      Salvo em <code>dados/animais.json</code>. Cada espécie tem seu abrigo dedicado (Galinheiro, Aprisco, Curral).<br>
+      <strong>Regra de fome:</strong> após <strong>14 dias</strong> sem ração no cocho, animais começam a morrer.<br>
+      <strong>Abate:</strong> rende cortes proporcionais ao porte e ao nível do animal.
+    </div>
+  </div>
+
+  <div class="panel" id="animal-editor">
+    <h3 style="margin-top:0;">1. Identidade & Abrigo Dedicado</h3>
+    <div class="grid-3">
+      <div><label>ID Fixo</label><input id="an-id" placeholder="ex: animal_vaca"></div>
+      <div><label>Nome da Espécie</label><input id="an-name" placeholder="ex: Vaca Leiteira"></div>
+      <div><label>Região de Origem</label><select id="an-region"></select></div>
+    </div>
+    <div class="grid-4">
+      <div>
+        <label>Estrutura / Abrigo</label>
+        <select id="an-struct">
+          <option value="mob_galinheiro">Galinheiro (Aves)</option>
+          <option value="mob_aprisco">Aprisco (Ovelhas)</option>
+          <option value="mob_curral">Curral (Gado)</option>
+        </select>
+      </div>
+      <div><label>Preço de Compra (Moedas)</label><input id="an-price" type="number" min="10" value="180"></div>
+      <div><label>Nível Máximo</label><input id="an-max-lvl" type="number" min="1" max="10" value="5" oninput="updateAnimalMeatPreview()"></div>
+      <div><label>Cor Provisória</label><input type="color" id="an-color" value="#b8a894" style="height:34px; padding:2px;"></div>
+    </div>
+
+    <h3>2. Produção Renovável & Sobrevivência</h3>
+    <div class="grid-4">
+      <div><label>Produto Principal</label><select id="an-prod1"></select></div>
+      <div><label>Produto Secundário (opcional)</label><select id="an-prod2"></select></div>
+      <div><label>Produz a cada (dias)</label><input id="an-prod-days" type="number" min="1" max="14" value="1"></div>
+      <div><label>Dias p/ Subir de Nível</label><input id="an-lvl-days" type="number" min="1" max="28" value="5"></div>
+    </div>
+    <div class="grid-3">
+      <div><label>Dias sem comer até morrer</label><input id="an-starve" type="number" min="1" max="28" value="14"></div>
+      <div><label>XP Biologia (Carinho / Coleta)</label><input id="an-xp" type="number" min="5" max="100" value="15"></div>
+      <div style="display:flex; align-items:center; padding-top:16px;"><span class="subtitle">Recolher no abrigo durante Vento Leste</span></div>
+    </div>
+
+    <h3>3. Abate & Rendimento Proporcional de Carne</h3>
+    <div class="grid-3">
+      <div><label>Item de Carne ao Abater</label><select id="an-meat-id"></select></div>
+      <div><label>Cortes no Nv. 1 (Base)</label><input id="an-meat-base" type="number" min="1" max="100" value="3" oninput="updateAnimalMeatPreview()"></div>
+      <div><label>+ Cortes por Nível Adicional</label><input id="an-meat-per-lvl" type="number" min="0" max="50" value="1" oninput="updateAnimalMeatPreview()"></div>
+    </div>
+    <div class="behavior-box" id="an-meat-preview">Rendimento proporcional: Nv.1 = 3 cortes → Nv.5 = 7 cortes.</div>
+
+    <h3>4. Arte (Opcional)</h3>
+    <div class="art-card" style="max-width:340px;">
+      <label>Sprite 2D (64×64 .png fundo transparente)</label>
+      <div class="preview-box" id="prev-an-sprite"><span class="subtitle">—</span></div>
+      <input type="file" id="file-an-sprite" accept="image/png,image/webp" onchange="uploadAsset(event, 'an', 'sprite')">
+      <div class="subtitle" id="lbl-an-sprite" style="margin-top:4px;">Sem arquivo</div>
+    </div>
+
+    <div class="actions-row">
+      <div style="display:flex; gap:8px;">
+        <button class="danger" onclick="deleteAnimal()">Excluir</button>
+        <button onclick="duplicateAnimal()">Duplicar</button>
+      </div>
+      <button class="primary" onclick="applyAnimalForm()">✔ Aplicar Animal</button>
     </div>
   </div>
 </div>
@@ -1439,7 +1614,7 @@
       <div><label>ID</label><input id="map-id" oninput="updateCurrentMapMeta()"></div>
       <div><label>Nome</label><input id="map-name" oninput="updateCurrentMapMeta()"></div>
       <div><label>Localização</label><select id="map-region" onchange="updateCurrentMapMeta()"></select></div>
-      <div><label>Ambiente</label><select id="map-env" onchange="updateCurrentMapMeta()"><option value="Externo">Externo</option><option value="Interno">Interno</option></select></div>
+      <div><label>Ambiente</label><select id="map-env" onchange="updateCurrentMapMeta()"><option value="Externo">Externo</option><option value="Interno">Interno</option><option value="Estufa">Estufa (4 Estações)</option></select></div>
     </div>
     <div class="grid-4" style="margin-bottom:8px;">
       <div><label>Tipo de Água (Pesca)</label><select id="map-water-type" onchange="updateCurrentMapMeta()"><option value="Água Doce">Água Doce</option><option value="Água Salgada">Água Salgada</option></select></div>
@@ -1670,9 +1845,9 @@ const LOCATIONS = [
   "Oriente — Vāyu Kōṭṭai","Oriente — Yazd-e-Zīrzamīn"
 ];
 const OLD_LOC_MAP = { "Sede": "Nação da Caçada", "Oeste": "Nação do Oeste", "Sul": "Nação do Sul", "Norte": "Nação do Norte", "Leste": "Nação do Leste" };
-const ITEM_CATEGORIES = ["Alimento","Arma","Armadura / Roupa","Bolsa / Mochila","Consumível","Ferramenta","Material","Medicina / Alquimia","Peixe / Coleta","Relíquia / Especial"].sort((a, b) => a.localeCompare(b, "pt-BR"));
+const ITEM_CATEGORIES = ["Alimento","Arma","Armadura / Roupa","Bolsa / Mochila","Consumível","Ferramenta","Material","Medicina / Alquimia","Peixe / Coleta","Relíquia / Especial","Semente / Muda"].sort((a, b) => a.localeCompare(b, "pt-BR"));
 const FURN_CATEGORIES = [
-  "Assento","Bancada de Craft","Caixa de Correio (Jornal)","Caixa de Remessa (Venda)",
+  "Abrigo de Pecuária","Assento","Bancada de Craft","Caixa de Correio (Jornal)","Caixa de Remessa (Venda)",
   "Caminho / Piso (Pathway)","Contêiner (Armazenamento)","Cozinha / Fogão","Decoração Pura",
   "Equipamento de Treino","Estação de Guilda","Estação de Pesquisa / Viveiro","Guarda-Roupa / Espelho",
   "Iluminação / Calor","Infraestrutura Passiva","Leito (Descanso)","Mesa Tática (Esquadrão)",
@@ -1753,7 +1928,39 @@ const DEFAULT_ITEMS = [
   { id: "item_caldo_foco", name: "Caldo de Ervas da Viridis", category: "Alimento", price: 80, durability: 0, effectType: "Energia", effectVal: "+40", effect: "Energia +40 • Foco +25% (4h)", buffType: "Foco", buffVal: 25, buffHours: 4, stackable: true, maxStack: 99, giftable: true, description: "Infusão aromática que amplia o alcance do Sentido por 4h." },
   { id: "item_tonico_combate", name: "Tônico Rubrum", category: "Medicina / Alquimia", price: 110, durability: 0, effectType: "Combate", effectVal: "+2", effect: "Combate +2 (4h)", drinkSkill: "combate", drinkVal: 2, drinkHours: 4, stackable: true, maxStack: 99, giftable: true, description: "Estimulante da Viridis: +2 em Combate por 4h." },
   { id: "item_tonico_oficio", name: "Tônico Aurantius", category: "Medicina / Alquimia", price: 110, durability: 0, effectType: "Forja", effectVal: "+2", effect: "Ofício +2 (4h)", drinkSkill: "oficio", drinkVal: 2, drinkHours: 4, stackable: true, maxStack: 99, giftable: true, description: "Estabilizador motor: +2 em Ofício/Forja por 4h." },
-  { id: "item_tonico_biologia", name: "Tônico Viridis", category: "Medicina / Alquimia", price: 110, durability: 0, effectType: "Alquimia", effectVal: "+2", effect: "Biologia +2 (4h)", drinkSkill: "biologia", drinkVal: 2, drinkHours: 4, stackable: true, maxStack: 99, giftable: true, description: "Tônico de percepção orgânica: +2 em Biologia/Pesca por 4h." }
+  { id: "item_tonico_biologia", name: "Tônico Viridis", category: "Medicina / Alquimia", price: 110, durability: 0, effectType: "Alquimia", effectVal: "+2", effect: "Biologia +2 (4h)", drinkSkill: "biologia", drinkVal: 2, drinkHours: 4, stackable: true, maxStack: 99, giftable: true, description: "Tônico de percepção orgânica: +2 em Biologia/Pesca por 4h." },
+  // Sementes Base da Caçada (10 culturas)
+  { id: "sem_couve", name: "Semente de Couve", category: "Semente / Muda", price: 12, stackable: true, maxStack: 999, giftable: false, description: "Plante em solo arado (Primavera / Outono — 4 dias)." },
+  { id: "sem_aveia", name: "Semente de Aveia", category: "Semente / Muda", price: 15, stackable: true, maxStack: 999, giftable: false, description: "Grão colhido com Foice (Primavera — 6 dias)." },
+  { id: "sem_ervilha", name: "Semente de Ervilha-de-Encosta", category: "Semente / Muda", price: 30, stackable: true, maxStack: 999, giftable: false, description: "Colheita contínua a cada 3 dias (Primavera / Verão — 6 dias)." },
+  { id: "sem_batata", name: "Batata-Semente", category: "Semente / Muda", price: 28, stackable: true, maxStack: 999, giftable: false, description: "Ciclo longo com bom rendimento (Primavera — 11 dias)." },
+  { id: "sem_alho_poro", name: "Semente de Alho-Poró", category: "Semente / Muda", price: 14, stackable: true, maxStack: 999, giftable: false, description: "Ciclo rápido culinário (Verão — 4 dias)." },
+  { id: "sem_cevada", name: "Semente de Cevada", category: "Semente / Muda", price: 18, stackable: true, maxStack: 999, giftable: false, description: "Grão colhido com Foice (Verão — 6 dias)." },
+  { id: "sem_raiz_nerval", name: "Muda de Raiz-Nerval", category: "Semente / Muda", price: 35, stackable: true, maxStack: 999, giftable: false, description: "Raiz medicinal da Viridis (Verão — 12 dias)." },
+  { id: "sem_centeio", name: "Semente de Centeio", category: "Semente / Muda", price: 18, stackable: true, maxStack: 999, giftable: false, description: "Grão de frio colhido com Foice (Outono — 7 dias)." },
+  { id: "sem_groselha", name: "Muda de Groselha-Preta", category: "Semente / Muda", price: 36, stackable: true, maxStack: 999, giftable: false, description: "Arbusto contínuo a cada 3 dias (Outono — 7 dias)." },
+  { id: "sem_abobora", name: "Semente de Abóbora-do-Frio", category: "Semente / Muda", price: 42, stackable: true, maxStack: 999, giftable: false, description: "Cultura longa de alto valor (Outono — 12 dias)." },
+  // Colheitas Base da Caçada
+  { id: "item_couve", name: "Couve da Encosta", category: "Alimento", price: 28, effectType: "Energia", effectVal: "+18", effect: "Energia +18", stackable: true, maxStack: 99, giftable: true, description: "Folhosa resistente de clima frio." },
+  { id: "item_aveia", name: "Aveia", category: "Material", price: 24, effectType: "Construção", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Grão base para farinha e ração animal." },
+  { id: "item_ervilha", name: "Ervilha-de-Encosta", category: "Alimento", price: 26, effectType: "Energia", effectVal: "+15", effect: "Energia +15", stackable: true, maxStack: 99, giftable: true, description: "Vagem doce que rebrota na Primavera e no Verão." },
+  { id: "item_batata", name: "Batata Vulcânica", category: "Alimento", price: 52, effectType: "Energia", effectVal: "+25", effect: "Energia +25", stackable: true, maxStack: 99, giftable: true, description: "Base calórica dos terraços da Caçada." },
+  { id: "item_alho_poro", name: "Alho-Poró", category: "Alimento", price: 32, effectType: "Energia", effectVal: "+20", effect: "Energia +20", stackable: true, maxStack: 99, giftable: true, description: "Aromático muito usado em caldos e caldeiradas." },
+  { id: "item_cevada", name: "Cevada", category: "Material", price: 28, effectType: "Construção", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Grão robusto usado em culinária e fermentação." },
+  { id: "item_centeio", name: "Centeio", category: "Material", price: 32, effectType: "Construção", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Grão de outono essencial para pão e forragem de inverno." },
+  { id: "item_groselha", name: "Groselha-Preta", category: "Alimento", price: 34, effectType: "Energia", effectVal: "+22", effect: "Energia +22", stackable: true, maxStack: 99, giftable: true, description: "Fruto ácido de clima frio apreciado na Sede." },
+  { id: "item_abobora", name: "Abóbora-do-Frio", category: "Alimento", price: 115, effectType: "Energia", effectVal: "+40", effect: "Energia +40", stackable: true, maxStack: 99, giftable: true, description: "Cultura de alto valor usada em pratos de buff." },
+  // Produtos de Pecuária & Carnes (Valor elevado, recurso não facilmente renovável)
+  { id: "item_ovo", name: "Ovo Fresco", category: "Alimento", price: 24, effectType: "Energia", effectVal: "+20", effect: "Energia +20", stackable: true, maxStack: 99, giftable: true, description: "Produzido diariamente no Galinheiro." },
+  { id: "item_la", name: "Lã de Ovelha", category: "Material", price: 55, durability: 0, effectType: "Construção", effectVal: "", stackable: true, maxStack: 999, giftable: false, description: "Lã densa de clima frio coletada no Aprisco." },
+  { id: "item_leite_ovelha", name: "Leite de Ovelha", category: "Alimento", price: 42, effectType: "Energia", effectVal: "+25", effect: "Energia +25", stackable: true, maxStack: 99, giftable: true, description: "Leite encorpado do Aprisco, ideal para queijos e receitas de inverno." },
+  { id: "item_leite", name: "Leite Fresco", category: "Alimento", price: 48, effectType: "Energia", effectVal: "+30", effect: "Energia +30", stackable: true, maxStack: 99, giftable: true, description: "Leite integral produzido no Curral." },
+  { id: "item_carne_ave", name: "Carne de Ave", category: "Alimento", price: 45, effectType: "Energia", effectVal: "+30", effect: "Energia +30", stackable: true, maxStack: 99, giftable: false, description: "Corte nobre obtido no abate de aves. Importante para receitas de inverno." },
+  { id: "item_carne_cordeiro", name: "Carne de Cordeiro", category: "Alimento", price: 75, effectType: "Energia", effectVal: "+45", effect: "Energia +45", stackable: true, maxStack: 99, giftable: false, description: "Carne valiosa obtida no abate de ovelhas. Base de ensopados de inverno." },
+  { id: "item_carne_bovina", name: "Carne Bovina", category: "Alimento", price: 95, effectType: "Energia", effectVal: "+55", effect: "Energia +55", stackable: true, maxStack: 99, giftable: false, description: "Corte pesado de alto valor obtido no abate de gado. Sustenta expedições no inverno." },
+  { id: "item_carne_defumada", name: "Carne Defumada de Inverno", category: "Alimento", price: 145, effectType: "Energia", effectVal: "+80", effect: "Energia +80 • Resistência +20% (5h)", buffType: "Resistência", buffVal: 20, buffHours: 5, stackable: true, maxStack: 99, giftable: true, description: "Carne curada no Defumador. Reserva essencial para o inverno." },
+  { id: "item_ensopado_cordeiro", name: "Ensopado de Cordeiro da Sede", category: "Alimento", price: 185, effectType: "Energia", effectVal: "+95", effect: "Energia +95 • Resistência +25% (6h)", buffType: "Resistência", buffVal: 25, buffHours: 6, stackable: true, maxStack: 99, giftable: true, description: "Prato tradicional de inverno da Caçada. Concede forte Resistência por 6h." },
+  { id: "item_assado_bovino", name: "Assado Bovino das Casas", category: "Alimento", price: 220, effectType: "Energia", effectVal: "+100", effect: "Energia +100 • Velocidade +20% (6h)", buffType: "Velocidade", buffVal: 20, buffHours: 6, stackable: true, maxStack: 99, giftable: true, description: "Prato nobre de carne bovina e batatas. Energia máxima e Velocidade por 6h." }
 ];
 
 const DEFAULT_CREATURES = [
@@ -1804,7 +2011,10 @@ const DEFAULT_FURNITURE = [
   { id: "mob_fornalha", name: "Fornalha de Mufla", category: "Processador (Tempo)", environment: "Ambos", price: 140, solid: true, stackable: false, maxStack: 1, color: "#7d3c2b", text: "Funde minérios em lingotes (usa 1 Carvão).", param: "fornalha", skill: "", sprite: "", animSprite: "", recipe: [] },
   { id: "mob_alambique", name: "Alambique de Argila Fria", category: "Processador (Tempo)", environment: "Ambos", price: 140, solid: true, stackable: false, maxStack: 1, color: "#4f6b63", text: "Extração enzimática a frio (sem combustível).", param: "alambique", skill: "", sprite: "", animSprite: "", recipe: [] },
   { id: "mob_defumador", name: "Defumador", category: "Processador (Tempo)", environment: "Externo", price: 110, solid: true, stackable: false, maxStack: 1, color: "#664a38", text: "Defuma peixes e carnes (usa 1 Carvão).", param: "defumador", skill: "", sprite: "", animSprite: "", recipe: [] },
-  { id: "mob_prensa", name: "Prensa de Couro & Fibra", category: "Processador (Tempo)", environment: "Ambos", price: 120, solid: true, stackable: false, maxStack: 1, color: "#5e5745", text: "Prensa couro e quitina (sem combustível).", param: "prensa", skill: "", sprite: "", animSprite: "", recipe: [] }
+  { id: "mob_prensa", name: "Prensa de Couro & Fibra", category: "Processador (Tempo)", environment: "Ambos", price: 120, solid: true, stackable: false, maxStack: 1, color: "#5e5745", text: "Prensa couro e quitina (sem combustível).", param: "prensa", skill: "", sprite: "", animSprite: "", recipe: [] },
+  { id: "mob_galinheiro", name: "Galinheiro", category: "Abrigo de Pecuária", environment: "Externo", price: 320, solid: true, stackable: false, maxStack: 1, color: "#8c6943", text: "Abrigo dedicado a aves domésticas (até 4 galinhas).", param: "animal_galinha", skill: "biologia", sprite: "", animSprite: "", recipe: [] },
+  { id: "mob_aprisco", name: "Aprisco", category: "Abrigo de Pecuária", environment: "Externo", price: 480, solid: true, stackable: false, maxStack: 1, color: "#6e6552", text: "Abrigo dedicado a ovelhas (até 4 ovelhas).", param: "animal_ovelha", skill: "biologia", sprite: "", animSprite: "", recipe: [] },
+  { id: "mob_curral", name: "Curral", category: "Abrigo de Pecuária", environment: "Externo", price: 680, solid: true, stackable: false, maxStack: 1, color: "#5e4637", text: "Abrigo dedicado a gado leiteiro (até 4 vacas).", param: "animal_vaca", skill: "biologia", sprite: "", animSprite: "", recipe: [] }
 ];
 
 const DEFAULT_RECIPES = [
@@ -1839,7 +2049,10 @@ const DEFAULT_RECIPES = [
   { id: "proc_ferro", name: "Fundir Lingote de Ferro", station: "processador", procType: "fornalha", procHours: 4, needsFuel: true, outKind: "item", outId: "item_lingote_ferro", outQty: 1, ingredients: [{ itemId: "item_minerio_ferro", qty: 3 }] },
   { id: "proc_essencia", name: "Destilar Essência Nerval", station: "processador", procType: "alambique", procHours: 3, needsFuel: false, outKind: "item", outId: "item_essencia_nerval", outQty: 1, ingredients: [{ itemId: "item_raiz_nerval", qty: 2 }] },
   { id: "proc_defumar", name: "Defumar Peixe", station: "processador", procType: "defumador", procHours: 2, needsFuel: true, outKind: "item", outId: "item_peixe_defumado", outQty: 1, ingredients: [{ itemId: "peixe_lambari_cinza", qty: 1 }] },
-  { id: "proc_couro", name: "Prensar Couro Tratado", station: "processador", procType: "prensa", procHours: 3, needsFuel: false, outKind: "item", outId: "item_couro_tratado", outQty: 1, ingredients: [{ itemId: "item_amostra_quitina", qty: 2 }] }
+  { id: "proc_couro", name: "Prensar Couro Tratado", station: "processador", procType: "prensa", procHours: 3, needsFuel: false, outKind: "item", outId: "item_couro_tratado", outQty: 1, ingredients: [{ itemId: "item_amostra_quitina", qty: 2 }] },
+  { id: "proc_defumar_carne", name: "Defumar Carne Bovina", station: "processador", procType: "defumador", procHours: 3, needsFuel: true, outKind: "item", outId: "item_carne_defumada", outQty: 1, ingredients: [{ itemId: "item_carne_bovina", qty: 1 }] },
+  { id: "rec_cook_cordeiro", name: "Ensopado de Cordeiro da Sede", station: "fogao", outKind: "item", outId: "item_ensopado_cordeiro", outQty: 1, cookBuff: "Resistência", cookVal: 25, cookDur: 6, ingredients: [{ itemId: "item_carne_cordeiro", qty: 1 }, { itemId: "item_batata", qty: 1 }, { itemId: "item_alho_poro", qty: 1 }] },
+  { id: "rec_cook_bovino", name: "Assado Bovino das Casas", station: "fogao", outKind: "item", outId: "item_assado_bovino", outQty: 1, cookBuff: "Velocidade", cookVal: 20, cookDur: 6, ingredients: [{ itemId: "item_carne_bovina", qty: 1 }, { itemId: "item_batata", qty: 2 }] }
 ];
 const DEFAULT_EQUIPMENTS = [
   { id: "eq_machado_basalto", name: "Machado de Basalto", slot: "Ferramenta", damage: 8, defense: 0, dmgType: "Corte / Obsidiana", range: 44, price: 45, durability: 120, bonus: "Derruba árvores e coleta madeira", hasQuality: true, craftable: true, description: "Ferramenta básica forjada na Ilha da Academia.", sprite: "", animSprite: "", craft: { skill: "oficio", minLevel: 1, minigame: "forja", minScore: 55, recipe: [{ itemId: "item_madeira", qty: 3 }] } },
@@ -1918,6 +2131,23 @@ const DEFAULT_REGIONAL_MAPS = [
     ]
   }
 ];
+const DEFAULT_ANIMALS = [
+  { id: "animal_galinha", name: "Galinha Doméstica", region: "Nação da Caçada", structureId: "mob_galinheiro", buyPrice: 120, maxLevel: 5, daysPerLevel: 5, produceEveryDays: 1, productItemId: "item_ovo", secondaryProductId: "", meatItemId: "item_carne_ave", meatBaseQty: 3, meatPerLevel: 1, starveDaysToDie: 14, xp: 12, color: "#d6c4a8", sprite: "" },
+  { id: "animal_ovelha", name: "Ovelha da Encosta", region: "Nação da Caçada", structureId: "mob_aprisco", buyPrice: 280, maxLevel: 5, daysPerLevel: 5, produceEveryDays: 2, productItemId: "item_la", secondaryProductId: "item_leite_ovelha", meatItemId: "item_carne_cordeiro", meatBaseQty: 10, meatPerLevel: 3, starveDaysToDie: 14, xp: 18, color: "#e3e0d8", sprite: "" },
+  { id: "animal_vaca", name: "Vaca Leiteira", region: "Nação da Caçada", structureId: "mob_curral", buyPrice: 450, maxLevel: 5, daysPerLevel: 6, produceEveryDays: 1, productItemId: "item_leite", secondaryProductId: "", meatItemId: "item_carne_bovina", meatBaseQty: 24, meatPerLevel: 6, starveDaysToDie: 14, xp: 22, color: "#7d5c45", sprite: "" }
+];
+const DEFAULT_CROPS = [
+  { id: "crop_couve", name: "Couve", region: "Nação da Caçada", role: "Rápida", seasons: ["Primavera", "Outono"], growDays: 4, regrowDays: 0, harvestTool: "Mãos", minQty: 1, maxQty: 1, seedItemId: "sem_couve", harvestItemId: "item_couve", color: "#579e5e", xp: 14, sprite: "" },
+  { id: "crop_aveia", name: "Aveia", region: "Nação da Caçada", role: "Foice", seasons: ["Primavera"], growDays: 6, regrowDays: 0, harvestTool: "Foice", minQty: 2, maxQty: 3, seedItemId: "sem_aveia", harvestItemId: "item_aveia", color: "#c9b36b", xp: 16, sprite: "" },
+  { id: "crop_ervilha", name: "Ervilha-de-Encosta", region: "Nação da Caçada", role: "Contínua", seasons: ["Primavera", "Verão"], growDays: 6, regrowDays: 3, harvestTool: "Mãos", minQty: 1, maxQty: 2, seedItemId: "sem_ervilha", harvestItemId: "item_ervilha", color: "#6ec274", xp: 15, sprite: "" },
+  { id: "crop_batata", name: "Batata", region: "Nação da Caçada", role: "Longa", seasons: ["Primavera"], growDays: 11, regrowDays: 0, harvestTool: "Mãos", minQty: 1, maxQty: 2, seedItemId: "sem_batata", harvestItemId: "item_batata", color: "#b58b52", xp: 24, sprite: "" },
+  { id: "crop_alho_poro", name: "Alho-Poró", region: "Nação da Caçada", role: "Rápida", seasons: ["Verão"], growDays: 4, regrowDays: 0, harvestTool: "Mãos", minQty: 1, maxQty: 1, seedItemId: "sem_alho_poro", harvestItemId: "item_alho_poro", color: "#79b870", xp: 14, sprite: "" },
+  { id: "crop_cevada", name: "Cevada", region: "Nação da Caçada", role: "Foice", seasons: ["Verão"], growDays: 6, regrowDays: 0, harvestTool: "Foice", minQty: 2, maxQty: 3, seedItemId: "sem_cevada", harvestItemId: "item_cevada", color: "#d4b55b", xp: 16, sprite: "" },
+  { id: "crop_raiz_nerval", name: "Raiz-Nerval", region: "Nação da Caçada", role: "Longa", seasons: ["Verão"], growDays: 12, regrowDays: 0, harvestTool: "Mãos", minQty: 1, maxQty: 2, seedItemId: "sem_raiz_nerval", harvestItemId: "item_raiz_nerval", color: "#6d8c9e", xp: 28, sprite: "" },
+  { id: "crop_centeio", name: "Centeio", region: "Nação da Caçada", role: "Foice", seasons: ["Outono"], growDays: 7, regrowDays: 0, harvestTool: "Foice", minQty: 2, maxQty: 3, seedItemId: "sem_centeio", harvestItemId: "item_centeio", color: "#b89650", xp: 18, sprite: "" },
+  { id: "crop_groselha", name: "Groselha-Preta", region: "Nação da Caçada", role: "Contínua", seasons: ["Outono"], growDays: 7, regrowDays: 3, harvestTool: "Mãos", minQty: 1, maxQty: 2, seedItemId: "sem_groselha", harvestItemId: "item_groselha", color: "#6e4c85", xp: 18, sprite: "" },
+  { id: "crop_abobora", name: "Abóbora-do-Frio", region: "Nação da Caçada", role: "Longa", seasons: ["Outono"], growDays: 12, regrowDays: 0, harvestTool: "Mãos", minQty: 1, maxQty: 1, seedItemId: "sem_abobora", harvestItemId: "item_abobora", color: "#c97434", xp: 30, sprite: "" }
+];
 const DEFAULT_CONFIG = {
   benchExpansions: {
     forja: {
@@ -1939,8 +2169,8 @@ const DEFAULT_CONFIG = {
   }
 };
 let gameConfig = structuredClone(DEFAULT_CONFIG);
-let npcs = [], items = structuredClone(DEFAULT_ITEMS), equipments = structuredClone(DEFAULT_EQUIPMENTS), furniture = structuredClone(DEFAULT_FURNITURE), mapObjects = structuredClone(DEFAULT_MAP_OBJECTS), creatures = structuredClone(DEFAULT_CREATURES), maps = structuredClone(DEFAULT_MAPS), regionalMaps = structuredClone(DEFAULT_REGIONAL_MAPS), recipes = structuredClone(DEFAULT_RECIPES), protagonist = structuredClone(DEFAULT_PROTAG);
-let selectedNpcIdx = -1, selectedItemIdx = 0, selectedFishIdx = -1, selectedEqIdx = 0, selectedFurnIdx = 0, selectedObjIdx = 0, selectedCrIdx = 0, selectedMapIdx = 0, selectedRegMapIdx = 0, selectedFabIdx = -1, activeFabSub = "simples";
+let npcs = [], items = structuredClone(DEFAULT_ITEMS), equipments = structuredClone(DEFAULT_EQUIPMENTS), furniture = structuredClone(DEFAULT_FURNITURE), mapObjects = structuredClone(DEFAULT_MAP_OBJECTS), creatures = structuredClone(DEFAULT_CREATURES), maps = structuredClone(DEFAULT_MAPS), regionalMaps = structuredClone(DEFAULT_REGIONAL_MAPS), recipes = structuredClone(DEFAULT_RECIPES), crops = structuredClone(DEFAULT_CROPS), animals = structuredClone(DEFAULT_ANIMALS), protagonist = structuredClone(DEFAULT_PROTAG);
+let selectedNpcIdx = -1, selectedItemIdx = 0, selectedFishIdx = -1, selectedEqIdx = 0, selectedFurnIdx = 0, selectedObjIdx = 0, selectedCrIdx = 0, selectedMapIdx = 0, selectedRegMapIdx = 0, selectedFabIdx = -1, selectedCropIdx = 0, selectedAnimalIdx = 0, activeFabSub = "simples";
 let pendingImages = {}, isDirty = false;
 let currentTraits = [], currentSkills = {}, currentSchedule = [], currentDialogues = [], currentRecipe = [], currentEqRecipe = [], currentFurnRecipe = [], currentObjDrops = [], currentCrDrops = [], currentFabIngs = [];
 let previewAnimTimer = null, crPreviewAnimTimer = null, protagAnimMoving = true, protagTick = 0;
@@ -1970,7 +2200,7 @@ function initStaticUI() {
   populateSelect("rm-region", LOCATIONS);
   const NON_FISH_CATS = ITEM_CATEGORIES.filter(c => c !== "Peixe / Coleta");
   populateSelect("item-cat", NON_FISH_CATS); populateSelect("f-item-cat", NON_FISH_CATS, true);
-  populateSelect("fish-region", LOCATIONS); populateSelect("f-fish-reg", LOCATIONS, true); populateSelect("fab-alq-region", LOCATIONS);
+  populateSelect("fish-region", LOCATIONS); populateSelect("f-fish-reg", LOCATIONS, true); populateSelect("fab-alq-region", LOCATIONS); populateSelect("crop-region", LOCATIONS); populateSelect("f-crop-reg", LOCATIONS, true); populateSelect("an-region", LOCATIONS);
   populateSelect("furn-cat", FURN_CATEGORIES); populateSelect("f-furn-cat", FURN_CATEGORIES, true);
   populateSelect("eq-slot", EQUIP_SLOTS); populateSelect("f-eq-slot", EQUIP_SLOTS, true);
   populateSelect("obj-cat", MAP_OBJ_CATEGORIES); populateSelect("f-obj-cat", MAP_OBJ_CATEGORIES, true);
@@ -1989,6 +2219,8 @@ function initStaticUI() {
   renderMapList(); selectMap(0);
   renderRegMapList(); selectRegMap(0);
   renderFabList(); selectFirstFabInSub();
+  renderCropList(); selectCrop(0);
+  renderAnimalList(); selectAnimal(0);
 }
 
 function defaultSkillsObj(isApp = true) { const o = {}; SKILLS_META.forEach(s => o[s.id] = { base: isApp ? 1 : 5, growth: isApp ? 1 : 0 }); return o; }
@@ -2091,6 +2323,38 @@ function normalizeRegMap(rm) {
     pins: Array.isArray(rm.pins) ? rm.pins : []
   };
 }
+function normalizeAnimal(a) {
+  return {
+    id: a.id || "animal_" + Date.now(), name: a.name || "Novo Animal",
+    region: LOCATIONS.includes(a.region) ? a.region : "Nação da Caçada",
+    structureId: ["mob_galinheiro","mob_aprisco","mob_curral"].includes(a.structureId) ? a.structureId : "mob_galinheiro",
+    buyPrice: Math.max(10, Number(a.buyPrice) || 150),
+    maxLevel: Math.max(1, Math.min(10, Number(a.maxLevel) || 5)),
+    daysPerLevel: Math.max(1, Math.min(28, Number(a.daysPerLevel) || 5)),
+    produceEveryDays: Math.max(1, Math.min(14, Number(a.produceEveryDays) || 1)),
+    productItemId: a.productItemId || "", secondaryProductId: a.secondaryProductId || "",
+    meatItemId: a.meatItemId || "",
+    meatBaseQty: Math.max(1, Number(a.meatBaseQty) || 3),
+    meatPerLevel: Math.max(0, Number(a.meatPerLevel) || 1),
+    starveDaysToDie: Math.max(1, Math.min(28, Number(a.starveDaysToDie) || 14)),
+    xp: Math.max(5, Number(a.xp) || 15), color: a.color || "#b8a894", sprite: a.sprite || ""
+  };
+}
+function normalizeCrop(c) {
+  return {
+    id: c.id || "crop_" + Date.now(), name: c.name || "Novo Cultivo",
+    region: LOCATIONS.includes(c.region) ? c.region : "Nação da Caçada",
+    role: ["Rápida","Foice","Contínua","Longa"].includes(c.role) ? c.role : "Rápida",
+    seasons: Array.isArray(c.seasons) && c.seasons.length ? c.seasons : ["Primavera"],
+    growDays: Math.max(1, Math.min(28, Number(c.growDays) || 4)),
+    regrowDays: Math.max(0, Math.min(14, Number(c.regrowDays) || 0)),
+    harvestTool: c.harvestTool === "Foice" ? "Foice" : "Mãos",
+    minQty: Math.max(1, Number(c.minQty) || 1),
+    maxQty: Math.max(1, Number(c.maxQty) || 1),
+    seedItemId: c.seedItemId || "", harvestItemId: c.harvestItemId || "",
+    color: c.color || "#5a9e60", xp: Math.max(5, Number(c.xp) || 15), sprite: c.sprite || ""
+  };
+}
 function normalizeConfig(cfg) {
   const out = structuredClone(DEFAULT_CONFIG);
   if (cfg && cfg.benchExpansions) {
@@ -2182,9 +2446,9 @@ async function connectAndLoad() {
   localStorage.setItem("prothelos_gh_config", JSON.stringify(c));
   setStatus("Carregando da nuvem...");
   try {
-    const [npcF, itemF, eqF, furnF, objF, crF, mapF, rmF, recF, cfgF, protagF] = await Promise.all([
+    const [npcF, itemF, eqF, furnF, objF, crF, mapF, rmF, recF, cfgF, cropF, anF, protagF] = await Promise.all([
       ghGetFile("dados/npcs.json"), ghGetFile("dados/itens.json"), ghGetFile("dados/equipamentos.json"), ghGetFile("dados/mobilia.json"),
-      ghGetFile("dados/objetos.json"), ghGetFile("dados/criaturas.json"), ghGetFile("dados/mapas.json"), ghGetFile("dados/mapas_regionais.json"), ghGetFile("dados/receitas.json"), ghGetFile("dados/config.json"), ghGetFile("dados/protagonista.json")
+      ghGetFile("dados/objetos.json"), ghGetFile("dados/criaturas.json"), ghGetFile("dados/mapas.json"), ghGetFile("dados/mapas_regionais.json"), ghGetFile("dados/receitas.json"), ghGetFile("dados/config.json"), ghGetFile("dados/cultivos.json"), ghGetFile("dados/animais.json"), ghGetFile("dados/protagonista.json")
     ]);
     npcs = npcF ? JSON.parse(base64ToUtf8(npcF.content)).map(normalizeNpc) : [];
     items = itemF ? JSON.parse(base64ToUtf8(itemF.content)).map(normalizeItem) : structuredClone(DEFAULT_ITEMS);
@@ -2196,12 +2460,16 @@ async function connectAndLoad() {
     regionalMaps = rmF ? JSON.parse(base64ToUtf8(rmF.content)).map(normalizeRegMap) : structuredClone(DEFAULT_REGIONAL_MAPS);
     recipes = recF ? JSON.parse(base64ToUtf8(recF.content)).map(normalizeRecipe) : structuredClone(DEFAULT_RECIPES);
     gameConfig = cfgF ? normalizeConfig(JSON.parse(base64ToUtf8(cfgF.content))) : structuredClone(DEFAULT_CONFIG);
+    crops = cropF ? JSON.parse(base64ToUtf8(cropF.content)).map(normalizeCrop) : structuredClone(DEFAULT_CROPS);
+    animals = anF ? JSON.parse(base64ToUtf8(anF.content)).map(normalizeAnimal) : structuredClone(DEFAULT_ANIMALS);
+    DEFAULT_FURNITURE.forEach(fb => { if (!furniture.some(f => f.id === fb.id)) furniture.push(normalizeFurniture(fb)); });
+    DEFAULT_ITEMS.forEach(fb => { if (!items.some(i => i.id === fb.id)) items.push(normalizeItem(fb)); });
     protagonist = protagF ? { ...DEFAULT_PROTAG, ...JSON.parse(base64ToUtf8(protagF.content)) } : structuredClone(DEFAULT_PROTAG);
 
     pendingImages = {}; markDirty(false);
     document.getElementById("config-panel").classList.add("hidden");
     refreshRoleFilter(); renderNpcList(); renderItemList(); renderFishList(); renderEquipList(); renderFurnitureList(); renderMapObjList(); renderCreatureList(); loadProtagToForm(); renderMapList(); renderRegMapList(); renderFabList();
-    if (npcs.length) selectNpc(0); selectFirstNonFishItem(); selectFirstFish(); if (equipments.length) selectEquip(0); if (furniture.length) selectFurniture(0); if (mapObjects.length) selectMapObject(0); if (creatures.length) selectCreature(0); if (maps.length) selectMap(0); if (regionalMaps.length) selectRegMap(0); selectFirstFabInSub(); renderBenchExpEditor();
+    if (npcs.length) selectNpc(0); selectFirstNonFishItem(); selectFirstFish(); if (equipments.length) selectEquip(0); if (furniture.length) selectFurniture(0); if (mapObjects.length) selectMapObject(0); if (creatures.length) selectCreature(0); if (maps.length) selectMap(0); if (regionalMaps.length) selectRegMap(0); selectFirstFabInSub(); renderBenchExpEditor(); renderCropList(); if (crops.length) selectCrop(0); renderAnimalList(); if (animals.length) selectAnimal(0);
     setStatus(`✔ Conectado! ${npcs.length} NPCs, ${items.length} itens, ${furniture.length} mobílias, ${mapObjects.length} objetos, ${creatures.length} hostis e ${maps.length} mapas.`);
   } catch (e) { setStatus("Erro: " + e.message); }
 }
@@ -2216,22 +2484,26 @@ async function saveAllToGitHub() {
   if (!document.getElementById("view-objetos").classList.contains("hidden") && (selectedObjIdx >= 0 || document.getElementById("obj-name").value.trim())) applyMapObjForm(true);
   if (!document.getElementById("view-hostis").classList.contains("hidden") && (selectedCrIdx >= 0 || document.getElementById("cr-name").value.trim())) applyCreatureForm(true);
   if (!document.getElementById("view-fabricacao").classList.contains("hidden") && (selectedFabIdx >= 0 || document.getElementById("fab-name").value.trim())) applyRecipeForm(true);
+  if (!document.getElementById("view-cultivos").classList.contains("hidden") && (selectedCropIdx >= 0 || document.getElementById("crop-name").value.trim())) applyCropForm(true);
+  if (!document.getElementById("view-pecuaria").classList.contains("hidden") && (selectedAnimalIdx >= 0 || document.getElementById("an-name").value.trim())) applyAnimalForm(true);
 
   setStatus("Salvando na nuvem...");
   try {
-    for (const [path, b64] of Object.entries(pendingImages)) { setStatus(`Enviando imagem: ${path}...`); await ghPutFile(path, b64, `Estúdio v3.15: upload ${path}`); }
+    for (const [path, b64] of Object.entries(pendingImages)) { setStatus(`Enviando imagem: ${path}...`); await ghPutFile(path, b64, `Estúdio v3.17: upload ${path}`); }
     pendingImages = {};
-    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v3.15: NPCs");
-    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v3.15: Itens");
-    await ghPutFile("dados/equipamentos.json", utf8ToBase64(JSON.stringify(equipments, null, 2)), "Estúdio v3.15: Equipamentos");
-    await ghPutFile("dados/mobilia.json", utf8ToBase64(JSON.stringify(furniture, null, 2)), "Estúdio v3.15: Mobília");
-    await ghPutFile("dados/objetos.json", utf8ToBase64(JSON.stringify(mapObjects, null, 2)), "Estúdio v3.15: Objetos");
-    await ghPutFile("dados/criaturas.json", utf8ToBase64(JSON.stringify(creatures, null, 2)), "Estúdio v3.15: Hostis");
-    await ghPutFile("dados/protagonista.json", utf8ToBase64(JSON.stringify(protagonist, null, 2)), "Estúdio v3.15: Protagonista");
-    await ghPutFile("dados/mapas.json", utf8ToBase64(JSON.stringify(maps, null, 2)), "Estúdio v3.15: Mapas");
-    await ghPutFile("dados/mapas_regionais.json", utf8ToBase64(JSON.stringify(regionalMaps, null, 2)), "Estúdio v3.15: Mapas Regionais");
-    await ghPutFile("dados/receitas.json", utf8ToBase64(JSON.stringify(recipes, null, 2)), "Estúdio v3.15: Receitas de Fabricação");
-    await ghPutFile("dados/config.json", utf8ToBase64(JSON.stringify(gameConfig, null, 2)), "Estúdio v3.15: Configurações e Expansões");
+    await ghPutFile("dados/npcs.json", utf8ToBase64(JSON.stringify(npcs, null, 2)), "Estúdio v3.17: NPCs");
+    await ghPutFile("dados/itens.json", utf8ToBase64(JSON.stringify(items, null, 2)), "Estúdio v3.17: Itens");
+    await ghPutFile("dados/equipamentos.json", utf8ToBase64(JSON.stringify(equipments, null, 2)), "Estúdio v3.17: Equipamentos");
+    await ghPutFile("dados/mobilia.json", utf8ToBase64(JSON.stringify(furniture, null, 2)), "Estúdio v3.17: Mobília");
+    await ghPutFile("dados/objetos.json", utf8ToBase64(JSON.stringify(mapObjects, null, 2)), "Estúdio v3.17: Objetos");
+    await ghPutFile("dados/criaturas.json", utf8ToBase64(JSON.stringify(creatures, null, 2)), "Estúdio v3.17: Hostis");
+    await ghPutFile("dados/protagonista.json", utf8ToBase64(JSON.stringify(protagonist, null, 2)), "Estúdio v3.17: Protagonista");
+    await ghPutFile("dados/mapas.json", utf8ToBase64(JSON.stringify(maps, null, 2)), "Estúdio v3.17: Mapas");
+    await ghPutFile("dados/mapas_regionais.json", utf8ToBase64(JSON.stringify(regionalMaps, null, 2)), "Estúdio v3.17: Mapas Regionais");
+    await ghPutFile("dados/receitas.json", utf8ToBase64(JSON.stringify(recipes, null, 2)), "Estúdio v3.17: Receitas de Fabricação");
+    await ghPutFile("dados/config.json", utf8ToBase64(JSON.stringify(gameConfig, null, 2)), "Estúdio v3.17: Configurações e Expansões");
+    await ghPutFile("dados/cultivos.json", utf8ToBase64(JSON.stringify(crops, null, 2)), "Estúdio v3.17: Cultivos e Sementes");
+    await ghPutFile("dados/animais.json", utf8ToBase64(JSON.stringify(animals, null, 2)), "Estúdio v3.17: Pecuária e Animais");
     markDirty(false);
     setStatus(`✔ Tudo salvo no GitHub!`);
   } catch (e) { setStatus("Erro ao salvar: " + e.message); }
@@ -2244,6 +2516,8 @@ const TAB_META = {
   itens: { group: "catalogo", label: "Itens" },
   peixes: { group: "catalogo", label: "Peixes" },
   equip: { group: "catalogo", label: "Equipamentos" },
+  cultivos: { group: "catalogo", label: "Cultivos" },
+  pecuaria: { group: "catalogo", label: "Pecuária" },
   mobilia: { group: "catalogo", label: "Mobília" },
   mapas: { group: "mundo", label: "Mapas" },
   regmaps: { group: "mundo", label: "Mapas Regionais" },
@@ -2288,6 +2562,8 @@ function switchTab(tab) {
   if (tab === "hostis") renderCreatureDrops();
   if (tab === "equip") renderEqRecipe();
   if (tab === "peixes") { renderFishList(); if (selectedFishIdx < 0) selectFirstFish(); }
+  if (tab === "cultivos") { populateCropItemSelects(); renderCropList(); if (selectedCropIdx >= 0) selectCrop(selectedCropIdx); }
+  if (tab === "pecuaria") { populateAnimalItemSelects(); renderAnimalList(); if (selectedAnimalIdx >= 0) selectAnimal(selectedAnimalIdx); }
   if (tab === "fabricacao") { populateFabOutputTargets(); renderFabList(); if (selectedFabIdx < 0) selectFirstFabInSub(); }
 }
 function openGame(dev = false) { const { owner, repo } = getConfig(); const q = `?t=${Date.now()}${dev ? "&dev=1" : ""}`; window.open(owner && repo ? `https://${owner}.github.io/${repo}/${q}` : `index.html${q}`, "_blank"); }
@@ -3221,7 +3497,7 @@ function drawMapEditor() {
 // ==================== UPLOADS ====================
 function uploadAsset(e, group, field) {
   const file = e.target.files[0]; if (!file) return;
-  const target = group === "npc" ? ensureNpcSelected() : group === "item" ? ensureItemSelected() : group === "fish" ? ensureFishSelected() : group === "eq" ? ensureEquipSelected() : group === "furn" ? ensureFurnSelected() : group === "cr" ? ensureCreatureSelected() : ensureObjSelected();
+  const target = group === "npc" ? ensureNpcSelected() : group === "item" ? ensureItemSelected() : group === "fish" ? ensureFishSelected() : group === "eq" ? ensureEquipSelected() : group === "furn" ? ensureFurnSelected() : group === "cr" ? ensureCreatureSelected() : group === "crop" ? ensureCropSelected() : group === "an" ? ensureAnimalSelected() : ensureObjSelected();
   const id = document.getElementById(`${group}-id`).value.trim() || target.id;
   const suffix = field === "portrait" ? "_retrato" : (field === "moveSprite" || field === "animSprite") ? "_anim" : "";
   const path = `imagens/${id}${suffix}.png`;
@@ -3568,6 +3844,185 @@ function resetBenchExpDefaults() {
   const bKey = document.getElementById("exp-bench-sel").value;
   gameConfig.benchExpansions[bKey] = structuredClone(DEFAULT_CONFIG.benchExpansions[bKey]);
   markDirty(); renderBenchExpEditor(); setStatus("Valores padrão restaurados para esta bancada.");
+}
+
+
+// ==================== ABA CULTIVOS (SEMENTES & CICLOS) ====================
+function populateCropItemSelects() {
+  const seedOpts = items.filter(i => i.category === "Semente / Muda").map(i => `<option value="${i.id}">${i.name} (${i.id})</option>`).join("");
+  const allOpts = items.map(i => `<option value="${i.id}">${i.name} (${i.id})</option>`).join("");
+  const sSel = document.getElementById("crop-seed-id"), hSel = document.getElementById("crop-harvest-id");
+  const ps = sSel.value, ph = hSel.value;
+  sSel.innerHTML = seedOpts || allOpts;
+  hSel.innerHTML = allOpts;
+  if (ps && [...sSel.options].some(o => o.value === ps)) sSel.value = ps;
+  if (ph && [...hSel.options].some(o => o.value === ph)) hSel.value = ph;
+}
+function renderCropList() {
+  const fS = document.getElementById("f-crop-season")?.value || "";
+  const fR = document.getElementById("f-crop-role")?.value || "";
+  const fReg = document.getElementById("f-crop-reg")?.value || "";
+  document.getElementById("crop-list").innerHTML = crops.map((c, i) => ({ c, i }))
+    .filter(({ c }) => (!fS || (c.seasons || []).includes(fS)) && (!fR || c.role === fR) && (!fReg || c.region === fReg))
+    .map(({ c, i }) => `<div class="list-item ${i === selectedCropIdx ? 'selected' : ''}" onclick="selectCrop(${i})"><span>🌱 ${c.name}</span><span class="badge">${c.role} • ${c.growDays}d</span></div>`).join("")
+    || `<div class="subtitle" style="padding:8px;">Nenhum cultivo encontrado.</div>`;
+}
+function selectCrop(i) {
+  selectedCropIdx = i; const c = crops[i]; if (!c) return;
+  populateCropItemSelects();
+  document.getElementById("crop-id").value = c.id;
+  document.getElementById("crop-name").value = c.name;
+  document.getElementById("crop-region").value = LOCATIONS.includes(c.region) ? c.region : "Nação da Caçada";
+  document.getElementById("crop-role").value = c.role || "Rápida";
+  document.getElementById("crop-tool").value = c.harvestTool || "Mãos";
+  document.getElementById("crop-color").value = c.color || "#5a9e60";
+  document.getElementById("crop-xp").value = c.xp || 15;
+  ["Primavera","Verão","Outono","Inverno"].forEach(s => {
+    const el = document.getElementById(`crop-s-${s}`); if (el) el.checked = (c.seasons || []).includes(s);
+  });
+  document.getElementById("crop-grow").value = c.growDays || 4;
+  document.getElementById("crop-regrow").value = c.regrowDays || 0;
+  document.getElementById("crop-min").value = c.minQty || 1;
+  document.getElementById("crop-max").value = c.maxQty || 1;
+  document.getElementById("crop-seed-id").value = c.seedItemId || "";
+  document.getElementById("crop-harvest-id").value = c.harvestItemId || "";
+  showPreview("prev-crop-sprite", "lbl-crop-sprite", c.sprite);
+  renderCropList();
+}
+function newCrop() {
+  document.getElementById("f-crop-season").value = ""; document.getElementById("f-crop-role").value = ""; document.getElementById("f-crop-reg").value = "";
+  crops.push(normalizeCrop({ id: "crop_" + (crops.length + 1), name: "Novo Cultivo" }));
+  markDirty(); selectCrop(crops.length - 1);
+}
+function duplicateCrop() {
+  if (selectedCropIdx < 0) return;
+  const copy = structuredClone(crops[selectedCropIdx]); copy.id += "_copia"; copy.name += " (Cópia)";
+  crops.push(copy); markDirty(); selectCrop(crops.length - 1);
+}
+function deleteCrop() {
+  if (selectedCropIdx < 0) return;
+  crops.splice(selectedCropIdx, 1); markDirty();
+  selectedCropIdx = crops.length ? 0 : -1; renderCropList();
+  if (selectedCropIdx >= 0) selectCrop(0);
+}
+function ensureCropSelected() {
+  if (selectedCropIdx < 0) {
+    crops.push(normalizeCrop({ id: document.getElementById("crop-id").value.trim() || ("crop_" + (crops.length + 1)), name: document.getElementById("crop-name").value.trim() || "Novo Cultivo" }));
+    selectedCropIdx = crops.length - 1;
+  }
+  return crops[selectedCropIdx];
+}
+function applyCropForm(silent = false) {
+  const cur = ensureCropSelected();
+  cur.id = document.getElementById("crop-id").value.trim() || cur.id;
+  cur.name = document.getElementById("crop-name").value.trim() || cur.id;
+  cur.region = document.getElementById("crop-region").value;
+  cur.role = document.getElementById("crop-role").value;
+  cur.harvestTool = document.getElementById("crop-tool").value;
+  cur.color = document.getElementById("crop-color").value;
+  cur.xp = Math.max(5, Number(document.getElementById("crop-xp").value) || 15);
+  cur.seasons = ["Primavera","Verão","Outono","Inverno"].filter(s => document.getElementById(`crop-s-${s}`).checked);
+  if (!cur.seasons.length) cur.seasons = ["Primavera"];
+  cur.growDays = Math.max(1, Math.min(28, Number(document.getElementById("crop-grow").value) || 4));
+  cur.regrowDays = Math.max(0, Math.min(14, Number(document.getElementById("crop-regrow").value) || 0));
+  cur.minQty = Math.max(1, Number(document.getElementById("crop-min").value) || 1);
+  cur.maxQty = Math.max(cur.minQty, Number(document.getElementById("crop-max").value) || cur.minQty);
+  cur.seedItemId = document.getElementById("crop-seed-id").value;
+  cur.harvestItemId = document.getElementById("crop-harvest-id").value;
+  markDirty(); renderCropList();
+  if (!silent) setStatus(`✔ Cultivo "${cur.name}" salvo!`);
+}
+
+
+// ==================== ABA PECUÁRIA (ANIMAIS, PRODUTOS & ABATE) ====================
+function populateAnimalItemSelects() {
+  const opts = items.map(i => `<option value="${i.id}">${i.name} (${i.id})</option>`).join("");
+  ["an-prod1", "an-meat-id"].forEach(id => {
+    const sel = document.getElementById(id), prev = sel.value;
+    sel.innerHTML = opts;
+    if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+  });
+  const sel2 = document.getElementById("an-prod2"), prev2 = sel2.value;
+  sel2.innerHTML = `<option value="">(Nenhum)</option>` + opts;
+  if (prev2 && [...sel2.options].some(o => o.value === prev2)) sel2.value = prev2;
+}
+function updateAnimalMeatPreview() {
+  const base = Math.max(1, Number(document.getElementById("an-meat-base")?.value) || 3);
+  const per = Math.max(0, Number(document.getElementById("an-meat-per-lvl")?.value) || 1);
+  const maxL = Math.max(1, Number(document.getElementById("an-max-lvl")?.value) || 5);
+  const maxMeat = base + (maxL - 1) * per;
+  document.getElementById("an-meat-preview").innerHTML = `<strong>Rendimento proporcional ao abater:</strong> Nv.1 = <strong>${base} cortes</strong> → Nv.${maxL} = <strong>${maxMeat} cortes</strong> (+${per} por nível).`;
+}
+function renderAnimalList() {
+  document.getElementById("animal-list").innerHTML = animals.map((a, i) => {
+    const st = a.structureId === "mob_curral" ? "Curral" : a.structureId === "mob_aprisco" ? "Aprisco" : "Galinheiro";
+    return `<div class="list-item ${i === selectedAnimalIdx ? 'selected' : ''}" onclick="selectAnimal(${i})"><span>🐾 ${a.name}</span><span class="badge">${st}</span></div>`;
+  }).join("") || `<div class="subtitle" style="padding:8px;">Nenhum animal cadastrado.</div>`;
+}
+function selectAnimal(i) {
+  selectedAnimalIdx = i; const a = animals[i]; if (!a) return;
+  populateAnimalItemSelects();
+  document.getElementById("an-id").value = a.id;
+  document.getElementById("an-name").value = a.name;
+  document.getElementById("an-region").value = LOCATIONS.includes(a.region) ? a.region : "Nação da Caçada";
+  document.getElementById("an-struct").value = a.structureId || "mob_galinheiro";
+  document.getElementById("an-price").value = a.buyPrice || 150;
+  document.getElementById("an-max-lvl").value = a.maxLevel || 5;
+  document.getElementById("an-color").value = a.color || "#b8a894";
+  document.getElementById("an-prod1").value = a.productItemId || "";
+  document.getElementById("an-prod2").value = a.secondaryProductId || "";
+  document.getElementById("an-prod-days").value = a.produceEveryDays || 1;
+  document.getElementById("an-lvl-days").value = a.daysPerLevel || 5;
+  document.getElementById("an-starve").value = a.starveDaysToDie || 14;
+  document.getElementById("an-xp").value = a.xp || 15;
+  document.getElementById("an-meat-id").value = a.meatItemId || "";
+  document.getElementById("an-meat-base").value = a.meatBaseQty || 3;
+  document.getElementById("an-meat-per-lvl").value = a.meatPerLevel || 1;
+  showPreview("prev-an-sprite", "lbl-an-sprite", a.sprite);
+  updateAnimalMeatPreview(); renderAnimalList();
+}
+function newAnimal() {
+  animals.push(normalizeAnimal({ id: "animal_" + (animals.length + 1), name: "Novo Animal" }));
+  markDirty(); selectAnimal(animals.length - 1);
+}
+function duplicateAnimal() {
+  if (selectedAnimalIdx < 0) return;
+  const copy = structuredClone(animals[selectedAnimalIdx]); copy.id += "_copia"; copy.name += " (Cópia)";
+  animals.push(copy); markDirty(); selectAnimal(animals.length - 1);
+}
+function deleteAnimal() {
+  if (selectedAnimalIdx < 0) return;
+  animals.splice(selectedAnimalIdx, 1); markDirty();
+  selectedAnimalIdx = animals.length ? 0 : -1; renderAnimalList();
+  if (selectedAnimalIdx >= 0) selectAnimal(0);
+}
+function ensureAnimalSelected() {
+  if (selectedAnimalIdx < 0) {
+    animals.push(normalizeAnimal({ id: document.getElementById("an-id").value.trim() || ("animal_" + (animals.length + 1)), name: document.getElementById("an-name").value.trim() || "Novo Animal" }));
+    selectedAnimalIdx = animals.length - 1;
+  }
+  return animals[selectedAnimalIdx];
+}
+function applyAnimalForm(silent = false) {
+  const cur = ensureAnimalSelected();
+  cur.id = document.getElementById("an-id").value.trim() || cur.id;
+  cur.name = document.getElementById("an-name").value.trim() || cur.id;
+  cur.region = document.getElementById("an-region").value;
+  cur.structureId = document.getElementById("an-struct").value;
+  cur.buyPrice = Math.max(10, Number(document.getElementById("an-price").value) || 150);
+  cur.maxLevel = Math.max(1, Math.min(10, Number(document.getElementById("an-max-lvl").value) || 5));
+  cur.color = document.getElementById("an-color").value;
+  cur.productItemId = document.getElementById("an-prod1").value;
+  cur.secondaryProductId = document.getElementById("an-prod2").value;
+  cur.produceEveryDays = Math.max(1, Math.min(14, Number(document.getElementById("an-prod-days").value) || 1));
+  cur.daysPerLevel = Math.max(1, Math.min(28, Number(document.getElementById("an-lvl-days").value) || 5));
+  cur.starveDaysToDie = Math.max(1, Math.min(28, Number(document.getElementById("an-starve").value) || 14));
+  cur.xp = Math.max(5, Number(document.getElementById("an-xp").value) || 15);
+  cur.meatItemId = document.getElementById("an-meat-id").value;
+  cur.meatBaseQty = Math.max(1, Number(document.getElementById("an-meat-base").value) || 3);
+  cur.meatPerLevel = Math.max(0, Number(document.getElementById("an-meat-per-lvl").value) || 1);
+  markDirty(); renderAnimalList(); updateAnimalMeatPreview();
+  if (!silent) setStatus(`✔ Animal "${cur.name}" salvo!`);
 }
 
 initStaticUI();
