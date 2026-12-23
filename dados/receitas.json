@@ -1,0 +1,595 @@
+[
+  {
+    "id": "rec_bau_madeira",
+    "name": "Baú de Madeira",
+    "station": "simples",
+    "outKind": "furn",
+    "outId": "mob_bau_madeira",
+    "outQty": 1,
+    "ingredients": [
+      {
+        "itemId": "item_madeira",
+        "qty": 10
+      }
+    ],
+    "tier": 1,
+    "minLevel": 1,
+    "minScore": 55,
+    "isUpgrade": false,
+    "region": "Nação da Caçada",
+    "purpose": "Tônico de Skill",
+    "drinkSkill": "",
+    "buffHours": 4,
+    "clueText": "",
+    "cookBuff": "Nenhum",
+    "cookVal": 0,
+    "cookDur": 4,
+    "procType": "fornalha",
+    "procHours": 3,
+    "needsFuel": true
+  },
+  {
+    "id": "rec_forja_base",
+    "name": "Forja Aurantius",
+    "station": "simples",
+    "outKind": "furn",
+    "outId": "mob_forja",
+    "outQty": 1,
+    "ingredients": [
+      {
+        "itemId": "item_madeira",
+        "qty": 10
+      },
+      {
+        "itemId": "item_basalto",
+        "qty": 10
+      },
+      {
+        "itemId": "item_lingote_bronze",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "rec_alq_base",
+    "name": "Bancada Viridis",
+    "station": "simples",
+    "outKind": "furn",
+    "outId": "mob_bancada_alquimia",
+    "outQty": 1,
+    "ingredients": [
+      {
+        "itemId": "item_madeira",
+        "qty": 8
+      },
+      {
+        "itemId": "item_resina",
+        "qty": 4
+      },
+      {
+        "itemId": "item_lingote_bronze",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "rec_eng_base",
+    "name": "Bancada Brunneus",
+    "station": "simples",
+    "outKind": "furn",
+    "outId": "mob_bancada_engenharia",
+    "outQty": 1,
+    "ingredients": [
+      {
+        "itemId": "item_madeira",
+        "qty": 8
+      },
+      {
+        "itemId": "item_basalto",
+        "qty": 6
+      },
+      {
+        "itemId": "item_lingote_bronze",
+        "qty": 3
+      }
+    ]
+  },
+  {
+    "id": "rec_fogao_base",
+    "name": "Fogão de Basalto",
+    "station": "simples",
+    "outKind": "furn",
+    "outId": "mob_fogao",
+    "outQty": 1,
+    "ingredients": [
+      {
+        "itemId": "item_basalto",
+        "qty": 12
+      },
+      {
+        "itemId": "item_carvao",
+        "qty": 4
+      },
+      {
+        "itemId": "item_lingote_bronze",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "rec_forno_carvao",
+    "name": "Forno de Carvão",
+    "station": "simples",
+    "outKind": "furn",
+    "outId": "mob_forno_carvao",
+    "outQty": 1,
+    "ingredients": [
+      {
+        "itemId": "item_basalto",
+        "qty": 8
+      },
+      {
+        "itemId": "item_madeira",
+        "qty": 6
+      }
+    ]
+  },
+  {
+    "id": "rec_fornalha",
+    "name": "Fornalha de Mufla",
+    "station": "simples",
+    "outKind": "furn",
+    "outId": "mob_fornalha",
+    "outQty": 1,
+    "ingredients": [
+      {
+        "itemId": "item_basalto",
+        "qty": 12
+      },
+      {
+        "itemId": "item_lingote_bronze",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "rec_alambique",
+    "name": "Alambique de Argila Fria",
+    "station": "simples",
+    "outKind": "furn",
+    "outId": "mob_alambique",
+    "outQty": 1,
+    "ingredients": [
+      {
+        "itemId": "item_basalto",
+        "qty": 6
+      },
+      {
+        "itemId": "item_resina",
+        "qty": 4
+      }
+    ]
+  },
+  {
+    "id": "rec_defumador",
+    "name": "Defumador",
+    "station": "simples",
+    "outKind": "furn",
+    "outId": "mob_defumador",
+    "outQty": 1,
+    "ingredients": [
+      {
+        "itemId": "item_madeira",
+        "qty": 10
+      },
+      {
+        "itemId": "item_carvao",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "rec_prensa",
+    "name": "Prensa de Couro & Fibra",
+    "station": "simples",
+    "outKind": "furn",
+    "outId": "mob_prensa",
+    "outQty": 1,
+    "ingredients": [
+      {
+        "itemId": "item_madeira",
+        "qty": 10
+      },
+      {
+        "itemId": "item_lingote_bronze",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "rec_forja_machado",
+    "name": "Machado de Basalto",
+    "station": "forja",
+    "outKind": "equip",
+    "outId": "eq_machado_basalto",
+    "outQty": 1,
+    "tier": 1,
+    "minLevel": 1,
+    "minScore": 55,
+    "isUpgrade": false,
+    "ingredients": [
+      {
+        "itemId": "item_madeira",
+        "qty": 3
+      },
+      {
+        "itemId": "item_basalto",
+        "qty": 4
+      }
+    ]
+  },
+  {
+    "id": "rec_forja_lamina",
+    "name": "Lâmina de Treino (Bronze)",
+    "station": "forja",
+    "outKind": "equip",
+    "outId": "eq_lamina_treino",
+    "outQty": 1,
+    "tier": 2,
+    "minLevel": 1,
+    "minScore": 60,
+    "isUpgrade": false,
+    "ingredients": [
+      {
+        "itemId": "item_lingote_bronze",
+        "qty": 2
+      },
+      {
+        "itemId": "item_madeira",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "rec_forja_colete",
+    "name": "Colete Tático Reforçado",
+    "station": "forja",
+    "outKind": "equip",
+    "outId": "eq_colete_academia",
+    "outQty": 1,
+    "tier": 3,
+    "minLevel": 3,
+    "minScore": 65,
+    "isUpgrade": false,
+    "ingredients": [
+      {
+        "itemId": "item_lingote_ferro",
+        "qty": 2
+      },
+      {
+        "itemId": "item_couro_tratado",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "rec_alq_rubrum",
+    "name": "Tônico Rubrum (+2 Combate)",
+    "station": "alquimia",
+    "outKind": "item",
+    "outId": "item_tonico_combate",
+    "outQty": 1,
+    "region": "Nação da Caçada",
+    "purpose": "Tônico de Skill",
+    "drinkSkill": "combate",
+    "buffHours": 4,
+    "clueText": "Carta da Viridis: combine 2 doses de Essência Nerval com 1 Placa de Quitina Biológica.",
+    "ingredients": [
+      {
+        "itemId": "item_essencia_nerval",
+        "qty": 2
+      },
+      {
+        "itemId": "item_amostra_quitina",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "rec_alq_aurantius",
+    "name": "Tônico Aurantius (+2 Ofício)",
+    "station": "alquimia",
+    "outKind": "item",
+    "outId": "item_tonico_oficio",
+    "outQty": 1,
+    "region": "Nação da Caçada",
+    "purpose": "Tônico de Skill",
+    "drinkSkill": "oficio",
+    "buffHours": 4,
+    "clueText": "Anotação de laboratório: 3 doses de Resina de Pinheiro estabilizadas com 2 de Musgo Vulcânico.",
+    "ingredients": [
+      {
+        "itemId": "item_resina",
+        "qty": 3
+      },
+      {
+        "itemId": "item_musgo_vulcanico",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "rec_alq_viridis",
+    "name": "Tônico Viridis (+2 Biologia)",
+    "station": "alquimia",
+    "outKind": "item",
+    "outId": "item_tonico_biologia",
+    "outQty": 1,
+    "region": "Nação da Caçada",
+    "purpose": "Tônico de Skill",
+    "drinkSkill": "biologia",
+    "buffHours": 4,
+    "clueText": "Arquivo da estufa: 2 doses de Raiz-Nerval maceradas com 3 de Musgo Vulcânico.",
+    "ingredients": [
+      {
+        "itemId": "item_raiz_nerval",
+        "qty": 2
+      },
+      {
+        "itemId": "item_musgo_vulcanico",
+        "qty": 3
+      }
+    ]
+  },
+  {
+    "id": "rec_eng_botas",
+    "name": "Botas de Solado Isolante",
+    "station": "engenharia",
+    "outKind": "equip",
+    "outId": "eq_botas_isolantes",
+    "outQty": 1,
+    "tier": 1,
+    "minLevel": 1,
+    "minScore": 60,
+    "isUpgrade": false,
+    "ingredients": [
+      {
+        "itemId": "item_couro_tratado",
+        "qty": 2
+      },
+      {
+        "itemId": "item_resina",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "rec_eng_boneco",
+    "name": "Boneco de Treino Articulado",
+    "station": "engenharia",
+    "outKind": "furn",
+    "outId": "mob_boneco_treino",
+    "outQty": 1,
+    "tier": 2,
+    "minLevel": 1,
+    "minScore": 60,
+    "isUpgrade": false,
+    "ingredients": [
+      {
+        "itemId": "item_madeira",
+        "qty": 8
+      },
+      {
+        "itemId": "item_lingote_bronze",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "rec_cook_caldeirada",
+    "name": "Caldeirada do Arquipélago",
+    "station": "fogao",
+    "outKind": "item",
+    "outId": "item_caldeirada_arq",
+    "outQty": 1,
+    "cookBuff": "Velocidade",
+    "cookVal": 15,
+    "cookDur": 4,
+    "ingredients": [
+      {
+        "itemId": "peixe_lambari_cinza",
+        "qty": 1
+      },
+      {
+        "itemId": "item_musgo_vulcanico",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "rec_cook_caldo",
+    "name": "Caldo de Ervas da Viridis",
+    "station": "fogao",
+    "outKind": "item",
+    "outId": "item_caldo_foco",
+    "outQty": 1,
+    "cookBuff": "Foco",
+    "cookVal": 25,
+    "cookDur": 4,
+    "ingredients": [
+      {
+        "itemId": "item_raiz_nerval",
+        "qty": 1
+      },
+      {
+        "itemId": "item_musgo_vulcanico",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "proc_carvao",
+    "name": "Queimar Carvão Vegetal",
+    "station": "processador",
+    "procType": "forno_carvao",
+    "procHours": 2,
+    "needsFuel": false,
+    "outKind": "item",
+    "outId": "item_carvao",
+    "outQty": 2,
+    "ingredients": [
+      {
+        "itemId": "item_madeira",
+        "qty": 4
+      }
+    ]
+  },
+  {
+    "id": "proc_bronze",
+    "name": "Fundir Lingote de Bronze",
+    "station": "processador",
+    "procType": "fornalha",
+    "procHours": 3,
+    "needsFuel": true,
+    "outKind": "item",
+    "outId": "item_lingote_bronze",
+    "outQty": 1,
+    "ingredients": [
+      {
+        "itemId": "item_minerio_bronze",
+        "qty": 3
+      }
+    ]
+  },
+  {
+    "id": "proc_ferro",
+    "name": "Fundir Lingote de Ferro",
+    "station": "processador",
+    "procType": "fornalha",
+    "procHours": 4,
+    "needsFuel": true,
+    "outKind": "item",
+    "outId": "item_lingote_ferro",
+    "outQty": 1,
+    "ingredients": [
+      {
+        "itemId": "item_minerio_ferro",
+        "qty": 3
+      }
+    ]
+  },
+  {
+    "id": "proc_essencia",
+    "name": "Destilar Essência Nerval",
+    "station": "processador",
+    "procType": "alambique",
+    "procHours": 3,
+    "needsFuel": false,
+    "outKind": "item",
+    "outId": "item_essencia_nerval",
+    "outQty": 1,
+    "ingredients": [
+      {
+        "itemId": "item_raiz_nerval",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "proc_defumar",
+    "name": "Defumar Peixe",
+    "station": "processador",
+    "procType": "defumador",
+    "procHours": 2,
+    "needsFuel": true,
+    "outKind": "item",
+    "outId": "item_peixe_defumado",
+    "outQty": 1,
+    "ingredients": [
+      {
+        "itemId": "peixe_lambari_cinza",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "proc_couro",
+    "name": "Prensar Couro Tratado",
+    "station": "processador",
+    "procType": "prensa",
+    "procHours": 3,
+    "needsFuel": false,
+    "outKind": "item",
+    "outId": "item_couro_tratado",
+    "outQty": 1,
+    "ingredients": [
+      {
+        "itemId": "item_amostra_quitina",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "proc_defumar_carne",
+    "name": "Defumar Carne Bovina",
+    "station": "processador",
+    "procType": "defumador",
+    "procHours": 3,
+    "needsFuel": true,
+    "outKind": "item",
+    "outId": "item_carne_defumada",
+    "outQty": 1,
+    "ingredients": [
+      {
+        "itemId": "item_carne_bovina",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "rec_cook_cordeiro",
+    "name": "Ensopado de Cordeiro da Sede",
+    "station": "fogao",
+    "outKind": "item",
+    "outId": "item_ensopado_cordeiro",
+    "outQty": 1,
+    "cookBuff": "Resistência",
+    "cookVal": 25,
+    "cookDur": 6,
+    "ingredients": [
+      {
+        "itemId": "item_carne_cordeiro",
+        "qty": 1
+      },
+      {
+        "itemId": "item_batata",
+        "qty": 1
+      },
+      {
+        "itemId": "item_alho_poro",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "rec_cook_bovino",
+    "name": "Assado Bovino das Casas",
+    "station": "fogao",
+    "outKind": "item",
+    "outId": "item_assado_bovino",
+    "outQty": 1,
+    "cookBuff": "Velocidade",
+    "cookVal": 20,
+    "cookDur": 6,
+    "ingredients": [
+      {
+        "itemId": "item_carne_bovina",
+        "qty": 1
+      },
+      {
+        "itemId": "item_batata",
+        "qty": 2
+      }
+    ]
+  }
+]
