@@ -1,0 +1,194 @@
+[
+  {
+    "id": "crop_couve",
+    "name": "Couve",
+    "region": "Nação da Caçada",
+    "role": "Rápida",
+    "seasons": [
+      "Primavera",
+      "Outono"
+    ],
+    "growDays": 4,
+    "regrowDays": 0,
+    "harvestTool": "Mãos",
+    "minQty": 1,
+    "maxQty": 1,
+    "seedItemId": "sem_couve",
+    "harvestItemId": "item_couve",
+    "color": "#579e5e",
+    "xp": 14,
+    "sprite": ""
+  },
+  {
+    "id": "crop_aveia",
+    "name": "Aveia",
+    "region": "Nação da Caçada",
+    "role": "Foice",
+    "seasons": [
+      "Primavera"
+    ],
+    "growDays": 6,
+    "regrowDays": 0,
+    "harvestTool": "Foice",
+    "minQty": 2,
+    "maxQty": 3,
+    "seedItemId": "sem_aveia",
+    "harvestItemId": "item_aveia",
+    "color": "#c9b36b",
+    "xp": 16,
+    "sprite": ""
+  },
+  {
+    "id": "crop_ervilha",
+    "name": "Ervilha-de-Encosta",
+    "region": "Nação da Caçada",
+    "role": "Contínua",
+    "seasons": [
+      "Primavera",
+      "Verão"
+    ],
+    "growDays": 6,
+    "regrowDays": 3,
+    "harvestTool": "Mãos",
+    "minQty": 1,
+    "maxQty": 2,
+    "seedItemId": "sem_ervilha",
+    "harvestItemId": "item_ervilha",
+    "color": "#6ec274",
+    "xp": 15,
+    "sprite": ""
+  },
+  {
+    "id": "crop_batata",
+    "name": "Batata",
+    "region": "Nação da Caçada",
+    "role": "Longa",
+    "seasons": [
+      "Primavera"
+    ],
+    "growDays": 11,
+    "regrowDays": 0,
+    "harvestTool": "Mãos",
+    "minQty": 1,
+    "maxQty": 2,
+    "seedItemId": "sem_batata",
+    "harvestItemId": "item_batata",
+    "color": "#b58b52",
+    "xp": 24,
+    "sprite": ""
+  },
+  {
+    "id": "crop_alho_poro",
+    "name": "Alho-Poró",
+    "region": "Nação da Caçada",
+    "role": "Rápida",
+    "seasons": [
+      "Verão"
+    ],
+    "growDays": 4,
+    "regrowDays": 0,
+    "harvestTool": "Mãos",
+    "minQty": 1,
+    "maxQty": 1,
+    "seedItemId": "sem_alho_poro",
+    "harvestItemId": "item_alho_poro",
+    "color": "#79b870",
+    "xp": 14,
+    "sprite": ""
+  },
+  {
+    "id": "crop_cevada",
+    "name": "Cevada",
+    "region": "Nação da Caçada",
+    "role": "Foice",
+    "seasons": [
+      "Verão"
+    ],
+    "growDays": 6,
+    "regrowDays": 0,
+    "harvestTool": "Foice",
+    "minQty": 2,
+    "maxQty": 3,
+    "seedItemId": "sem_cevada",
+    "harvestItemId": "item_cevada",
+    "color": "#d4b55b",
+    "xp": 16,
+    "sprite": ""
+  },
+  {
+    "id": "crop_raiz_nerval",
+    "name": "Raiz-Nerval",
+    "region": "Nação da Caçada",
+    "role": "Longa",
+    "seasons": [
+      "Verão"
+    ],
+    "growDays": 12,
+    "regrowDays": 0,
+    "harvestTool": "Mãos",
+    "minQty": 1,
+    "maxQty": 2,
+    "seedItemId": "sem_raiz_nerval",
+    "harvestItemId": "item_raiz_nerval",
+    "color": "#6d8c9e",
+    "xp": 28,
+    "sprite": ""
+  },
+  {
+    "id": "crop_centeio",
+    "name": "Centeio",
+    "region": "Nação da Caçada",
+    "role": "Foice",
+    "seasons": [
+      "Outono"
+    ],
+    "growDays": 7,
+    "regrowDays": 0,
+    "harvestTool": "Foice",
+    "minQty": 2,
+    "maxQty": 3,
+    "seedItemId": "sem_centeio",
+    "harvestItemId": "item_centeio",
+    "color": "#b89650",
+    "xp": 18,
+    "sprite": ""
+  },
+  {
+    "id": "crop_groselha",
+    "name": "Groselha-Preta",
+    "region": "Nação da Caçada",
+    "role": "Contínua",
+    "seasons": [
+      "Outono"
+    ],
+    "growDays": 7,
+    "regrowDays": 3,
+    "harvestTool": "Mãos",
+    "minQty": 1,
+    "maxQty": 2,
+    "seedItemId": "sem_groselha",
+    "harvestItemId": "item_groselha",
+    "color": "#6e4c85",
+    "xp": 18,
+    "sprite": ""
+  },
+  {
+    "id": "crop_abobora",
+    "name": "Abóbora-do-Frio",
+    "region": "Nação da Caçada",
+    "role": "Longa",
+    "seasons": [
+      "Outono"
+    ],
+    "growDays": 12,
+    "regrowDays": 0,
+    "harvestTool": "Mãos",
+    "minQty": 1,
+    "maxQty": 1,
+    "seedItemId": "sem_abobora",
+    "harvestItemId": "item_abobora",
+    "color": "#c97434",
+    "xp": 30,
+    "sprite": ""
+  }
+]
